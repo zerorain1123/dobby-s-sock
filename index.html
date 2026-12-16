@@ -464,8 +464,8 @@ function Host(root) {
   }
   function setupComplete() { return S.players.length >= 3 && S.players.every(x => x.setupDone) && !S.conflict; }
   function assign() {
-    // 1) 襪子號碼：大腳那位的主人拿 12 號
-    const big = S.players.find(x => x.bigFoot);
+    // 1) 襪子號碼：小馬的主人拿 12 號（沒有小馬就全部隨機）
+    const big = S.players.find(x => x.name === "小馬");
     let pool = []; for (let i = 1; i <= MAXSOCK; i++) if (i !== BIGSOCK || !big) pool.push(i);
     pool = shuffle(pool);
     S.players.forEach(x => { x.sock = null; });
