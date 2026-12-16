@@ -70,8 +70,6 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .pick button img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
 .pick button.on{background:var(--gold);color:#3b2400}
 .bigbtn{width:100%;font-size:24px;padding:18px}
-.crop{width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;position:relative;background:#000}
-.crop img{position:absolute;width:300%;height:300%;object-fit:cover;left:-100%;top:-100%}
 .full img{width:100%;border-radius:12px;display:block}
 .freeart{width:220px;height:240px;display:block;margin:0 auto}
 .freeart .sock{transform-origin:150px 60px;animation:wave 1.2s ease-in-out infinite}
@@ -97,7 +95,6 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .phone .pick{grid-template-columns:repeat(3,1fr);gap:6px}
 .phone .pick button{font-size:15px;padding:9px 6px;justify-content:center}
 .phone .bigbtn{padding:13px;font-size:20px}
-.phone .crop{width:min(100%,24vh);margin:6px auto 0}
 .phone .full img{max-height:26vh;width:auto;max-width:100%;margin:6px auto 0;object-fit:contain}
 .phone .timer{font-size:30px}
 .lbl{font-size:14px;color:var(--frost);margin:6px 0 4px}
@@ -172,6 +169,7 @@ function cardSyms(seed) {
   for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
   return arr; // arr[num-1]
 }
+const sockImg = n => "socks/" + String(n).padStart(2, "0") + ".jpg"; // 主持人事先拍的 11 雙襪子照片
 const newSeed = () => randId(4).toUpperCase();
 
 // ============ 連線 ============
@@ -290,23 +288,29 @@ const STORY_TEXT = [
   `<div class="sl-t">找到它，收好它</div><div class="sl-p">等到發禮物的那一刻，小主人把另一隻交給你，湊成一雙——</div><div class="sl-big" style="color:var(--gold2)">Dobby is free!</div>`
 ];
 const RULE_SLIDES = [
-  `<div class="sl-t">🎯 遊戲目標</div><div class="sl-p">每個人藏一隻襪子，<br>再去找<b>你小主人</b>藏的襪子。<br>誰是誰的小天使，要保密到最後。</div>`,
-  `<div class="sl-t">🎁 猜禮物</div><div class="sl-p">看看大家帶來的禮物，<br>在手機上猜<b>每份禮物要送給誰</b>。<br>一個人只能被選一次，交卷前都能改。</div>`,
-  `<div class="sl-t">🧦 領襪子</div><div class="sl-p">照手機上的號碼拿一雙襪子。<br>襪子裡有一張<b>暗號卡</b>，把號碼和圖案輸入手機。<br>再寫一句話，說說你的襪子長怎樣。<br>暗號卡放回要藏的那一隻，另一隻自己留著。</div>`,
-  `<div class="sl-t">🙈 藏襪子（每批 90 秒）</div><div class="sl-p">手機會告訴你是哪一批。<br>預備批在藏時，大家<b>趴在長桌上</b>；<br>第 1、2 批在藏時，另一批<b>去廚房等</b>。<br>藏好後選區域 A–E，拍一張照片。</div>`,
-  `<div class="sl-t">📍 藏的規則</div><div class="sl-p">一定要<b>看得到</b>。<br>不能放抽屜、櫃子、包包，不能爬高，<br>不能碰桌上的電腦和文件。<br>地下室、廚房、廁所不能藏。</div>`,
-  `<div class="sl-t">🔍 找襪子（15 分鐘）</div><div class="sl-p">手機會慢慢給線索：描述 → 3 分鐘給區域 → 6 分鐘給照片一角 → 12 分鐘給整張照片。<br>看到可疑的襪子，拿出暗號卡，輸入手機。<br>是主人的就帶回集中區，不是就放回去。<br>找完的人可以用手機畫畫給小主人，送襪子時才給大家看。</div>`,
-  `<div class="sl-t">⚠️ 注意</div><div class="sl-p"><b>只能走，不能跑。</b><br>亂輸入暗號，手機會鎖 30 秒。<br>找到了也要<b>假裝還在找</b>，不能說出別人的襪子在哪。</div>`,
-  `<div class="sl-t">🏆 計分</div><div class="sl-p">越快找到分數越多：3 分鐘內 10 分、6 分鐘內 7 分、12 分鐘內 5 分、之後 3 分。<br>你的襪子越晚被找到也加分：6 分鐘後才被找到 3 分，沒被找到 6 分。<br>猜禮物猜對一題也加分。</div>`
+  `<div class="sl-t">🎯 遊戲目標</div><div class="sl-p">每個人藏一隻襪子，<br>再去找<b>你小主人</b>藏的襪子。<br>誰是誰的小天使，要保密到最後。<br>過程中會有特殊事件。</div>`
 ];
+// 每個環節開始時，大螢幕先放這個環節的規則
+const PHASE_RULES = {
+  setup: [`<div class="sl-t">🤫 選小主人</div><div class="sl-p">在手機上偷偷選你的小主人，<br>別讓旁邊的人看到！<br>再回答一個小問題。</div>`],
+  guess: [`<div class="sl-t">🎁 猜禮物</div><div class="sl-p">看看大家帶來的禮物，<br>在手機上猜<b>每份禮物要送給誰</b>。<br>一個人只能被選一次，交卷前都能改。</div>`],
+  cards: [`<div class="sl-t">🧦 領襪子</div><div class="sl-p">照手機上的號碼拿一雙襪子。<br>襪子裡有一張<b>暗號卡</b>，把號碼和圖案輸入手機。<br>暗號卡放回要藏的那一隻，另一隻自己留著。</div>`],
+  hide: [`<div class="sl-t">🙈 藏襪子（每批 90 秒）</div><div class="sl-p">手機會告訴你是哪一批。<br>預備批在藏時，大家<b>趴在長桌上</b>；<br>第 1、2 批在藏時，另一批<b>去廚房等</b>。<br>藏好後選區域 A–E，拍一張照片。</div>`,
+    `<div class="sl-t">📍 藏的規則</div><div class="sl-p">一定要<b>看得到</b>。<br>不能放抽屜、櫃子、包包，不能爬高，<br>不能碰桌上的電腦和文件。<br>地下室、廚房、廁所不能藏。</div>`],
+  search: [`<div class="sl-t">🔍 找襪子（15 分鐘）</div><div class="sl-p">手機會慢慢給線索：模糊的襪子照片 → 3 分鐘給區域 → 6 分鐘給清楚的襪子照片 → 12 分鐘給藏在哪裡的照片。<br>看到可疑的襪子，拿出暗號卡，輸入手機。<br>是主人的就帶回集中區，不是就放回去。<br>找完的人可以用手機畫畫給小主人，送襪子時才給大家看。</div>`,
+    `<div class="sl-t">⚠️ 注意</div><div class="sl-p"><b>只能走，不能跑。</b><br>亂輸入暗號，手機會鎖 30 秒。<br>找到了也要<b>假裝還在找</b>，不能說出別人的襪子在哪。</div>`,
+    `<div class="sl-t">🏆 計分</div><div class="sl-p">越快找到分數越多：3 分鐘內 10 分、6 分鐘內 7 分、12 分鐘內 5 分、之後 3 分。<br>你的襪子越晚被找到也加分：6 分鐘後才被找到 3 分，沒被找到 6 分。<br>猜禮物猜對一題也加分。</div>`],
+  free: [`<div class="sl-t">🎁 發禮物</div><div class="sl-p">第一名先上台，說說你想要什麼禮物。<br>你的小天使拿禮物上台。<br>你把另一隻襪子交給小天使，多比就自由了！<br>接著換這位小天使當小主人，一個接一個。</div>`],
+  vote: [`<div class="sl-t">🗳️ 禮物投票</div><div class="sl-p">先幫你收到的禮物打 1～5 分。<br>再選全場最荒謬的禮物，<br>和最用心、最想搶的禮物。<br>自己送的、自己收到的都不能選。</div>`]
+};
 // ============ 規則 ============
 const RULES = `<h2>🧦 多比的襪子・規則</h2>
 <p>每個人藏一隻襪子，再去找<b>你小主人</b>藏的襪子。誰是誰的小天使要保密到最後。發禮物時，小主人把另一隻襪子交給你，多比就自由了！</p>
 <p>過程中會有特殊事件。</p>
 <h3>猜禮物</h3><ul><li>看看大家帶來的禮物，在手機上猜每份禮物要送給誰。</li><li>一個人只能被選一次，交卷前都能改。</li></ul>
-<h3>領襪子</h3><ul><li>照手機上的號碼拿一雙襪子，把暗號卡的號碼和圖案輸入手機。</li><li>寫一句話說說你的襪子長怎樣。</li><li>暗號卡放回要藏的那一隻，另一隻自己留著。手機會一直顯示你自己的暗號。</li></ul>
+<h3>領襪子</h3><ul><li>照手機上的號碼拿一雙襪子，把暗號卡的號碼和圖案輸入手機。</li><li>暗號卡放回要藏的那一隻，另一隻自己留著。手機會一直顯示你自己的暗號。</li></ul>
 <h3>藏襪子（每批 90 秒）</h3><ul><li>手機會告訴你是哪一批。預備批在藏時，大家趴在長桌上；第 1、2 批在藏時，另一批去廚房等。</li><li>一定要看得到；不能放抽屜、櫃子、包包，不能爬高，不能碰桌上的電腦和文件。</li><li>藏好後選區域 A–E，拍一張照片。</li></ul>
-<h3>找襪子（15 分鐘）</h3><ul><li>手機會慢慢給線索：描述 → 3 分鐘給區域 → 6 分鐘給照片一角 → 12 分鐘給整張照片。</li><li>看到可疑的襪子，拿出暗號卡，輸入手機。是主人的就帶回集中區，不是就放回去。</li><li>找完的人可以用手機畫畫給小主人，送襪子時才給大家看。</li><li>只能走，不能跑。亂輸入暗號，手機會鎖 30 秒。</li><li>找到了也要假裝還在找，不能說出別人的襪子在哪。</li></ul>
+<h3>找襪子（15 分鐘）</h3><ul><li>手機會慢慢給線索：模糊的襪子照片 → 3 分鐘給區域 → 6 分鐘給清楚的襪子照片 → 12 分鐘給藏在哪裡的照片。</li><li>看到可疑的襪子，拿出暗號卡，輸入手機。是主人的就帶回集中區，不是就放回去。</li><li>找完的人可以用手機畫畫給小主人，送襪子時才給大家看。</li><li>只能走，不能跑。亂輸入暗號，手機會鎖 30 秒。</li><li>找到了也要假裝還在找，不能說出別人的襪子在哪。</li></ul>
 <h3>計分</h3><ul><li>越快找到分數越多：3 分鐘內 10 分、6 分鐘內 7 分、12 分鐘內 5 分、之後 3 分。</li><li>你的襪子越晚被找到也加分：6 分鐘後才被找到 3 分，沒被找到 6 分。</li><li>猜禮物猜對一題也加分。</li></ul>
 <h3>發禮物</h3><ul><li>第一名先上台說他想要什麼禮物，他的小天使拿禮物上來。</li><li>小主人把另一隻襪子交給小天使。</li><li>接著換這位小天使當小主人，上台說他想要什麼，一個接一個。</li></ul>
 <h3>禮物投票</h3><ul><li>先幫你收到的禮物打 1～5 分。</li><li>再選全場最荒謬的禮物，和最用心、最想搶的禮物。自己送的、自己收到的都不能選。</li></ul>`;
@@ -397,7 +401,7 @@ function Host(root) {
   function changed() { save(); render(); broadcast(); }
   function showToast(t) { toast = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast = null; render(); }, 3500); }
 
-  function newPlayer(pid, name, avatar, bot) { return { pid, name, avatar: avatar || placeholderAvatar(name), bot: !!bot, master: null, height: null, desc: "", descDone: false, stolen: false, recovered: false, setupDone: false, redo: false, sock: null, confirmed: false, guess: {}, guessDone: false, vote: null, zone: null, hid: false, foundAt: null, sockFoundAt: null, lockUntil: 0, checks: 0, botFindAt: null }; }
+  function newPlayer(pid, name, avatar, bot) { return { pid, name, avatar: avatar || placeholderAvatar(name), bot: !!bot, master: null, height: null, stolen: false, recovered: false, setupDone: false, redo: false, sock: null, confirmed: false, guess: {}, guessDone: false, vote: null, zone: null, hid: false, foundAt: null, sockFoundAt: null, lockUntil: 0, checks: 0, botFindAt: null }; }
 
   // ---------- 訊息 ----------
   function onMsg(cid, m) {
@@ -453,7 +457,6 @@ function Host(root) {
       if (st.pids.every(x => P(x).hid)) endStep();
       changed(); return;
     }
-    if (m.t === "desc" && ["cards", "hide"].includes(S.phase) && p.confirmed) { p.desc = String(m.desc || "").trim().slice(0, 60); p.descDone = true; changed(); return; }
     if (m.t === "draw" && ["search", "end"].includes(S.phase) && p.foundAt != null) {
       if (typeof m.data === "string" && m.data.startsWith("data:image/") && m.data.length < 400000) { S.draws[pid] = m.data; send(pid, { t: "note", text: "✅ 畫好了，已經存起來，送襪子時才投影" }); changed(); }
       return;
@@ -586,7 +589,7 @@ function Host(root) {
     if (!bots.length) return;
     if (S.phase === "guess") { let ch = false; bots.forEach(b => { if (b.guessDone) return; const used = new Set([b.master]); b.guess[b.pid] = b.master; S.players.forEach(a => { if (a.pid === b.pid) return; const opts = S.players.filter(r => r.pid !== a.pid && !used.has(r.pid)); if (opts.length) { const r = opts[rnd(opts.length)].pid; b.guess[a.pid] = r; used.add(r); } }); b.guessDone = true; ch = true; }); if (ch) changed(); }
     if (S.phase === "vote") { let ch = false; bots.forEach(b => { if (b.vote) return; const o = S.players.filter(x => x.pid !== b.pid); const ob = o.filter(x => x.master !== b.pid); b.vote = { best: ob[rnd(ob.length)].pid, absurd: ob[rnd(ob.length)].pid, sat: 1 + rnd(5) }; ch = true; }); if (ch) changed(); }
-    if (S.phase === "cards") bots.forEach(b => { if (!b.confirmed) { b.confirmed = true; b.desc = "機器人的襪子，顏色很普通"; b.descDone = true; } });
+    if (S.phase === "cards") bots.forEach(b => { if (!b.confirmed) { b.confirmed = true; } });
     if (S.phase === "hide" && S.stepRunning) {
       const st = S.steps[S.stepIdx]; const b = bots.find(x => st.pids.includes(x.pid) && !x.hid);
       if (b && now() - (S.stepEnd - HIDE_SEC() * 1000) > 800) { b.zone = ZONES[rnd(ZONES.length)].k; b.hid = true; if (st.pids.every(x => P(x).hid)) endStep(); else changed(); }
@@ -627,7 +630,7 @@ function Host(root) {
       return v;
     }
     if (p.confirmed && p.sock) v.code = { num: p.sock, sym: cardSyms(S.seed)[p.sock - 1] };
-    if (S.phase === "cards") { v.sock = p.sock; v.confirmed = p.confirmed; v.descDone = p.descDone; v.gnome = S.gnome === pid; v.left = S.players.filter(x => !x.confirmed).length; return v; }
+    if (S.phase === "cards") { v.sock = p.sock; v.confirmed = p.confirmed; v.gnome = S.gnome === pid; v.left = S.players.filter(x => !x.confirmed).length; return v; }
     if (S.phase === "hide") {
       const my = stepOf(pid);
       v.steps = S.steps.map(s => ({ label: s.label, n: s.pids.length }));
@@ -641,7 +644,7 @@ function Host(root) {
     if (S.phase === "search") {
       const m = P(p.master), e = elapsed(), c = CLUE_AT();
       v.left = Math.max(0, (S.searchEnd - now()) / 1000); v.elapsed = e;
-      v.clue = { desc: m.desc || "（主人沒有寫描述）", zone: e >= c[1] ? (m.zone ? m.zone + " " + (ZONES.find(z => z.k === m.zone) || {}).n : "（主人沒有選區域）") : null, photoKey: e >= c[2] && S.photos[m.pid] ? m.pid : null, full: e >= c[3], noPhoto: e >= c[2] && !S.photos[m.pid] };
+      v.clue = { sock: m.sock, clear: e >= c[2], zone: e >= c[1] ? (m.zone ? m.zone + " " + (ZONES.find(z => z.k === m.zone) || {}).n : "（主人沒有選區域）") : null, photoKey: e >= c[3] && S.photos[m.pid] ? m.pid : null, noPhoto: e >= c[3] && !S.photos[m.pid] };
       v.next = c.find(x => x > e); v.next = v.next != null ? v.next - e : null;
       v.freed = p.foundAt != null; v.lock = p.lockUntil > now() ? Math.ceil((p.lockUntil - now()) / 1000) : 0;
       v.maxNum = MAXSOCK; v.syms = SYMS; v.drew = !!S.draws[pid]; v.anyStolen = S.steals.length > 0;
@@ -680,7 +683,7 @@ function Host(root) {
     if (S.phase === "search") {
       if (now() >= S.searchEnd) { endSearch(); return; }
       const e = elapsed(), st = CLUE_AT().filter(x => e >= x).length;
-      if (st !== lastClue) { lastClue = st; S.clueStage = st; if (st > 1) showToast(["", "", "🗺️ 線索解鎖：藏在哪一區", "📷 線索解鎖：照片的一小角", "🔥 最後衝刺：整張照片"][st]); changed(); }
+      if (st !== lastClue) { lastClue = st; S.clueStage = st; if (st > 1) showToast(["", "", "🗺️ 線索解鎖：藏在哪一區", "🧦 線索解鎖：清楚的襪子照片", "🔥 最後衝刺：藏匿地點照片"][st]); changed(); }
     }
     const t = root.querySelector("#timer");
     if (t) {
@@ -706,7 +709,11 @@ function Host(root) {
     if (toast && ph === "search") h += `<div class="toast">${esc(toast)}</div>`;
     const NAV = [["故事", ["story"]], ["規則", ["rules"]], ["加入", ["lobby", "setup"]], ["介紹禮物", ["intro"]], ["答題", ["guess"]], ["遊戲", ["cards", "hide", "search", "end"]], ["頒獎", ["scoreinput", "award"]], ["發禮物", ["free"]], ["投票", ["vote"]], ["二次頒獎", ["special"]]];
     h += `<div class="navbar">${NAV.map(([t, ps]) => `<span class="${ps.includes(ph) ? "on" : ""}">${t}</span>`).join("")}</div>`;
-    if (ph === "story" || ph === "rules") {
+    const gk = ph === "hide" && !S.steps[S.stepIdx] ? "search" : ph, gate = PHASE_RULES[gk] && !(S.seenRules || {})[gk] ? PHASE_RULES[gk] : null;
+    if (gate) {
+      const i = Math.min(S.ruleIdx || 0, gate.length - 1);
+      h += `<div class="slide">${gate[i]}</div><div class="slnav"><button id="rprev" class="ghost" ${i === 0 ? "disabled" : ""}>← 上一頁</button><span class="muted">規則 ${i + 1} / ${gate.length}</span><button id="rnext" class="gold big">${i === gate.length - 1 ? "開始 →" : "下一頁 →"}</button></div>`;
+    } else if (ph === "story" || ph === "rules") {
       const list = ph === "story" ? (STORY_IMGS.length ? STORY_IMGS.map(src => `<img class="full" src="${esc(src)}" alt="">`) : STORY_TEXT) : RULE_SLIDES;
       const i = Math.min(S.slide || 0, list.length - 1);
       let qr = "";
@@ -742,8 +749,8 @@ function Host(root) {
       <button id="tocards" class="gold big">${left ? (armed.tocards ? `還有 ${left} 人沒交，再按一次確定收卷` : "收卷，開始領襪子 →") : "收卷，開始領襪子 →"}</button>`;
     } else if (ph === "cards") {
       const left = S.players.filter(x => !x.confirmed).length;
-      h += header("🧦 領襪子", `請照手機上的號碼拿一雙襪子，抽出暗號卡在手機上確認，再寫一句描述（還有 ${left} 人）`);
-      h += `<div class="card">${people(x => x.confirmed && x.descDone)}</div><div class="card big">確認後，把暗號卡塞回<b>要藏的那一隻</b>的腳尖，另一隻自己保留，最後交給你的小天使。</div>
+      h += header("🧦 領襪子", `請照手機上的號碼拿一雙襪子，抽出暗號卡在手機上確認（還有 ${left} 人）`);
+      h += `<div class="card">${people(x => x.confirmed)}</div><div class="card big">確認後，把暗號卡塞回<b>要藏的那一隻</b>的腳尖，另一隻自己保留，最後交給你的小天使。</div>
       <button id="tohide" class="gold big" ${left ? "" : ""}>${left ? "還有人沒確認，仍然開始藏襪" : "開始藏襪"}</button>`;
     } else if (ph === "hide") {
       const st = S.steps[S.stepIdx];
@@ -758,7 +765,7 @@ function Host(root) {
       const c = CLUE_AT(), e = elapsed();
       h += header("🔍 找主人的襪子", "只能走、不能跑；找到了也要繼續假裝在找");
       h += `<div class="row" style="align-items:stretch"><div class="card center" style="min-width:260px"><div class="freed">${S.freed.length}</div><div class="big">/ ${S.players.length} 隻襪子被找到</div></div>
-        <div class="card grow"><div class="clues">${["主人的襪子描述", "藏在哪一區", "照片的一小角", "整張照片"].map((t, i) => `<div class="clue ${e >= c[i] ? "on" : ""}"><b>${e >= c[i] ? "✅" : "🔒"} ${t}</b><div class="muted">${i ? fmt(c[i]) + " 解鎖" : "開始就有"}</div></div>`).join("")}</div><p id="nextclue" class="big"></p></div></div>
+        <div class="card grow"><div class="clues">${["模糊的襪子照片", "藏在哪一區", "清楚的襪子照片", "藏匿地點照片"].map((t, i) => `<div class="clue ${e >= c[i] ? "on" : ""}"><b>${e >= c[i] ? "✅" : "🔒"} ${t}</b><div class="muted">${i ? fmt(c[i]) + " 解鎖" : "開始就有"}</div></div>`).join("")}</div><p id="nextclue" class="big"></p></div></div>
         ${S.steals.length ? `<div class="card big center" style="background:#3a1d4a">⚠️ 有人的襪子被矮地精偷了！（${S.steals.length} 次）<br><span class="muted">找到的人去集中區看看自己的襪子還在不在</span></div>` : ""}
         <button id="endsearch" class="ghost">提早結束</button>`;
     } else if (ph === "end") {
@@ -845,6 +852,8 @@ function Host(root) {
     on("gprev", () => { if (S.giftStep > 0) S.giftStep--; else if (S.giftIdx > 0) { S.giftIdx--; S.giftStep = 2; } changed(); });
     on("anext", () => { S.awardIdx = Math.min(S.players.length, S.awardIdx + 1); changed(); });
     on("aprev", () => { S.awardIdx = Math.max(0, S.awardIdx - 1); changed(); });
+    on("rprev", () => { S.ruleIdx = Math.max(0, (S.ruleIdx || 0) - 1); changed(); });
+    on("rnext", () => { const gk = S.phase === "hide" && !S.steps[S.stepIdx] ? "search" : S.phase, g = PHASE_RULES[gk] || []; if ((S.ruleIdx || 0) < g.length - 1) S.ruleIdx = (S.ruleIdx || 0) + 1; else { S.seenRules = Object.assign({}, S.seenRules, { [gk]: true }); S.ruleIdx = 0; } changed(); });
     on("prev", () => slideGo(-1));
     on("next", () => slideGo(1));
     on("skip", () => { S.phase = S.phase === "story" ? "rules" : "lobby"; S.slide = 0; changed(); });
@@ -877,7 +886,7 @@ function Player(room, root, embedded, defName) {
   if (embedded && defName && !store.getItem("sock-name")) store.setItem("sock-name", defName);
   let V = null, lastJson = "", avatar = store.getItem("sock-avatar") || null, joined = false;
   let gform = null, gEdit = false, vform = null, vEdit = false;
-  let form = { master: null, ht: "" }, sdesc = "", note = "", stealArm = null, drawC = null, drawCol = "#222", entry = { num: null, sym: null }, hideZone = null, hidePhoto = null, hideSent = false;
+  let form = { master: null, ht: "" }, note = "", stealArm = null, drawC = null, drawCol = "#222", entry = { num: null, sym: null }, hideZone = null, hidePhoto = null, hideSent = false;
   let result = null, confirmMsg = "", photos = {}, recvAt = 0;
   const status = (ok, t) => { if (!embedded) showStatus(ok, t); };
   const net = playerNet(room, pid, onMsg, (ok, t) => { status(ok, t); if (ok) setTimeout(() => send({ t: "ping" }), 50); });
@@ -975,7 +984,7 @@ function Player(room, root, embedded, defName) {
     if (ph === "cards") {
       const gn = V.gnome ? '<div class="card" style="background:#3a1d4a">🤫 你是<b>矮地精</b>！別讓別人知道。找襪子時，手機會列出已經找完的人，你可以去集中區偷走他找到的襪子再藏起來，最多 2 次。</div>' : "";
       if (V.confirmed) return `<div class="card center big">✅ ${V.sock} 號是你的襪子！</div><div class="card">把暗號卡塞回<b>要藏的那一隻</b>的腳尖，另一隻自己保留，最後交給你的小天使。</div>${gn}
-        ${V.descDone ? '<div class="card center">✅ 描述已送出，等主控開始藏襪</div>' : `<div class="card"><b>🧦 一句話描述你的襪子</b><div class="lbl">寫最特別的地方</div><input id="desc" maxlength="60" placeholder="例：米白色，腳底有紅鼻子麋鹿" value="${esc(sdesc)}"></div><button id="dsub" class="gold bigbtn">送出描述</button>`}`;
+        <div class="card center">✅ 等主控開始藏襪</div>`;
       return `<div class="card center">請去拿 <b style="font-size:44px;color:var(--gold2)">${V.sock} 號</b> 襪子<div class="lbl">抽出腳尖的暗號卡，輸入確認</div></div>
         <div class="card">${pad()}${confirmMsg ? `<p style="color:var(--red2)">${esc(confirmMsg)}</p>` : ""}<button id="conf" class="gold bigbtn" style="margin-top:10px" ${entry.num && entry.sym ? "" : "disabled"}>確認這是我的</button></div>`;
     }
@@ -996,8 +1005,8 @@ function Player(room, root, embedded, defName) {
     }
     if (ph === "search") {
       const c = V.clue;
-      let h = `${note ? `<div class="card center">${esc(note)}</div>` : ""}<div class="card"><div class="row" style="justify-content:space-between"><b>🔎 主人的襪子線索</b><span class="timer" id="ptimer"></span></div>${V.freed ? '<div style="font-size:14px;color:var(--gold2)">🧦 已找到主人的襪子，帶回集中區，繼續假裝在找</div>' : ""}<div>「${esc(c.desc)}」</div>${c.zone ? `<div>🗺️ 藏在 <b>${esc(c.zone)}</b></div>` : ""}
-        ${c.photoKey ? (photos[c.photoKey] ? `<div class="${c.full ? "full" : "crop"}"><img src="${esc(photos[c.photoKey])}" alt=""></div><div class="lbl center">${c.full ? "整張照片" : "照片的一小角（放大）"}</div>` : '<p class="muted">照片載入中…</p>') : c.noPhoto ? '<p class="muted">主人沒有拍照</p>' : ""}
+      let h = `${note ? `<div class="card center">${esc(note)}</div>` : ""}<div class="card"><div class="row" style="justify-content:space-between"><b>🔎 主人的襪子線索</b><span class="timer" id="ptimer"></span></div>${V.freed ? '<div style="font-size:14px;color:var(--gold2)">🧦 已找到主人的襪子，帶回集中區，繼續假裝在找</div>' : ""}<div class="full" style="overflow:hidden;border-radius:12px"><img src="${sockImg(c.sock)}" alt="" style="${c.clear ? "" : "filter:blur(14px)"}" onerror="this.outerHTML='<p class=muted>還沒有這雙襪子的照片</p>'"></div><div class="lbl center">${c.clear ? "主人的襪子（清楚版）" : "主人的襪子（模糊版）"}</div>${c.zone ? `<div>🗺️ 藏在 <b>${esc(c.zone)}</b></div>` : ""}
+        ${c.photoKey ? (photos[c.photoKey] ? `<div class="full"><img src="${esc(photos[c.photoKey])}" alt=""></div><div class="lbl center">藏在這裡的照片</div>` : '<p class="muted">照片載入中…</p>') : c.noPhoto ? '<p class="muted">主人沒有拍照</p>' : ""}
         ${V.next != null ? `<div class="lbl">下一個線索約 ${fmt(V.next)} 後解鎖</div>` : ""}</div>`;
       let x = "";
       if (V.freed && V.anyStolen) x += `<div class="card"><button id="recov" class="ghost bigbtn">🔁 我的襪子被偷了，又找回來了</button><div class="lbl">去集中區看看你找到的襪子還在不在。被偷的話要再找回來、放回集中區，再按這裡，不用再對暗號。</div></div>`;
@@ -1037,8 +1046,6 @@ function Player(room, root, embedded, defName) {
     const ht = q("#ht"), sub = q("#sub");
     if (ht) ht.oninput = () => { form.ht = ht.value; if (sub) sub.disabled = !(form.master && Number(form.ht) > 0); };
     if (sub) sub.onclick = () => { send({ t: "setup", master: form.master, height: Number(form.ht) }); sub.disabled = true; };
-    const d = q("#desc"); if (d) d.oninput = () => { sdesc = d.value; };
-    const ds = q("#dsub"); if (ds) ds.onclick = () => { send({ t: "desc", desc: sdesc }); ds.disabled = true; };
     qa("[data-steal]").forEach(b => b.onclick = () => { const t = b.getAttribute("data-steal"); if (stealArm === t) { send({ t: "steal", target: t }); stealArm = null; } else stealArm = t; render(); });
     const rv = q("#recov"); if (rv) rv.onclick = () => { send({ t: "recover" }); rv.disabled = true; };
     const dw = q("#dwrap"); if (dw) dw.appendChild(drawEl());
