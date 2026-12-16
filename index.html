@@ -260,10 +260,12 @@ const FREE_ART = `<svg class="freeart" viewBox="0 0 220 240" role="img" aria-lab
 <path d="M98 162 Q110 176 122 162 Z" fill="#7a2a20"/>
 <path d="M78 132 Q82 96 116 92 Q140 90 150 104 Q136 102 132 110 Q140 120 142 132Z" fill="#2f8a5c" transform="rotate(-8 110 120)"/><rect x="76" y="124" width="70" height="12" rx="6" fill="#c8243a"/>
 </svg>`;
-// 自訂慶祝圖：和 index.html 放在同一個資料夾、檔名叫 free.png，就會取代預設的小精靈
-let FREE_IMG_OK = false;
-(() => { const im = new Image(); im.onload = () => { FREE_IMG_OK = true; }; im.src = "free.png"; })();
-const freeArt = () => FREE_IMG_OK ? '<img src="free.png" alt="Dobby is free" style="max-width:100%;max-height:320px;display:block;margin:0 auto;border-radius:12px">' : FREE_ART;
+// 自訂圖片：和 index.html 放在同一層。free.png/jpg＝拿到襪子（Dobby is free），want.png/jpg＝想要襪子（送禮物時）
+const CUSTOM = { free: null, want: null };
+["free", "want"].forEach(k => { (async () => { for (const ext of ["png", "jpg"]) { const ok = await new Promise(r => { const im = new Image(); im.onload = () => r(true); im.onerror = () => r(false); im.src = `${k}.${ext}`; }); if (ok) { CUSTOM[k] = `${k}.${ext}`; if (window.__hostRender) window.__hostRender(); return; } } })(); });
+const imgTag = (src, h) => `<img src="${src}" alt="" style="max-width:100%;max-height:${h};display:block;margin:0 auto;border-radius:14px">`;
+const freeArt = (h = "42vh") => CUSTOM.free ? imgTag(CUSTOM.free, h) : FREE_ART;
+const wantArt = (h = "42vh") => CUSTOM.want ? imgTag(CUSTOM.want, h) : "";
 // ============ 故事與規則投影片 ============
 // 故事頁：把 story1.png（或 .jpg）、story2.png……放在和 index.html 同一層，就會依序播放；沒有的話用內建文字版
 let STORY_IMGS = [];
@@ -679,7 +681,7 @@ function Host(root) {
         const A = P(g), M = P(A.master), st = S.giftStep;
         h += `<div class="muted big center">第 ${S.giftIdx + 1} / ${S.giftOrder.length} 組</div><div class="slide">`;
         if (st === 0) h += `<img class="av" style="width:180px;height:180px" src="${esc(M.avatar)}" alt=""><div class="sl-t">${esc(M.name)} 的小天使是……？</div><div class="sl-p">大家猜猜看！</div>`;
-        else if (st === 1) h += `<div class="row" style="justify-content:center;gap:40px"><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(A.avatar)}" alt=""><div class="big">${esc(A.name)}</div><div class="muted">小天使</div></div><div class="sl-big">🎁→</div><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(M.avatar)}" alt=""><div class="big">${esc(M.name)}</div><div class="muted">小主人</div></div></div><div class="sl-p" style="margin-top:16px">${esc(A.name)} 上台，把禮物送給 ${esc(M.name)}！</div>`;
+        else if (st === 1) h += `<div class="row" style="justify-content:center;gap:40px"><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(A.avatar)}" alt=""><div class="big">${esc(A.name)}</div><div class="muted">小天使</div></div><div class="sl-big">🎁→</div><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(M.avatar)}" alt=""><div class="big">${esc(M.name)}</div><div class="muted">小主人</div></div></div><div class="sl-p" style="margin-top:16px">${esc(A.name)} 上台，把禮物送給 ${esc(M.name)}！</div>${CUSTOM.want ? `<div style="margin-top:14px">${wantArt("30vh")}</div><div class="muted">多比在等他的襪子……</div>` : ""}`;
         else h += `${freeArt()}<div class="sl-p">${esc(M.name)} 把另一隻襪子交給 ${esc(A.name)}</div><div class="sl-big" style="color:var(--gold2)">Dobby is free! 🧦</div>`;
         h += `</div><div class="slnav"><button id="gprev" class="ghost">← 上一步</button><span class="muted">${["猜小天使", "送禮物", "送襪子"][st]}</span><button id="gnext" class="gold">${st === 0 ? "揭曉小天使 →" : st === 1 ? "送襪子 →" : S.giftIdx === S.giftOrder.length - 1 ? "完成 →" : "下一組 →"}</button></div>`;
       }
@@ -864,11 +866,11 @@ function Player(room, root, embedded, defName) {
     }
     if (ph === "award") return V.shown ? `<div class="card center"><div class="muted">🏆 頒獎</div><div class="huge">第 ${V.rank} 名</div><div class="big">${V.total} 分</div></div>` : `<div class="card center big">🏆 頒獎中，從最後一名開始公布……</div>`;
     if (ph === "free") {
-      if (V.angelFreed) return `<div class="card center">${freeArt()}<div class="huge" style="color:var(--gold2)">Dobby is free! 🧦</div><p>${esc(V.otherName)} 把襪子交給你了，你自由了！</p></div>`;
+      if (V.angelFreed) return `<div class="card center">${freeArt("34vh")}<div class="huge" style="color:var(--gold2)">Dobby is free! 🧦</div><p>${esc(V.otherName)} 把襪子交給你了，你自由了！</p></div>`;
       if (V.isAngel) return `<div class="card center big">🎁 輪到你了！<br>上台把禮物送給 <b>${esc(V.otherName)}</b></div>`;
       if (V.isMaster && V.gStep >= 1) return `<div class="card center big">🎁 ${esc(V.otherName)} 是你的小天使！<br>收下禮物，再把<b>另一隻襪子</b>交給他</div>`;
       if (V.isMaster) return `<div class="card center big">👀 大家在猜你的小天使是誰……</div>`;
-      if (V.myDone) return `<div class="card center">${freeArt()}<div class="big" style="color:var(--gold2)">你已經自由了 🧦</div></div>`;
+      if (V.myDone) return `<div class="card center">${freeArt("30vh")}<div class="big" style="color:var(--gold2)">你已經自由了 🧦</div></div>`;
       return `<div class="card center big">🎁 發禮物中，請看大螢幕</div>`;
     }
     if (ph === "end") return `<div class="card center big">${V.freed ? "🧦 你找到主人的襪子了！" : "這次沒找到主人的襪子"}</div><div class="card">排名等頒獎時公布。發禮物時，主人會把另一隻襪子交給你，那時候你才真正自由。</div>`;
