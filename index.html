@@ -506,7 +506,8 @@ function Host(root) {
     return S.players.map(x => {
       const f = x.foundAt != null ? findPoints(x.foundAt) : 0;
       const h = x.sockFoundAt == null ? 6 : x.sockFoundAt > c[2] ? 3 : 0;
-      return { p: x, total: f + h, t: x.foundAt == null ? 1e9 : x.foundAt };
+      const g = Number((S.extra || {})[x.pid]) || 0;
+      return { p: x, sock: f + h, guess: g, total: f + h + g, t: x.foundAt == null ? 1e9 : x.foundAt };
     }).sort((a, b) => b.total - a.total || a.t - b.t).map((r, i, arr) => { r.rank = i && r.total === arr[i - 1].total && r.t === arr[i - 1].t ? arr[i - 1].rank : i + 1; return r; });
   }
 
@@ -568,9 +569,20 @@ function Host(root) {
       v.maxNum = MAXSOCK; v.syms = SYMS;
       return v;
     }
-    if (["end", "free", "award"].includes(S.phase)) {
+    if (["end", "free", "scoreinput", "award"].includes(S.phase)) {
       const rs = scores(); const me = rs.find(r => r.p.pid === pid);
-      v.rank = me.rank; v.total = me.total; v.n = rs.length; v.freed = p.foundAt != null;
+      v.freed = p.foundAt != null;
+      if (S.phase === "free") {
+        const g = S.giftOrder[S.giftIdx];
+        if (g) { v.gStep = S.giftStep; v.isAngel = g === pid && S.giftStep >= 1; v.isMaster = P(g).master === pid; v.angelFreed = g === pid && S.giftStep >= 2;
+          v.otherName = v.isAngel ? nm(P(g).master) : v.isMaster && S.giftStep >= 1 ? nm(g) : null; }
+        v.myDone = S.giftOrder.indexOf(pid) > -1 && (S.giftOrder.indexOf(pid) < S.giftIdx || (S.giftOrder.indexOf(pid) === S.giftIdx && S.giftStep >= 2));
+      }
+      if (S.phase === "scoreinput") v.phase = "award";
+      if (S.phase === "award" || S.phase === "scoreinput") {
+        const order = rs.slice().reverse(); const pos = order.findIndex(r => r.p.pid === pid);
+        v.shown = S.phase === "award" && pos < S.awardIdx; if (v.shown) { v.rank = me.rank; v.total = me.total; }
+      }
       return v;
     }
     return v;
@@ -607,8 +619,8 @@ function Host(root) {
     if (!S) return;
     const ph = S.phase; let h = '<div class="wrap">';
     if (netMsg) h += `<div class="card" style="background:var(--red)">${esc(netMsg)}</div>`;
-    if (toast) h += `<div class="toast">${esc(toast)}</div>`;
-    const NAV = [["故事", ["story"]], ["規則", ["rules"]], ["加入", ["lobby"]], ["遊戲", ["setup", "cards", "hide", "search", "end"]], ["發禮物", ["free"]], ["頒獎", ["award"]]];
+    if (toast && ph === "search") h += `<div class="toast">${esc(toast)}</div>`;
+    const NAV = [["故事", ["story"]], ["規則", ["rules"]], ["加入", ["lobby"]], ["遊戲", ["setup", "cards", "hide", "search", "end"]], ["發禮物", ["free"]], ["頒獎", ["scoreinput", "award"]]];
     h += `<div class="navbar">${NAV.map(([t, ps]) => `<span class="${ps.includes(ph) ? "on" : ""}">${t}</span>`).join("")}</div>`;
     if (ph === "story" || ph === "rules") {
       const list = ph === "story" ? (STORY_IMGS.length ? STORY_IMGS.map(src => `<img class="full" src="${esc(src)}" alt="">`) : STORY_TEXT) : RULE_SLIDES;
@@ -660,14 +672,35 @@ function Host(root) {
       h += unfound.length ? `<div class="card"><h2>原來藏在這裡！（沒被找到的襪子）</h2><div class="photos">${unfound.map(x => `<figure>${S.photos[x.pid] ? `<img src="${esc(S.photos[x.pid])}" alt="">` : '<div style="height:200px;display:flex;align-items:center;justify-content:center" class="muted">沒有照片</div>'}<figcaption>${esc(x.zone || "?")} 區 ${esc((ZONES.find(z => z.k === x.zone) || {}).n || "")}</figcaption></figure>`).join("")}</div></div>` : `<div class="card big center">全部的襪子都被找到了！</div>`;
       h += `<div class="card big">排名和配對先保密，等公布小天使答案、發禮物的時候一起揭曉。</div><button id="tofree" class="gold big">發禮物：Dobby is free →</button>`;
     } else if (ph === "free") {
-      h += `<div class="card center">${freeArt()}<div class="huge" style="color:var(--gold2)">Dobby is free! 🧦</div><div class="big">小主人把另一隻襪子交給小天使，多比自由了！</div></div>
-      <div class="card"><h2>💌 小天使 → 小主人</h2><div class="ppl">${S.players.map(x => `<div class="pp"><img src="${esc(x.avatar)}" alt="">${esc(x.name)}<div class="muted">↓</div><img src="${esc((P(x.master) || {}).avatar || "")}" alt="">${esc(nm(x.master))}</div>`).join("")}</div></div>
-      <button id="toaward" class="gold big">頒獎 →</button>`;
+      const g = S.giftOrder[S.giftIdx];
+      if (!g) {
+        h += `<div class="card center">${freeArt()}<div class="huge" style="color:var(--gold2)">全部的多比都自由了！🧦</div></div><button id="toaward" class="gold big">頒獎 →</button>`;
+      } else {
+        const A = P(g), M = P(A.master), st = S.giftStep;
+        h += `<div class="muted big center">第 ${S.giftIdx + 1} / ${S.giftOrder.length} 組</div><div class="slide">`;
+        if (st === 0) h += `<img class="av" style="width:180px;height:180px" src="${esc(M.avatar)}" alt=""><div class="sl-t">${esc(M.name)} 的小天使是……？</div><div class="sl-p">大家猜猜看！</div>`;
+        else if (st === 1) h += `<div class="row" style="justify-content:center;gap:40px"><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(A.avatar)}" alt=""><div class="big">${esc(A.name)}</div><div class="muted">小天使</div></div><div class="sl-big">🎁→</div><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(M.avatar)}" alt=""><div class="big">${esc(M.name)}</div><div class="muted">小主人</div></div></div><div class="sl-p" style="margin-top:16px">${esc(A.name)} 上台，把禮物送給 ${esc(M.name)}！</div>`;
+        else h += `${freeArt()}<div class="sl-p">${esc(M.name)} 把另一隻襪子交給 ${esc(A.name)}</div><div class="sl-big" style="color:var(--gold2)">Dobby is free! 🧦</div>`;
+        h += `</div><div class="slnav"><button id="gprev" class="ghost">← 上一步</button><span class="muted">${["猜小天使", "送禮物", "送襪子"][st]}</span><button id="gnext" class="gold">${st === 0 ? "揭曉小天使 →" : st === 1 ? "送襪子 →" : S.giftIdx === S.giftOrder.length - 1 ? "完成 →" : "下一組 →"}</button></div>`;
+      }
+    } else if (ph === "scoreinput") {
+      h += header("📝 輸入猜小天使分數", "把另一個遊戲（猜小天使小主人）的分數填進來，會和襪子分數加總排名");
+      h += `<div class="card"><table><tr><th>玩家</th><th class="num">襪子分數</th><th>猜小天使分數</th></tr>${scores().slice().sort((a, b) => a.p.name.localeCompare(b.p.name, "zh-Hant")).map(r => `<tr><td>${esc(r.p.name)}</td><td class="num">${r.sock}</td><td><input type="number" inputmode="numeric" data-extra="${esc(r.p.pid)}" value="${(S.extra || {})[r.p.pid] ?? ""}" placeholder="0" style="max-width:120px"></td></tr>`).join("")}</table>
+      <p class="muted">沒填的人算 0 分。總分相同時，先找到襪子的人排前面。</p></div><button id="startaward" class="gold big">開始頒獎 →</button>`;
     } else if (ph === "award") {
-      const rs = scores(); const pod = [rs.find(r => r.rank === 2), rs.find(r => r.rank === 1), rs.find(r => r.rank === 3)];
-      h += `<div class="title center">🏆 多比的襪子・頒獎</div><div class="podium">${pod.map((r, i) => r ? `<div class="pd pd${[2, 1, 3][i]}"><img src="${esc(r.p.avatar)}" alt=""><div class="big">${esc(r.p.name)}</div><div>${r.total} 分</div><div class="blk">${["🥈", "🥇", "🥉"][i]}</div></div>` : "<div></div>").join("")}</div>
-      <div class="card"><table><tr><th>名次</th><th>玩家</th><th class="num">分數</th></tr>${rs.map(r => `<tr><td>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank}</td><td>${esc(r.p.name)}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
-      <button id="newgame" class="ghost">開新遊戲</button>`;
+      const rs = scores(), order = rs.slice().reverse(), n = order.length, k = S.awardIdx;
+      h += `<div class="title center">🏆 多比的襪子・頒獎</div>`;
+      if (k < n) {
+        const cur = k > 0 ? order[k - 1] : null;
+        h += `<div class="slide" style="min-height:44vh">${cur ? `<img class="av" style="width:150px;height:150px" src="${esc(cur.p.avatar)}" alt=""><div class="sl-t">第 ${cur.rank} 名・${esc(cur.p.name)}</div><div class="sl-p">總分 ${cur.total} 分<br><span class="muted">襪子 ${cur.sock}＋猜小天使 ${cur.guess}</span></div>` : `<div class="sl-t">從最後一名開始公布！</div><div class="sl-p">叫到名字的人請上台</div>`}</div>
+        <div class="slnav"><button id="aprev" class="ghost" ${k === 0 ? "disabled" : ""}>← 上一位</button><span class="muted">已公布 ${k} / ${n}</span><button id="anext" class="gold big">${n - k <= 3 ? "公布第 " + order[k].rank + " 名 →" : "下一位 →"}</button></div>`;
+        if (k > 1) h += `<div class="card"><table>${order.slice(0, k - 1).reverse().map(r => `<tr><td>${r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.total}</td></tr>`).join("")}</table></div>`;
+      } else {
+        const pod = [rs.find(r => r.rank === 2), rs.find(r => r.rank === 1), rs.find(r => r.rank === 3)];
+        h += `<div class="podium">${pod.map((r, i) => r ? `<div class="pd pd${[2, 1, 3][i]}"><img src="${esc(r.p.avatar)}" alt=""><div class="big">${esc(r.p.name)}</div><div>${r.total} 分</div><div class="blk">${["🥈", "🥇", "🥉"][i]}</div></div>` : "<div></div>").join("")}</div>
+        <div class="card"><table><tr><th>名次</th><th>玩家</th><th class="num">襪子</th><th class="num">猜小天使</th><th class="num">總分</th></tr>${rs.map(r => `<tr><td>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.sock}</td><td class="num">${r.guess}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
+        <button id="aprev" class="ghost">← 上一位</button> <button id="newgame" class="ghost">開新遊戲</button>`;
+      }
     }
     h += "</div>";
     root.innerHTML = h; bind(); tick();
@@ -685,8 +718,14 @@ function Host(root) {
     on("endstep", endStep);
     on("startsearch", startSearch);
     on("endsearch", endSearch);
-    on("tofree", () => { S.phase = "free"; changed(); });
-    on("toaward", () => { S.phase = "award"; changed(); });
+    on("tofree", () => { S.phase = "free"; S.giftOrder = shuffle(S.players.map(x => x.pid)); S.giftIdx = 0; S.giftStep = 0; changed(); });
+    on("toaward", () => { S.phase = "scoreinput"; S.extra = S.extra || {}; changed(); });
+    on("startaward", () => { root.querySelectorAll("[data-extra]").forEach(el => { S.extra[el.getAttribute("data-extra")] = Number(el.value) || 0; }); S.phase = "award"; S.awardIdx = 0; changed(); });
+    root.querySelectorAll("[data-extra]").forEach(el => el.onchange = () => { S.extra[el.getAttribute("data-extra")] = Number(el.value) || 0; save(); });
+    on("gnext", () => { if (S.giftStep < 2) S.giftStep++; else { S.giftIdx++; S.giftStep = 0; } changed(); });
+    on("gprev", () => { if (S.giftStep > 0) S.giftStep--; else if (S.giftIdx > 0) { S.giftIdx--; S.giftStep = 2; } changed(); });
+    on("anext", () => { S.awardIdx = Math.min(S.players.length, S.awardIdx + 1); changed(); });
+    on("aprev", () => { S.awardIdx = Math.max(0, S.awardIdx - 1); changed(); });
     on("prev", () => slideGo(-1));
     on("next", () => slideGo(1));
     on("skip", () => { S.phase = S.phase === "story" ? "rules" : "lobby"; S.slide = 0; changed(); });
@@ -823,8 +862,15 @@ function Player(room, root, embedded, defName) {
       if (V.lock) return h + `<div class="lock">🔒 號碼和圖案對不上，鎖住 <b id="plock">${V.lock}</b> 秒</div>`;
       return h + `<div class="card"><b>找到可疑的襪子？輸入暗號卡</b>${pad()}<button id="chk" class="gold bigbtn" style="margin-top:10px" ${entry.num && entry.sym ? "" : "disabled"}>${entry.num && entry.sym ? `確定送出 ${entry.num} 號・${entry.sym}` : "選好號碼和圖案"}</button></div>`;
     }
-    if (ph === "award") return `<div class="card center"><div class="muted">🏆 頒獎</div><div class="huge">第 ${V.rank} 名</div><div class="big">${V.total} 分</div></div><div class="card">看大螢幕的頒獎！</div>`;
-    if (ph === "free") return `<div class="card center">${freeArt()}<div class="huge" style="color:var(--gold2)">Dobby is free! 🧦</div><p>主人把襪子交給你了，你自由了！</p><p class="muted">等一下頒獎公布排名</p></div>`;
+    if (ph === "award") return V.shown ? `<div class="card center"><div class="muted">🏆 頒獎</div><div class="huge">第 ${V.rank} 名</div><div class="big">${V.total} 分</div></div>` : `<div class="card center big">🏆 頒獎中，從最後一名開始公布……</div>`;
+    if (ph === "free") {
+      if (V.angelFreed) return `<div class="card center">${freeArt()}<div class="huge" style="color:var(--gold2)">Dobby is free! 🧦</div><p>${esc(V.otherName)} 把襪子交給你了，你自由了！</p></div>`;
+      if (V.isAngel) return `<div class="card center big">🎁 輪到你了！<br>上台把禮物送給 <b>${esc(V.otherName)}</b></div>`;
+      if (V.isMaster && V.gStep >= 1) return `<div class="card center big">🎁 ${esc(V.otherName)} 是你的小天使！<br>收下禮物，再把<b>另一隻襪子</b>交給他</div>`;
+      if (V.isMaster) return `<div class="card center big">👀 大家在猜你的小天使是誰……</div>`;
+      if (V.myDone) return `<div class="card center">${freeArt()}<div class="big" style="color:var(--gold2)">你已經自由了 🧦</div></div>`;
+      return `<div class="card center big">🎁 發禮物中，請看大螢幕</div>`;
+    }
     if (ph === "end") return `<div class="card center big">${V.freed ? "🧦 你找到主人的襪子了！" : "這次沒找到主人的襪子"}</div><div class="card">排名等頒獎時公布。發禮物時，主人會把另一隻襪子交給你，那時候你才真正自由。</div>`;
     return `<div class="card">請看大螢幕</div>`;
   }
