@@ -633,7 +633,7 @@ function Host(root) {
     }
     if (S.phase === "vote") {
       const ang = S.players.find(a => a.master === pid);
-      v.others = S.players.filter(x => x.pid !== pid).map(x => ({ pid: x.pid, name: x.name })); v.angelName = ang ? ang.name : ""; v.angel = ang ? ang.pid : "";
+      v.others = S.players.filter(x => x.pid !== pid).map(x => ({ pid: x.pid, name: x.name, to: (P(x.master) || {}).name || "" })); v.angelName = ang ? ang.name : ""; v.angel = ang ? ang.pid : "";
       v.mine = p.vote; v.left = S.players.filter(x => !x.vote).length; return v;
     }
     if (["end", "free", "scoreinput", "special", "award"].includes(S.phase)) {
@@ -951,7 +951,7 @@ function Player(room, root, embedded, defName) {
     if (ph === "vote") {
       if (!vform) vform = Object.assign({ best: "", absurd: "", sat: 0 }, V.mine || {});
       if (V.mine && !vEdit) return `<div class="card center big">✅ 已投票</div><div class="card muted">還有 ${V.left} 人沒投。結束前都可以改。</div><button id="vedit" class="ghost bigbtn">修改</button>`;
-      const sel = (k, ph2) => `<select data-v="${k}" style="width:100%;margin-top:6px;padding:8px;background:#0004;color:inherit;border:1.5px solid var(--line);border-radius:10px;font-size:16px"><option value="">${ph2}</option>${V.others.filter(o => k !== "best" || o.pid !== V.angel).map(o => `<option value="${esc(o.pid)}" ${vform[k] === o.pid ? "selected" : ""}>${esc(o.name)} 送的</option>`).join("")}</select>`;
+      const sel = (k, ph2) => `<select data-v="${k}" style="width:100%;margin-top:6px;padding:8px;background:#0004;color:inherit;border:1.5px solid var(--line);border-radius:10px;font-size:16px"><option value="">${ph2}</option>${V.others.filter(o => k !== "best" || o.pid !== V.angel).map(o => `<option value="${esc(o.pid)}" ${vform[k] === o.pid ? "selected" : ""}>？ 送給 ${esc(o.to)} 的</option>`).join("")}</select>`;
       return `<div class="card"><b>💝 你對收到的禮物${V.angelName ? `（${esc(V.angelName)} 送的）` : ""}滿意幾分？</b><div class="grid" style="grid-template-columns:repeat(5,1fr);margin-top:6px">${[1, 2, 3, 4, 5].map(n => `<button data-sat="${n}" class="${vform.sat === n ? "on" : ""}">${n}</button>`).join("")}</div></div>
       <div class="card"><b>🤪 全場哪一份禮物，讓你覺得「如果我是小主人，會最覺得荒謬」？</b>${sel("absurd", "選一份")}</div>
       <div class="card"><b>🏆 扣除你自己收到的那份，你覺得全場哪一份禮物「最用心、最讓人羨慕想搶過來」？</b>${sel("best", "選一份")}</div>
