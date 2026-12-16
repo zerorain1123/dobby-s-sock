@@ -304,7 +304,7 @@ const RULES = `<h2>🧦 多比的襪子・規則</h2>
 <p>每個人藏起自己的一隻毛毛襪，再去找<b>自己小主人</b>的襪子。找到時只有你的手機知道，整場都不會公開誰是誰的小天使。等發禮物時，主人把另一隻襪子交給你，多比才真正自由。</p>
 <p>過程中會有特殊事件。</p>
 <h3>猜禮物（遊戲開始前）</h3><ul><li>看完大家準備的禮物，在手機上猜每個人準備的禮物是要送給誰的。</li><li>收卷前都可以修改。</li><li>答案在發禮物時一組一組揭曉。</li></ul>
-<h3>禮物投票（發完禮物後）</h3><ul><li>投最佳禮物、最荒謬禮物（不能投自己），再幫自己小天使的禮物打 1～5 分。</li><li>頒獎時先發特別獎：最佳禮物獎、最荒謬禮物獎、最暖心小天使。</li></ul>
+<h3>禮物投票（發完禮物後）</h3><ul><li>先幫自己收到的禮物打 1～5 分，再投最荒謬的禮物和最用心、最想搶的禮物（不能投自己送的，最想搶也不能投自己收到的）。</li><li>二次頒獎：最好禮物獎、最荒謬禮物獎。</li></ul>
 <h3>藏襪子（每批 90 秒）</h3><ul><li>手機會告訴你是預備批、第 1 批還是第 2 批。</li><li>預備批藏的時候，其他人趴在長桌上；第 1、2 批藏的時候，另一批在廚房等。</li><li>想怎麼擺都可以，但一定要看得到；不能放進抽屜、櫃子、包包，不能爬高，不能動辦公桌上的電腦和文件。</li><li>藏好後在手機選區域（A–E），再拍一張藏匿位置的照片。</li></ul>
 <h3>找襪子（15 分鐘，只能走不能跑）</h3><ul><li>線索會解鎖：開始時是主人的襪子描述，第 3 分鐘公布區域，第 6 分鐘給照片的一小角，第 12 分鐘給整張照片。</li><li>找到可疑的襪子，伸手抽出腳尖的暗號卡，在手機輸入號碼和圖案，就會看到這隻襪子是誰的。</li><li>是你主人的就帶回集中區；不是就把卡片塞回去、襪子放回原位，不扣分。</li><li>先收集完的人，可以把手機當小畫家，畫你想對小主人說的話或是圖，送襪子時才投影出來。</li><li>號碼和圖案對不上代表亂輸入，手機鎖 30 秒。</li><li>找到了也要繼續假裝在找，知道別人的襪子在哪也不能說。</li></ul>
 <h3>計分</h3><ul><li>3 分鐘內找到 +10、6 分鐘內 +7、12 分鐘內 +5、之後 +3。</li><li>你的襪子 6 分鐘後才被找到 +3，到最後都沒被找到 +6。</li><li>猜禮物每猜對一題另外加分，和襪子分數合計排名。</li></ul>`;
@@ -431,9 +431,9 @@ function Host(root) {
       p.guess = out; p.guessDone = true; changed(); return;
     }
     if (m.t === "vote" && S.phase === "vote") {
-      const b = String(m.best || ""), a = String(m.absurd || ""), w = String(m.worst || ""), sat = Math.round(Number(m.sat));
-      if (![b, a, w].every(x => P(x) && x !== pid) || !(sat >= 1 && sat <= 5)) return;
-      p.vote = { best: b, absurd: a, worst: w, sat }; changed(); return;
+      const b = String(m.best || ""), a = String(m.absurd || ""), sat = Math.round(Number(m.sat)), ang = S.players.find(x => x.master === pid);
+      if (![b, a].every(x => P(x) && x !== pid) || (ang && b === ang.pid) || !(sat >= 1 && sat <= 5)) return;
+      p.vote = { best: b, absurd: a, sat }; changed(); return;
     }
     if (m.t === "confirm" && S.phase === "cards") {
       const ok = Number(m.num) === p.sock && m.sym === cardSyms(S.seed)[p.sock - 1];
@@ -545,14 +545,12 @@ function Host(root) {
   function guessCorrect(x) { const g = x.guess || {}; return Object.keys(g).filter(k => { const a = P(k); return a && a.master === g[k]; }).length; }
   const guessRows = () => S.players.length;
   function specials() {
-    const tally = key => { const c = {}; S.players.forEach(x => { if (x.vote) c[x.vote[key]] = (c[x.vote[key]] || 0) + 1; }); const mx = Math.max(0, ...Object.values(c)); return { win: mx ? Object.keys(c).filter(k => c[k] === mx).map(P) : [], n: mx }; };
-    const sat = {}; S.players.forEach(x => { if (x.vote) { const ang = S.players.find(a => a.master === x.pid); if (ang) sat[ang.pid] = x.vote.sat; } });
-    const mx = Math.max(0, ...Object.values(sat));
+    // 每份禮物以送禮的小天使為準；每票分數看收禮的小主人滿意度（沒填算 3）
+    const sat = g => { const m = P(P(g).master); return m && m.vote ? m.vote.sat : 3; };
+    const tally = (key, w) => { const c = {}; S.players.forEach(x => { const g = x.vote && x.vote[key]; if (g && P(g)) c[g] = (c[g] || 0) + w(g); }); const mx = Math.max(0, ...Object.values(c)); return { win: mx ? Object.keys(c).filter(k => c[k] === mx).map(P) : [], n: mx }; };
     return [
-      { icon: "🏆", t: "最佳禮物獎", ...tally("best"), unit: "票" },
-      { icon: "🤪", t: "最荒謬禮物獎", ...tally("absurd"), unit: "票" },
-      { icon: "🥲", t: "最雷禮物獎", ...tally("worst"), unit: "票" },
-      { icon: "💝", t: "最暖心小天使", win: mx ? Object.keys(sat).filter(k => sat[k] === mx).map(P) : [], n: mx, unit: "分（小主人的滿意度）" }
+      { icon: "🏆", t: "最好禮物獎", ...tally("best", sat), unit: "分" },
+      { icon: "🤪", t: "最荒謬禮物獎", ...tally("absurd", g => 6 - sat(g)), unit: "分" }
     ];
   }
   function scores() {
@@ -571,7 +569,7 @@ function Host(root) {
     const bots = S.players.filter(x => x.bot);
     if (!bots.length) return;
     if (S.phase === "guess") { let ch = false; bots.forEach(b => { if (b.guessDone) return; S.players.forEach(a => { if (a.pid === b.pid) { b.guess[a.pid] = b.master; return; } const opts = S.players.filter(r => r.pid !== a.pid); if (opts.length) b.guess[a.pid] = opts[rnd(opts.length)].pid; }); b.guessDone = true; ch = true; }); if (ch) changed(); }
-    if (S.phase === "vote") { let ch = false; bots.forEach(b => { if (b.vote) return; const o = S.players.filter(x => x.pid !== b.pid); b.vote = { best: o[rnd(o.length)].pid, absurd: o[rnd(o.length)].pid, worst: o[rnd(o.length)].pid, sat: 1 + rnd(5) }; ch = true; }); if (ch) changed(); }
+    if (S.phase === "vote") { let ch = false; bots.forEach(b => { if (b.vote) return; const o = S.players.filter(x => x.pid !== b.pid); const ob = o.filter(x => x.master !== b.pid); b.vote = { best: ob[rnd(ob.length)].pid, absurd: o[rnd(o.length)].pid, sat: 1 + rnd(5) }; ch = true; }); if (ch) changed(); }
     if (S.phase === "cards") bots.forEach(b => { if (!b.confirmed) { b.confirmed = true; b.desc = "機器人的襪子，顏色很普通"; b.descDone = true; } });
     if (S.phase === "hide" && S.stepRunning) {
       const st = S.steps[S.stepIdx]; const b = bots.find(x => st.pids.includes(x.pid) && !x.hid);
@@ -635,7 +633,7 @@ function Host(root) {
     }
     if (S.phase === "vote") {
       const ang = S.players.find(a => a.master === pid);
-      v.others = S.players.filter(x => x.pid !== pid).map(x => ({ pid: x.pid, name: x.name })); v.angelName = ang ? ang.name : "";
+      v.others = S.players.filter(x => x.pid !== pid).map(x => ({ pid: x.pid, name: x.name })); v.angelName = ang ? ang.name : ""; v.angel = ang ? ang.pid : "";
       v.mine = p.vote; v.left = S.players.filter(x => !x.vote).length; return v;
     }
     if (["end", "free", "scoreinput", "special", "award"].includes(S.phase)) {
@@ -766,7 +764,7 @@ function Host(root) {
     } else if (ph === "vote") {
       const left = S.players.filter(x => !x.vote).length;
       h += header("🗳️ 禮物投票", `在手機上投票（還有 ${left} 人沒投）`);
-      h += `<div class="card big">① 誰送的禮物最好？　② 最荒謬？　③ 最雷（最差）？　④ 你對自己小天使準備的禮物滿意幾分（1～5）？<br><span class="muted">不能投自己。投完前都可以改。</span></div><div class="card">${people(x => !!x.vote)}</div>
+      h += `<div class="card big">① 你對自己收到的禮物滿意幾分（1～5）？<br>② 全場哪一份禮物，讓你覺得「如果我是小主人，會最覺得荒謬」？<br>③ 扣除你自己收到的那份，全場哪一份禮物「最用心、最讓人羨慕想搶過來」？<br><span class="muted">不能投自己送的。投完前都可以改。</span></div><div class="card">${people(x => !!x.vote)}</div>
       <button id="toaward" class="gold big">${left && armed.toaward ? `還有 ${left} 人沒投，再按一次確定結束` : "結束投票，二次頒獎 →"}</button>`;
     } else if (ph === "special") {
       const sp = specials(), k = Math.min(S.spIdx || 0, sp.length);
@@ -951,14 +949,13 @@ function Player(room, root, embedded, defName) {
     }
     if (ph === "intro") return V.myTurn ? `<div class="card center big">🎤 輪到你了！<br>介紹一下你準備的禮物<br><span class="muted">先別說是要送給誰</span></div>` : `<div class="card center big">🎁 小天使介紹禮物中<br><span class="muted">仔細聽，等等要猜每份禮物是送給誰的</span></div>`;
     if (ph === "vote") {
-      if (!vform) vform = Object.assign({ best: "", absurd: "", worst: "", sat: 0 }, V.mine || {});
+      if (!vform) vform = Object.assign({ best: "", absurd: "", sat: 0 }, V.mine || {});
       if (V.mine && !vEdit) return `<div class="card center big">✅ 已投票</div><div class="card muted">還有 ${V.left} 人沒投。結束前都可以改。</div><button id="vedit" class="ghost bigbtn">修改</button>`;
-      const sel = (k, ph2) => `<select data-v="${k}" style="width:100%;margin-top:6px;padding:8px;background:#0004;color:inherit;border:1.5px solid var(--line);border-radius:10px;font-size:16px"><option value="">${ph2}</option>${V.others.map(o => `<option value="${esc(o.pid)}" ${vform[k] === o.pid ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select>`;
-      return `<div class="card"><b>🏆 誰送的禮物最好？</b>${sel("best", "選一個人")}</div>
-      <div class="card"><b>🤪 誰送的禮物最荒謬？</b>${sel("absurd", "選一個人")}</div>
-      <div class="card"><b>🥲 誰送的禮物最雷（最差）？</b>${sel("worst", "選一個人")}</div>
-      <div class="card"><b>💝 你對小天使${V.angelName ? `（${esc(V.angelName)}）` : ""}準備的禮物滿意幾分？</b><div class="grid" style="grid-template-columns:repeat(5,1fr);margin-top:6px">${[1, 2, 3, 4, 5].map(n => `<button data-sat="${n}" class="${vform.sat === n ? "on" : ""}">${n}</button>`).join("")}</div></div>
-      <button id="vsub" class="gold bigbtn" ${vform.best && vform.absurd && vform.worst && vform.sat ? "" : "disabled"}>送出</button>`;
+      const sel = (k, ph2) => `<select data-v="${k}" style="width:100%;margin-top:6px;padding:8px;background:#0004;color:inherit;border:1.5px solid var(--line);border-radius:10px;font-size:16px"><option value="">${ph2}</option>${V.others.filter(o => k !== "best" || o.pid !== V.angel).map(o => `<option value="${esc(o.pid)}" ${vform[k] === o.pid ? "selected" : ""}>${esc(o.name)} 送的</option>`).join("")}</select>`;
+      return `<div class="card"><b>💝 你對收到的禮物${V.angelName ? `（${esc(V.angelName)} 送的）` : ""}滿意幾分？</b><div class="grid" style="grid-template-columns:repeat(5,1fr);margin-top:6px">${[1, 2, 3, 4, 5].map(n => `<button data-sat="${n}" class="${vform.sat === n ? "on" : ""}">${n}</button>`).join("")}</div></div>
+      <div class="card"><b>🤪 全場哪一份禮物，讓你覺得「如果我是小主人，會最覺得荒謬」？</b>${sel("absurd", "選一份")}</div>
+      <div class="card"><b>🏆 扣除你自己收到的那份，你覺得全場哪一份禮物「最用心、最讓人羨慕想搶過來」？</b>${sel("best", "選一份")}</div>
+      <button id="vsub" class="gold bigbtn" ${vform.best && vform.absurd && vform.sat ? "" : "disabled"}>送出</button>`;
     }
     if (ph === "cards") {
       const gn = V.gnome ? '<div class="card" style="background:#3a1d4a">🤫 你是<b>矮地精</b>！別讓別人知道。找襪子時，手機會列出已經找完的人，你可以去集中區偷走他找到的襪子再藏起來，最多 2 次。</div>' : "";
@@ -1044,7 +1041,7 @@ function Player(room, root, embedded, defName) {
     const gs = q("#gsub"); if (gs) gs.onclick = () => { const g = {}; Object.keys(gform).forEach(k => { if (gform[k]) g[k] = gform[k]; }); send({ t: "guess", guess: g }); gEdit = false; gs.disabled = true; gs.textContent = "送出中…"; };
     qa("[data-v]").forEach(el => el.onchange = () => { vform[el.getAttribute("data-v")] = el.value; el.blur(); render(); });
     qa("[data-sat]").forEach(b => b.onclick = () => { vform.sat = Number(b.getAttribute("data-sat")); render(); });
-    const vs = q("#vsub"); if (vs) vs.onclick = () => { send({ t: "vote", best: vform.best, absurd: vform.absurd, worst: vform.worst, sat: vform.sat }); vEdit = false; vs.disabled = true; vs.textContent = "送出中…"; };
+    const vs = q("#vsub"); if (vs) vs.onclick = () => { send({ t: "vote", best: vform.best, absurd: vform.absurd, sat: vform.sat }); vEdit = false; vs.disabled = true; vs.textContent = "送出中…"; };
     const ve = q("#vedit"); if (ve) ve.onclick = () => { vEdit = true; vform = Object.assign({}, V.mine); render(); };
     const ge = q("#gedit"); if (ge) ge.onclick = () => { gEdit = true; gform = Object.assign({}, V.mine || {}); render(); };
     const cr = q("#closeres"); if (cr) cr.onclick = () => { result = null; render(); };
