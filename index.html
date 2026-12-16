@@ -910,9 +910,8 @@ function Player(room, root, embedded, defName) {
       return `${V.redo ? '<div class="card" style="background:#5a3d10">有人和你選了同一位小主人，請再確認一次你的小主人是誰。</div>' : ""}
       <div class="card"><b>🤫 你的小主人是誰？</b><div class="lbl">只有系統知道，別讓旁邊的人看到</div>
         <div class="pick">${V.others.map(x => `<button data-m="${esc(x.pid)}" class="${form.master === x.pid ? "on" : ""}">${esc(x.name)}</button>`).join("")}</div></div>
-      <div class="card"><b>👣 腳長超過 27 公分？</b><div class="grid c2" style="margin-top:6px"><button data-bf="1" class="${form.bigFoot === true ? "on" : ""}">有</button><button data-bf="0" class="${form.bigFoot === false ? "on" : ""}">沒有</button></div></div>
       <div class="card"><b>🧦 一句話描述你的襪子</b><div class="lbl">寫最特別的地方</div><input id="desc" maxlength="60" placeholder="例：米白色，腳底有紅鼻子麋鹿" value="${esc(form.desc)}"></div>
-      <button id="sub" class="gold bigbtn" ${form.master && form.bigFoot != null ? "" : "disabled"}>送出</button>`;
+      <button id="sub" class="gold bigbtn" ${form.master ? "" : "disabled"}>送出</button>`;
     }
     if (ph === "guess") {
       if (!gform) gform = Object.assign({}, V.mine || {});
