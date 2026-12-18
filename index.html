@@ -79,6 +79,28 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .modal{position:fixed;inset:0;background:#070516dd;display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
 .modal .box{background:var(--paper);color:var(--ink);border-radius:18px;padding:22px;max-width:420px;width:100%;text-align:center}
 .modal .box .muted{color:#6b5a48}
+.cap{background:#fff;color:#222;border-radius:16px;padding:14px;max-width:400px;width:100%;box-shadow:0 8px 30px #0008;text-align:center;font-size:17px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cap-hd{display:flex;justify-content:space-between;align-items:center;background:#4a90e2;color:#fff;margin:-14px -14px 10px;padding:10px 14px;border-radius:16px 16px 0 0;font-weight:700}
+.cap-x{background:none;border:0;color:#fff;font-size:14px;padding:2px 6px;font-weight:400;text-decoration:underline}.cap-x:hover{background:none}
+.cap-q{margin:2px 0 8px}.cap-msg{color:#c8243a;font-size:15px;min-height:20px;margin-bottom:6px}.cap-msg.ok{color:#2f8a5c}
+.cap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px}
+.cap-cell{aspect-ratio:1;padding:0;background:#eef1f5;color:#222;font-size:42px;border:3px solid transparent;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}.cap-cell:hover{background:#eef1f5}
+.cap-cell img,.cap-cell svg{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cap-cell.on{border-color:#4a90e2;transform:scale(.9)}
+.cap-cell.on::after{content:"✓";position:absolute;top:2px;left:3px;background:#4a90e2;color:#fff;border-radius:50%;width:22px;height:22px;font-size:15px;line-height:22px}
+.cap-drag{position:relative;height:280px;background:#eef1f5;border-radius:10px;touch-action:none;overflow:hidden}
+.cap-dobby{position:absolute;right:6px;top:6px;width:58%;height:66%;pointer-events:none}
+.cap-dobby img,.cap-dobby svg{width:100%;height:100%;object-fit:contain;display:block}
+.cap-hand{position:absolute;left:18%;top:24%;width:80px;height:80px;border:3px dashed #c8243a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;background:#fff8;pointer-events:none}
+.cap-sock{position:absolute;left:14px;top:200px;font-size:54px;line-height:1;touch-action:none;cursor:grab}
+.cap-hold{position:relative;width:150px;height:150px;margin:6px auto 12px;touch-action:none;cursor:pointer}
+.cap-hold svg{width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
+.cap-hold .bg{fill:#eef1f5;stroke:#ddd;stroke-width:10}.cap-hold .fg{fill:none;stroke:#2f8a5c;stroke-width:10;stroke-linecap:round}
+.cap-hold span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;pointer-events:none}
+.cap-word{position:relative;background:repeating-linear-gradient(45deg,#f3efe6,#f3efe6 6px,#e6e0d2 6px,#e6e0d2 12px);border-radius:8px;padding:18px 6px;margin-bottom:10px;font-family:Georgia,serif;white-space:nowrap}
+.cap-word span{display:inline-block;font-weight:700;margin:0 3px}
+.cap-word svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cap input{background:#fff;color:#222;border:2px solid #ccc;text-align:center;margin-bottom:8px;letter-spacing:2px}
 .lock{background:#5a1f1c;border-radius:12px;padding:12px;text-align:center}
 .status{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:14px;padding:5px;background:var(--red);color:#fff;z-index:9}
 #rulesBtn{position:fixed;right:10px;bottom:10px;font-size:15px;z-index:8;border-radius:999px;padding:9px 16px;background:var(--night3);border:1.5px solid var(--gold);color:var(--gold2)}
@@ -299,7 +321,7 @@ const PHASE_RULES = {
   cards: [`<div class="sl-t">🧦 領襪子</div><div class="sl-p">照手機上的號碼拿一雙襪子。<br>襪子裡有一張<b>暗號卡</b>，把號碼和圖案輸入手機。<br>暗號卡放回要藏的那一隻，另一隻自己留著。</div>`],
   hide: [`<div class="sl-t">🙈 藏襪子（每批 90 秒）</div><div class="sl-p">手機會告訴你是哪一批。<br>預備批在藏時，大家<b>趴在長桌上</b>；<br>第 1、2 批在藏時，另一批<b>去廚房等</b>。<br>藏好後選區域 A–E，拍一張照片。</div>`,
     `<div class="sl-t">📍 藏的規則</div><div class="sl-p">一定要<b>看得到</b>。<br>不能放抽屜、櫃子、包包，不能爬高，<br>不能碰桌上的電腦和文件。<br>地下室、廚房、廁所不能藏。</div>`],
-  search: [`<div class="sl-t">🔍 找襪子（15 分鐘）</div><div class="sl-p">手機會慢慢給線索：模糊的襪子照片 → 3 分鐘給區域 → 6 分鐘給清楚的襪子照片 → 12 分鐘給藏在哪裡的照片。<br>看到可疑的襪子，拿出暗號卡，輸入手機。<br>是主人的就帶回集中區，不是就放回去。<br>找完的人可以用手機畫畫給小主人，送襪子時才給大家看。</div>`,
+  search: [`<div class="sl-t">🔍 找襪子（15 分鐘）</div><div class="sl-p">手機會慢慢給線索：模糊的襪子照片 → 3 分鐘給區域 → 6 分鐘給清楚的襪子照片 → 12 分鐘給藏在哪裡的照片。<br>看到可疑的襪子，拿出暗號卡，輸入手機。<br>輸入暗號後要先通過「我不是機器人」驗證才知道結果。<br>是主人的就帶回集中區，不是就放回去。<br>找完的人可以用手機畫畫給小主人，送襪子時才給大家看。</div>`,
     `<div class="sl-t">⚠️ 注意</div><div class="sl-p"><b>只能走，不能跑。</b><br>亂輸入暗號，手機會鎖 30 秒。<br>找到了也要<b>假裝還在找</b>，不能說出別人的襪子在哪。</div>`,
     `<div class="sl-t">🏆 計分</div><div class="sl-p">越快找到分數越多：3 分鐘內 10 分、6 分鐘內 7 分、12 分鐘內 5 分、之後 3 分。<br>你的襪子越晚被找到也加分：6 分鐘後才被找到 3 分，沒被找到 6 分。<br>猜禮物猜對一題也加分。</div>`],
   free: [`<div class="sl-t">🎁 發禮物</div><div class="sl-p">第一名先上台，說說你想要什麼禮物。<br>你的小天使拿禮物上台。<br>你把另一隻襪子交給小天使，多比就自由了！<br>接著換這位小天使當小主人，一個接一個。</div>`],
@@ -312,7 +334,7 @@ const RULES = `<h2>🧦 多比的襪子・規則</h2>
 <h3>猜禮物</h3><ul><li>看看大家帶來的禮物，在手機上猜每份禮物要送給誰。</li><li>一個人只能被選一次，交卷前都能改。</li></ul>
 <h3>領襪子</h3><ul><li>照手機上的號碼拿一雙襪子，把暗號卡的號碼和圖案輸入手機。</li><li>暗號卡放回要藏的那一隻，另一隻自己留著。手機會一直顯示你自己的暗號。</li></ul>
 <h3>藏襪子（每批 90 秒）</h3><ul><li>手機會告訴你是哪一批。預備批在藏時，大家趴在長桌上；第 1、2 批在藏時，另一批去廚房等。</li><li>一定要看得到；不能放抽屜、櫃子、包包，不能爬高，不能碰桌上的電腦和文件。</li><li>藏好後選區域 A–E，拍一張照片。</li></ul>
-<h3>找襪子（15 分鐘）</h3><ul><li>手機會慢慢給線索：模糊的襪子照片 → 3 分鐘給區域 → 6 分鐘給清楚的襪子照片 → 12 分鐘給藏在哪裡的照片。</li><li>看到可疑的襪子，拿出暗號卡，輸入手機。是主人的就帶回集中區，不是就放回去。</li><li>找完的人可以用手機畫畫給小主人，送襪子時才給大家看。</li><li>只能走，不能跑。亂輸入暗號，手機會鎖 30 秒。</li><li>找到了也要假裝還在找，不能說出別人的襪子在哪。</li></ul>
+<h3>找襪子（15 分鐘）</h3><ul><li>手機會慢慢給線索：模糊的襪子照片 → 3 分鐘給區域 → 6 分鐘給清楚的襪子照片 → 12 分鐘給藏在哪裡的照片。</li><li>看到可疑的襪子，拿出暗號卡，輸入手機。輸入暗號後要先通過「我不是機器人」驗證才知道結果。是主人的就帶回集中區，不是就放回去。</li><li>找完的人可以用手機畫畫給小主人，送襪子時才給大家看。</li><li>只能走，不能跑。亂輸入暗號，手機會鎖 30 秒。</li><li>找到了也要假裝還在找，不能說出別人的襪子在哪。</li></ul>
 <h3>計分</h3><ul><li>越快找到分數越多：3 分鐘內 10 分、6 分鐘內 7 分、12 分鐘內 5 分、之後 3 分。</li><li>你的襪子越晚被找到也加分：6 分鐘後才被找到 3 分，沒被找到 6 分。</li><li>猜禮物猜對一題也加分。</li></ul>
 <h3>發禮物</h3><ul><li>第一名先上台說他想要什麼禮物，他的小天使拿禮物上來。</li><li>小主人把另一隻襪子交給小天使。</li><li>接著換這位小天使當小主人，上台說他想要什麼，一個接一個。</li></ul>
 <h3>禮物投票</h3><ul><li>先幫你收到的禮物打 1～5 分。</li><li>再選全場最荒謬的禮物，和最用心、最想搶的禮物。自己送的、自己收到的都不能選。</li></ul>`;
@@ -890,6 +912,7 @@ function Player(room, root, embedded, defName) {
   let gform = null, gEdit = false, vform = null, vEdit = false;
   let form = { master: null, ht: "" }, note = "", stealArm = null, drawC = null, drawCol = "#222", entry = { num: null, sym: null }, hideZone = null, hidePhoto = null, hideSent = false;
   let result = null, confirmMsg = "", photos = {}, recvAt = 0;
+  let captcha = null; // 「我不是機器人」關卡：找襪子送出暗號前要先過完四關
   const status = (ok, t) => { if (!embedded) showStatus(ok, t); };
   const net = playerNet(room, pid, onMsg, (ok, t) => { status(ok, t); if (ok) setTimeout(() => send({ t: "ping" }), 50); });
   const send = m => { m.pid = pid; net.send(m); };
@@ -903,14 +926,14 @@ function Player(room, root, embedded, defName) {
     if (m.t === "view") {
       const j = JSON.stringify(m.v); if (j === lastJson) return; lastJson = j;
       const prev = V; V = m.v; recvAt = Date.now();
-      if (!prev || prev.phase !== V.phase) { entry = { num: null, sym: null }; result = null; confirmMsg = ""; note = ""; }
+      if (!prev || prev.phase !== V.phase) { entry = { num: null, sym: null }; result = null; confirmMsg = ""; note = ""; if (captcha) { captcha = null; if (document.activeElement) document.activeElement.blur(); } }
       if (V.phase === "hide" && prev && prev.stepIdx !== V.stepIdx) { hideSent = false; }
       if (V.phase === "search" && V.clue && V.clue.photoKey && !photos[V.clue.photoKey]) send({ t: "getphoto", key: V.clue.photoKey });
-      if (typing()) return;
+      if (captcha || typing()) return;
       render(); return;
     }
-    if (m.t === "photo") { photos[m.key] = m.data; render(); return; }
-    if (m.t === "note") { note = m.text; render(); return; }
+    if (m.t === "photo") { photos[m.key] = m.data; if (!captcha) render(); return; }
+    if (m.t === "note") { note = m.text; if (!captcha) render(); return; }
     if (m.t === "confirmres") { confirmMsg = m.ok ? "" : "號碼或圖案不對，請再看一次暗號卡"; if (!m.ok) entry = { num: null, sym: null }; render(); return; }
     if (m.t === "checkres") { result = m; entry = { num: null, sym: null }; render(); return; }
   }
@@ -947,6 +970,7 @@ function Player(room, root, embedded, defName) {
     h += `<div class="hdr"><b>${esc(V.name)}</b><span>${({ lobby: "等待開始", setup: "設定", intro: "介紹禮物", guess: "答題", vote: "投票", cards: "領襪子", hide: "藏襪子", search: "找襪子", end: "結束", free: "Dobby is free", award: "頒獎" })[V.phase] || ""} <button class="ghost prb" style="padding:2px 10px;font-size:13px;margin-left:6px">📜 規則</button></span></div>`;
     h += `<div class="main">${V.code && ["cards", "hide", "search", "end"].includes(V.phase) ? `<div class="card center" style="padding:6px 10px">🔑 我的暗號：<b>${V.code.num} 號・${V.code.sym}</b></div>` : ""}${phaseHtml()}</div>`;
     if (result) h += resultModal();
+    if (captcha) h += captchaModal();
     root.innerHTML = h + "</div>";
     bind();
     localTick();
@@ -1064,7 +1088,8 @@ function Player(room, root, embedded, defName) {
     qa("[data-z]").forEach(b => b.onclick = () => { hideZone = b.getAttribute("data-z"); render(); });
     const hp = q("#hpf"); if (hp) hp.onchange = async e => { const f = e.target.files[0]; if (!f) return; try { hidePhoto = await shrink(f, 720, 0.7); } catch (x) {} render(); };
     const ho = q("#hidok"); if (ho) ho.onclick = () => { hideSent = true; send({ t: "hid", zone: hideZone, photo: hidePhoto }); ho.disabled = true; ho.textContent = "傳送中…"; };
-    const ck = q("#chk"); if (ck) ck.onclick = () => { send({ t: "check", num: entry.num, sym: entry.sym }); ck.disabled = true; ck.textContent = "檢查中…"; };
+    const ck = q("#chk"); if (ck) ck.onclick = () => startCaptcha(entry.num, entry.sym);
+    if (captcha) bindCaptcha();
     qa("[data-g]").forEach(el => el.onchange = () => { gform[el.getAttribute("data-g")] = el.value; el.blur(); render(); });
     const gs = q("#gsub"); if (gs) gs.onclick = () => { const g = {}; Object.keys(gform).forEach(k => { if (gform[k]) g[k] = gform[k]; }); send({ t: "guess", guess: g }); gEdit = false; gs.disabled = true; gs.textContent = "送出中…"; };
     qa("[data-v]").forEach(el => el.onchange = () => { vform[el.getAttribute("data-v")] = el.value; el.blur(); render(); });
@@ -1073,6 +1098,71 @@ function Player(room, root, embedded, defName) {
     const ve = q("#vedit"); if (ve) ve.onclick = () => { vEdit = true; vform = Object.assign({}, V.mine); render(); };
     const ge = q("#gedit"); if (ge) ge.onclick = () => { gEdit = true; gform = Object.assign({}, V.mine || {}); render(); };
     const cr = q("#closeres"); if (cr) cr.onclick = () => { result = null; render(); };
+  }
+  // ---------- 我不是機器人 ----------
+  const CAP_DECOY = ["🧦", "🎄", "🎁", "⛄", "🦌", "🍪", "🔔", "🎅", "🐱", "🧸", "⭐", "🍬"];
+  const CAP_OK = ["嗯……你應該不是機器人", "機器人才不會這麼認真", "多比點點頭", "還差一點就相信你了", "好啦好啦"];
+  const CAP_COLORS = ["#c8243a", "#2f8a5c", "#3b6fb0", "#8a4fb5", "#b8741a", "#222"];
+  function dobbyPic() { const src = [CUSTOM.want, CUSTOM.free].filter(Boolean); return src.length ? `<img src="${src[rnd(src.length)]}" alt="多比" draggable="false">` : FREE_ART; }
+  function capGrid() { const idx = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 3 + rnd(2)); return [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => idx.includes(i) ? { d: true, html: dobbyPic() } : { d: false, html: CAP_DECOY[rnd(CAP_DECOY.length)] }); }
+  function capWord() {
+    const letters = "DOBBY".split("").map(ch => ({ ch: rnd(2) ? ch : ch.toLowerCase(), rot: rnd(60) - 30, size: 30 + rnd(22), dy: rnd(16) - 8, col: CAP_COLORS[rnd(CAP_COLORS.length)], skew: rnd(30) - 15 }));
+    const lines = [0, 1, 2].map(() => ({ y1: 10 + rnd(80), y2: 10 + rnd(80), col: CAP_COLORS[rnd(CAP_COLORS.length)] }));
+    return { letters, lines };
+  }
+  function startCaptcha(num, sym) { captcha = { step: 0, num, sym, msg: "", ok: false, grid: capGrid(), pick: new Set(), pic: dobbyPic(), word: capWord() }; render(); }
+  function capPass() {
+    const C = captcha; C.step++; C.msg = CAP_OK[rnd(CAP_OK.length)]; C.ok = true;
+    if (C.step < 4) { render(); return; }
+    captcha = null;
+    send({ t: "check", num: C.num, sym: C.sym });
+    render();
+    const ck = root.querySelector("#chk"); if (ck) { ck.disabled = true; ck.textContent = "檢查中…"; }
+  }
+  function capFail(msg) { captcha.msg = msg; captcha.ok = false; render(); }
+  function captchaModal() {
+    const C = captcha;
+    let body = "";
+    if (C.step === 0) body = `<div class="cap-q">請選出所有有<b>多比</b>的格子</div><div class="cap-grid">${C.grid.map((c, i) => `<button class="cap-cell ${C.pick.has(i) ? "on" : ""}" data-cap="${i}">${c.html}</button>`).join("")}</div><button id="capok" class="gold bigbtn">驗證</button>`;
+    else if (C.step === 1) body = `<div class="cap-q">把襪子拖到<b>多比手上</b></div><div class="cap-drag" id="capdrag"><div class="cap-dobby">${C.pic}</div><div class="cap-hand" id="caphand">✋</div><div class="cap-sock" id="capsock">🧦</div></div>`;
+    else if (C.step === 2) body = `<div class="cap-q">按住圈圈 <b>3 秒</b>，放開就重來</div><div class="cap-hold" id="caphold"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle id="capring" cx="60" cy="60" r="52" class="fg" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><span id="caphtxt">按住</span></div>`;
+    else body = `<div class="cap-q">請輸入下面的字</div><div class="cap-word"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${C.word.lines.map(l => `<line x1="0" y1="${l.y1}" x2="100" y2="${l.y2}" stroke="${l.col}" stroke-width="1.2" opacity=".6"/>`).join("")}</svg>${C.word.letters.map(l => `<span style="color:${l.col};font-size:${l.size}px;transform:translateY(${l.dy}px) rotate(${l.rot}deg) skewX(${l.skew}deg)">${l.ch}</span>`).join("")}</div><input id="captxt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="看到什麼就打什麼"><button id="capok" class="gold bigbtn">驗證</button>`;
+    return `<div class="modal"><div class="cap"><div class="cap-hd"><span>☑ 我不是機器人</span><span>${C.step + 1} / 4 <button class="cap-x" id="capx">取消</button></span></div><div class="cap-msg ${C.ok ? "ok" : ""}">${esc(C.msg)}</div>${body}</div></div>`;
+  }
+  function bindCaptcha() {
+    const C = captcha, q = s => root.querySelector(s);
+    q("#capx").onclick = () => { captcha = null; render(); };
+    if (C.step === 0) {
+      root.querySelectorAll("[data-cap]").forEach(b => b.onclick = () => { const i = +b.dataset.cap; if (C.pick.has(i)) C.pick.delete(i); else C.pick.add(i); b.classList.toggle("on", C.pick.has(i)); });
+      q("#capok").onclick = () => { const ok = C.grid.every((c, i) => c.d === C.pick.has(i)); if (ok) capPass(); else { C.grid = capGrid(); C.pick = new Set(); capFail("有漏掉或選錯喔，換一組再來"); } };
+    } else if (C.step === 1) {
+      const box = q("#capdrag"), sock = q("#capsock"), hand = q("#caphand");
+      let off = null;
+      const home = () => { sock.style.left = "14px"; sock.style.top = "200px"; };
+      sock.onpointerdown = e => { e.preventDefault(); const r = sock.getBoundingClientRect(); off = [e.clientX - r.left, e.clientY - r.top]; try { sock.setPointerCapture(e.pointerId); } catch (x) {} };
+      sock.onpointermove = e => { if (!off) return; const b = box.getBoundingClientRect(); sock.style.left = Math.max(0, Math.min(b.width - sock.offsetWidth, e.clientX - b.left - off[0])) + "px"; sock.style.top = Math.max(0, Math.min(b.height - sock.offsetHeight, e.clientY - b.top - off[1])) + "px"; };
+      sock.onpointerup = sock.onpointercancel = () => {
+        if (!off) return; off = null;
+        const s = sock.getBoundingClientRect(), h = hand.getBoundingClientRect(), cx = s.left + s.width / 2, cy = s.top + s.height / 2, pad = 14;
+        if (cx > h.left - pad && cx < h.right + pad && cy > h.top - pad && cy < h.bottom + pad) capPass();
+        else { home(); C.msg = "差一點，多比沒接到"; C.ok = false; const m = q(".cap-msg"); if (m) { m.textContent = C.msg; m.classList.remove("ok"); } }
+      };
+    } else if (C.step === 2) {
+      const el = q("#caphold"), ring = q("#capring"), txt = q("#caphtxt"), FULL = 326.7, NEED = 3000;
+      let t0 = null, raf = 0;
+      const tick = () => { if (t0 == null) return; const p = Math.min(1, (performance.now() - t0) / NEED); ring.setAttribute("stroke-dashoffset", FULL * (1 - p)); txt.textContent = p < 1 ? ((NEED - (performance.now() - t0)) / 1000).toFixed(1) : "✓"; if (p >= 1) { t0 = null; capPass(); return; } raf = requestAnimationFrame(tick); };
+      el.oncontextmenu = e => e.preventDefault();
+      el.onpointerdown = e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} t0 = performance.now(); tick(); };
+      el.onpointerup = el.onpointercancel = () => {
+        if (t0 == null) return; t0 = null; cancelAnimationFrame(raf); ring.setAttribute("stroke-dashoffset", FULL); txt.textContent = "按住";
+        C.msg = "放開了，重來！"; C.ok = false; const m = q(".cap-msg"); if (m) { m.textContent = C.msg; m.classList.remove("ok"); }
+      };
+    } else {
+      const inp = q("#captxt");
+      const go = () => { if (inp.value.trim().toUpperCase() === "DOBBY") { inp.blur(); capPass(); } else { inp.blur(); C.word = capWord(); capFail("不對喔，換一個再試"); } };
+      q("#capok").onclick = go;
+      inp.onkeydown = e => { if (e.key === "Enter") go(); };
+    }
   }
   function drawPad() {
     return `<div class="card"><b>🎨 小畫家：畫你想對小主人說的話，或是圖</b><div class="lbl">畫好先存著，送襪子時才投影出來</div><div id="dwrap" style="margin-top:6px"></div>
