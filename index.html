@@ -242,6 +242,8 @@ function shrink(file, max, q) {
     fr.onerror = rej; fr.readAsDataURL(file);
   });
 }
+const PRESET_AV = ["🧦", "🎄", "🎅", "⛄", "🦌", "🎁", "🐱", "🐶", "🐻", "🐧", "🦊", "🐸"];
+const presetAvatar = i => { const c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d"); g.fillStyle = ["#c8243a", "#2f8a5c", "#3b6fb0", "#8a5ab0", "#c97b20", "#1f7a7a"][i % 6]; g.fillRect(0, 0, 96, 96); g.font = "56px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(PRESET_AV[i] || "🧦", 48, 54); return c.toDataURL("image/jpeg", 0.85); };
 const placeholderAvatar = name => { const c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d"); g.fillStyle = ["#c8243a", "#2f8a5c", "#3b6fb0", "#8a5ab0", "#c97b20"][hashStr(name) % 5]; g.fillRect(0, 0, 96, 96); g.fillStyle = "#fff"; g.font = "bold 48px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(Array.from(String(name || "?").replace(/🤖/g, ""))[0] || "?", 48, 52); return c.toDataURL("image/jpeg", 0.8); };
 
 const FREE_ART = `<svg class="freeart" viewBox="0 0 220 240" role="img" aria-label="開心舉起襪子的小精靈">
@@ -728,7 +730,7 @@ function Host(root) {
       <div class="row" style="align-items:flex-start">
         ${MODE === "local" ? '<div class="card" style="max-width:260px">🧪 測試模式：用旁邊的模擬手機加入，或加機器人。</div>' : `<div class="card center">${qr || '<p class="muted">QR code 需要網路</p>'}<p style="word-break:break-all;max-width:260px">${esc(url)}</p></div>`}
         <div class="card grow"><h2>已加入 ${S.players.length} 人</h2>${people()}
-          <p class="muted">加入時可以自拍一張頭貼。找襪子時，手機會用頭貼顯示「這隻是誰的」。</p>
+          <p class="muted">加入時可以自拍、從相簿選或選內建頭像。找襪子時，手機會用頭貼和名字顯示「這隻是誰的」。</p>
           <div class="row"><span>卡組代碼</span><input id="seed" value="${esc(S.seed)}" maxlength="8" style="max-width:140px;text-transform:uppercase"><span class="muted">要和印出來的暗號卡一樣</span></div>
           <div class="row"><span>大尺寸那雙放的是幾號</span><input id="bignum" type="number" min="1" max="${MAXSOCK}" value="${S.bigNum || MAXSOCK}" style="max-width:90px"><span class="muted">小馬最後會拿到這雙</span></div>
           <div class="row" style="margin-top:10px"><button id="go" class="gold big" ${S.players.length < 3 ? "disabled" : ""}>開始設定</button><button id="bot" class="ghost">加 1 個機器人（測試用）</button>${S.players.length ? '<button id="rm" class="ghost">移除最後一位</button>' : ""}</div></div></div>`;
@@ -927,13 +929,17 @@ function Player(room, root, embedded, defName) {
       const nameV = store.getItem("sock-name") || "";
       h += `<div class="center"><div class="huge">🧦 多比的襪子</div><button class="ghost prb" style="padding:4px 12px;font-size:14px">📜 看規則</button></div>
       <div class="card"><p>你的名字</p><input id="nm" maxlength="10" value="${esc(nameV)}" placeholder="例如：小明">
-      <p style="margin-top:14px">自拍一張頭貼（找襪子時會顯示「這隻是誰的」）</p>
-      <div class="row"><img class="av" src="${esc(avatar || placeholderAvatar(nameV || "?"))}" alt=""><label class="ghost" style="border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer">📷 自拍<input id="avf" type="file" accept="image/*" capture="user" style="display:none"></label></div>
+      <p style="margin-top:14px">選一張頭貼（找襪子時會和名字一起顯示「這隻是誰的」，不一定要露臉）</p>
+      <div class="row"><img class="av" src="${esc(avatar || placeholderAvatar(nameV || "?"))}" alt=""><label class="ghost" style="border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer">📷 自拍<input id="avf" type="file" accept="image/*" capture="user" style="display:none"></label><label class="ghost" style="border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer">🖼️ 從相簿選<input id="avg" type="file" accept="image/*" style="display:none"></label></div>
+      <p class="muted" style="margin-top:10px">或選一個內建頭像：</p>
+      <div class="row" style="flex-wrap:wrap;gap:6px">${PRESET_AV.map((e, i) => `<button class="ghost avp" data-i="${i}" style="font-size:26px;padding:4px 8px;border:1.5px solid var(--line);border-radius:12px">${e}</button>`).join("")}</div>
       ${V && V.err ? `<p style="color:var(--red2)">${esc(V.err)}</p>` : ""}
       <button id="join" class="gold bigbtn" style="margin-top:14px">加入</button></div>`;
       root.innerHTML = h + "</div>";
       root.querySelectorAll(".prb").forEach(b => b.onclick = openRules);
-      root.querySelector("#avf").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { avatar = await shrink(f, 160, 0.75); store.setItem("sock-avatar", avatar); } catch (x) {} const n = root.querySelector("#nm").value; render(); root.querySelector("#nm").value = n; };
+      const pickAv = async e => { const f = e.target.files[0]; if (!f) return; try { avatar = await shrink(f, 160, 0.75); store.setItem("sock-avatar", avatar); } catch (x) {} const n = root.querySelector("#nm").value; render(); root.querySelector("#nm").value = n; };
+      root.querySelector("#avf").onchange = pickAv; root.querySelector("#avg").onchange = pickAv;
+      root.querySelectorAll(".avp").forEach(b => b.onclick = () => { const i = +b.dataset.i; avatar = presetAvatar(i); store.setItem("sock-avatar", avatar); const n = root.querySelector("#nm").value; render(); root.querySelector("#nm").value = n; });
       root.querySelector("#join").onclick = () => { const n = root.querySelector("#nm").value.trim(); if (!n) return; store.setItem("sock-name", n); joined = true; send({ t: "join", name: n, avatar }); root.querySelector("#join").disabled = true; root.querySelector("#join").textContent = "加入中…"; };
       return;
     }
