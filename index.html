@@ -151,6 +151,9 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .pcard .m{position:absolute}
 .zone{width:297mm;height:210mm;margin:0 auto 10mm;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;page-break-after:always;border:1px dashed #ccc}
 .zone .L{font-size:120mm;font-weight:700;line-height:1}.zone .N{font-size:22mm}
+.grid.k8{grid-template-columns:repeat(8,1fr)}.grid.k8 button{font-size:17px;padding:9px 0}
+.kdisp{display:flex;gap:6px;justify-content:center;margin:6px 0 8px}.kdisp span{width:46px;height:50px;border:2px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--gold2)}
+.mask{display:flex;gap:6px;justify-content:center;margin:8px 0}.mask span{width:52px;height:58px;background:var(--night3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:var(--gold2)}
 @media print{body{background:#fff}.noprint,#rulesBtn{display:none!important}.sheet,.zone{margin:0}@page{margin:0}}
 </style>
 </head>
@@ -173,26 +176,23 @@ const LS = safeStore("localStorage"), SS = safeStore("sessionStorage");
 const fmt = sec => { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
 
 // ============ 遊戲設定 ============
-const SYMS = ["🎄", "⭐", "🔔", "❄️", "🎁", "🦌"];
 const ZONES = [{ k: "A", n: "長桌區" }, { k: "B", n: "沙發區" }, { k: "C", n: "電視牆" }, { k: "D", n: "掛飾牆" }, { k: "E", n: "辦公桌區" }];
 const MAXSOCK = 11;
 const tf = () => (MODE === "local" ? 0.1 : 1); // 測試模式時間加速 10 倍
 const HIDE_SEC = () => 90 * tf(), SEARCH_SEC = () => 900 * tf();
-const CLUE_AT = () => [0, 180, 360, 720].map(x => x * tf());
-const LOCK_SEC = 30;
+// 找卡線索：開始給暗號第 1 碼 → 3 分鐘加第 3 碼 → 6 分鐘給藏卡區域 → 10 分鐘給完整暗號
+const CLUE_AT = () => [0, 180, 360, 600].map(x => x * tf());
 function findPoints(t) { const c = CLUE_AT(); return t <= c[1] ? 10 : t <= c[2] ? 7 : t <= c[3] ? 5 : 3; }
 
-// 卡組代碼 → 每個號碼的暗號圖案（同一個代碼永遠得到同一組卡）
+// 暗號：2 個大寫英文＋2 個數字（例如 KD47），不用 O、0、I、1，避免看錯
+const CODE_LET = "ABCDEFGHJKLMNPQRSTUVWXYZ", CODE_DIG = "23456789";
+const codeOk = s => /^[A-HJ-NP-Z]{2}[2-9]{2}$/.test(String(s || ""));
+const randCode = () => CODE_LET[rnd(24)] + CODE_LET[rnd(24)] + CODE_DIG[rnd(8)] + CODE_DIG[rnd(8)];
+// 小遊戲關卡數：每張卡預設 2 關，別人可以 ±1，最少 1、最多 5
+const LV_DEF = 2, LV_MIN = 1, LV_MAX = 5;
+// 矮地精：假卡每被輸入一次 +5；破壞環節矮地精贏各 +10，小精靈贏各 +5
+const GNOME_HIT = 5, SABO_GNOME = 10, SABO_ELF = 5;
 function hashStr(s) { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return h >>> 0; }
-function mulberry(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function cardSyms(seed) {
-  const r = mulberry(hashStr(String(seed).toUpperCase()));
-  const arr = []; for (let i = 0; i < MAXSOCK; i++) arr.push(SYMS[i % SYMS.length]);
-  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
-  return arr; // arr[num-1]
-}
-const sockImg = n => "socks/" + String(n).padStart(2, "0") + ".jpg"; // 主持人事先拍的 11 雙襪子照片
-const newSeed = () => randId(4).toUpperCase();
 
 // ============ 連線 ============
 const PAGE = randId(8), busL = {};
@@ -308,35 +308,38 @@ const STORY_TEXT = [
   `<div class="sl-big">🧦 多比的襪子</div><div class="sl-sub">聖誕派對限定</div>`,
   `<div class="sl-t">在魔法世界裡，有一群家庭小精靈</div><div class="sl-p">他們默默照顧著主人，打理大小事，從不抱怨。</div>`,
   `<div class="sl-t">讓小精靈自由的方法只有一個</div><div class="sl-p">主人親手送他一件衣服——<b>一隻襪子</b>。</div>`,
-  `<div class="sl-t">今天，你們每個人都是一隻多比</div><div class="sl-p">這段時間，你默默照顧著你的小主人。<br>現在，小主人把一隻襪子藏在客廳裡。</div>`,
-  `<div class="sl-t">找到它，收好它</div><div class="sl-p">等到發禮物的那一刻，小主人把另一隻交給你，湊成一雙——</div><div class="sl-big" style="color:var(--gold2)">Dobby is free!</div>`
+  `<div class="sl-t">今天，你們每個人都是一隻多比</div><div class="sl-p">這段時間，你默默照顧著你的小主人。<br>現在，小主人把一張暗號卡藏在客廳裡。</div>`,
+  `<div class="sl-t">找到它，換一雙襪子</div><div class="sl-p">等到發禮物的那一刻，你把禮物送給小主人——</div><div class="sl-big" style="color:var(--gold2)">Dobby is free!</div>`
 ];
 const RULE_SLIDES = [
-  `<div class="sl-t">🎯 遊戲目標</div><div class="sl-p">每個人藏一隻襪子，<br>再去找<b>你小主人</b>藏的襪子。<br>誰是誰的小天使，要保密到最後。<br>過程中會有特殊事件。</div>`
+  `<div class="sl-t">🎯 遊戲目標</div><div class="sl-p">每個人自己想一組暗號，寫在卡上藏起來，<br>再去找<b>你小主人</b>的暗號卡，找到就能換一雙襪子。<br>誰是誰的小天使，要保密到最後。<br>過程中會有特殊事件，<b>你們之中有 2 隻矮地精</b>。</div>`
 ];
 // 每個環節開始時，大螢幕先放這個環節的規則
 const PHASE_RULES = {
   setup: [`<div class="sl-t">🤫 選小主人</div><div class="sl-p">在手機上偷偷選你的小主人，<br>別讓旁邊的人看到！<br>再回答一個小問題。</div>`],
   guess: [`<div class="sl-t">🎁 猜禮物</div><div class="sl-p">看看大家帶來的禮物，<br>在手機上猜<b>每份禮物要送給誰</b>。<br>一個人只能被選一次，交卷前都能改。</div>`],
-  cards: [`<div class="sl-t">🧦 領襪子</div><div class="sl-p">照手機上的號碼拿一雙襪子。<br>襪子裡有一張<b>暗號卡</b>，把號碼和圖案輸入手機。<br>暗號卡放回要藏的那一隻，另一隻自己留著。</div>`],
-  hide: [`<div class="sl-t">🙈 藏襪子（每批 90 秒）</div><div class="sl-p">手機會告訴你是哪一批。<br>預備批在藏時，大家<b>趴在長桌上</b>；<br>第 1、2 批在藏時，另一批<b>去廚房等</b>。<br>藏好後選區域 A–E，拍一張照片。</div>`,
+  cards: [`<div class="sl-t">✍️ 寫暗號卡</div><div class="sl-p">在手機上自己想一組暗號：<b>2 個英文＋2 個數字</b>，例如 KD47。<br>不能跟別人重複，系統會幫你檢查。<br>用<b>大寫</b>寫在空白卡上，卡上只寫暗號。<br>（不用 O、0、I、1，避免看錯）</div>`],
+  hide: [`<div class="sl-t">🙈 藏卡（每批 90 秒）</div><div class="sl-p">手機會告訴你是哪一批。<br>預備批在藏時，大家<b>趴在長桌上</b>；<br>第 1、2 批在藏時，另一批<b>去廚房等</b>。<br>藏好後選區域 A–E，拍一張照片。<br>襪子不用藏，全部放在中間。</div>`,
     `<div class="sl-t">📍 藏的規則</div><div class="sl-p">一定要<b>看得到</b>。<br>不能放抽屜、櫃子、包包，不能爬高，<br>不能碰桌上的電腦和文件。<br>地下室、廚房、廁所不能藏。</div>`],
-  search: [`<div class="sl-t">🔍 找襪子（15 分鐘）</div><div class="sl-p">手機會慢慢給線索：模糊的襪子照片 → 3 分鐘給區域 → 6 分鐘給清楚的襪子照片 → 12 分鐘給藏在哪裡的照片。<br>看到可疑的襪子，拿出暗號卡，輸入手機。<br>輸入暗號後要先通過「我不是機器人」驗證才知道結果。<br>是主人的就帶回集中區，不是就放回去。<br>找完的人可以用手機畫畫給小主人，送襪子時才給大家看。</div>`,
-    `<div class="sl-t">⚠️ 注意</div><div class="sl-p"><b>只能走，不能跑。</b><br>亂輸入暗號，手機會鎖 30 秒。<br>找到了也要<b>假裝還在找</b>，不能說出別人的襪子在哪。</div>`,
-    `<div class="sl-t">🏆 計分</div><div class="sl-p">越快找到分數越多：3 分鐘內 10 分、6 分鐘內 7 分、12 分鐘內 5 分、之後 3 分。<br>你的襪子越晚被找到也加分：6 分鐘後才被找到 3 分，沒被找到 6 分。<br>猜禮物猜對一題也加分。</div>`],
-  free: [`<div class="sl-t">🎁 發禮物</div><div class="sl-p">第一名先上台，說說你想要什麼禮物。<br>你的小天使拿禮物上台。<br>你把另一隻襪子交給小天使，多比就自由了！<br>接著換這位小天使當小主人，一個接一個。</div>`],
+  search: [`<div class="sl-t">🔍 找卡（15 分鐘）</div><div class="sl-p">手機會慢慢給你小主人的暗號：<br>開始給第 1 碼 → 3 分鐘加第 3 碼 → 6 分鐘給藏卡區域 → 10 分鐘給完整暗號。<br>卡上只有暗號，符不符合要自己判斷。<br>輸入暗號後要先玩小遊戲（每張卡預設 2 關），玩完才知道結果。</div>`,
+    `<div class="sl-t">🧦 找到之後</div><div class="sl-p">是小主人的卡：帶卡到中間，<b>襪子隨便挑一雙</b>。<br>是別人的卡：可以讓找這張卡的人<b>少玩 1 關或多玩 1 關</b>（每張卡每人一次，1～5 關），然後把卡放回原處。<br>小心矮地精的<b>假卡</b>！</div>`,
+    `<div class="sl-t">⚠️ 注意</div><div class="sl-p"><b>只能走，不能跑。</b><br>找到了也要<b>假裝還在找</b>，不能說出別人的卡在哪。<br>找完的人可以用手機畫畫給小主人，送禮物時才給大家看。</div>`,
+    `<div class="sl-t">🏆 計分</div><div class="sl-p">越快找到分數越多：3 分鐘內 10 分、6 分鐘內 7 分、10 分鐘內 5 分、之後 3 分。<br>你的卡越晚被找到也加分：6 分鐘後才被找到 3 分，沒被找到 6 分。<br>猜禮物猜對一題也加分。</div>`],
+  sabo: [`<div class="sl-t">🎄 矮地精破壞環節</div><div class="sl-p">拿到襪子的人輪流上台，把襪子掛到聖誕樹上。<br>第一個上台的人<b>大家投票</b>決定，<br>之後由掛完的人<b>點下一個人</b>上台。<br>如果 2 隻矮地精都在小精靈掛完前被點到，矮地精各 +10；<br>否則小精靈各 +5。</div>`],
+  free: [`<div class="sl-t">🎁 發禮物</div><div class="sl-p">第一名先上台，說說你想要什麼禮物。<br>你的小天使拿禮物上台送給你，多比就自由了！<br>接著換這位小天使當小主人，一個接一個。</div>`],
   vote: [`<div class="sl-t">🗳️ 禮物投票</div><div class="sl-p">先幫你收到的禮物打 1～5 分。<br>再選全場最荒謬的禮物，<br>和最用心、最想搶的禮物。<br>自己送的、自己收到的都不能選。</div>`]
 };
 // ============ 規則 ============
 const RULES = `<h2>🧦 多比的襪子・規則</h2>
-<p>每個人藏一隻襪子，再去找<b>你小主人</b>藏的襪子。誰是誰的小天使要保密到最後。發禮物時，小主人把另一隻襪子交給你，多比就自由了！</p>
-<p>過程中會有特殊事件。</p>
+<p>每個人自己想一組暗號，寫在卡上藏起來，再去找<b>你小主人</b>的暗號卡，找到就能到中間換一雙襪子。誰是誰的小天使要保密到最後。</p>
+<p>過程中會有特殊事件：你們之中有 2 隻矮地精，誰是矮地精只有他們自己知道。</p>
 <h3>猜禮物</h3><ul><li>看看大家帶來的禮物，在手機上猜每份禮物要送給誰。</li><li>一個人只能被選一次，交卷前都能改。</li></ul>
-<h3>領襪子</h3><ul><li>照手機上的號碼拿一雙襪子，把暗號卡的號碼和圖案輸入手機。</li><li>暗號卡放回要藏的那一隻，另一隻自己留著。手機會一直顯示你自己的暗號。</li></ul>
-<h3>藏襪子（每批 90 秒）</h3><ul><li>手機會告訴你是哪一批。預備批在藏時，大家趴在長桌上；第 1、2 批在藏時，另一批去廚房等。</li><li>一定要看得到；不能放抽屜、櫃子、包包，不能爬高，不能碰桌上的電腦和文件。</li><li>藏好後選區域 A–E，拍一張照片。</li></ul>
-<h3>找襪子（15 分鐘）</h3><ul><li>手機會慢慢給線索：模糊的襪子照片 → 3 分鐘給區域 → 6 分鐘給清楚的襪子照片 → 12 分鐘給藏在哪裡的照片。</li><li>看到可疑的襪子，拿出暗號卡，輸入手機。輸入暗號後要先通過「我不是機器人」驗證才知道結果。是主人的就帶回集中區，不是就放回去。</li><li>找完的人可以用手機畫畫給小主人，送襪子時才給大家看。</li><li>只能走，不能跑。亂輸入暗號，手機會鎖 30 秒。</li><li>找到了也要假裝還在找，不能說出別人的襪子在哪。</li></ul>
-<h3>計分</h3><ul><li>越快找到分數越多：3 分鐘內 10 分、6 分鐘內 7 分、12 分鐘內 5 分、之後 3 分。</li><li>你的襪子越晚被找到也加分：6 分鐘後才被找到 3 分，沒被找到 6 分。</li><li>猜禮物猜對一題也加分。</li></ul>
-<h3>發禮物</h3><ul><li>第一名先上台說他想要什麼禮物，他的小天使拿禮物上來。</li><li>小主人把另一隻襪子交給小天使。</li><li>接著換這位小天使當小主人，上台說他想要什麼，一個接一個。</li></ul>
+<h3>寫暗號卡</h3><ul><li>在手機上自己想一組暗號：2 個英文＋2 個數字，例如 KD47。不用 O、0、I、1。</li><li>不能跟別人重複，系統會檢查。用大寫寫在空白卡上，卡上只寫暗號。</li></ul>
+<h3>藏卡（每批 90 秒）</h3><ul><li>手機會告訴你是哪一批。預備批在藏時，大家趴在長桌上；第 1、2 批在藏時，另一批去廚房等。</li><li>一定要看得到；不能放抽屜、櫃子、包包，不能爬高，不能碰桌上的電腦和文件。</li><li>藏好後選區域 A–E，拍一張照片。襪子不藏，全部放在中間。</li></ul>
+<h3>找卡（15 分鐘）</h3><ul><li>手機會慢慢給你小主人的暗號：開始給第 1 碼 → 3 分鐘加第 3 碼 → 6 分鐘給藏卡區域 → 10 分鐘給完整暗號。卡上只有暗號，符不符合要自己判斷。</li><li>輸入暗號後要先玩小遊戲（每張卡預設 2 關），玩完才知道結果。</li><li>是小主人的卡：帶卡到中間，襪子隨便挑一雙。是別人的卡：可以讓找這張卡的人少玩 1 關或多玩 1 關（每張卡每人一次，最少 1 關、最多 5 關），然後把卡放回原處。</li><li>小心矮地精的假卡！</li><li>找完的人可以用手機畫畫給小主人，送禮物時才給大家看。</li><li>只能走，不能跑。找到了也要假裝還在找，不能說出別人的卡在哪。</li></ul>
+<h3>計分</h3><ul><li>越快找到分數越多：3 分鐘內 10 分、6 分鐘內 7 分、10 分鐘內 5 分、之後 3 分。</li><li>你的卡越晚被找到也加分：6 分鐘後才被找到 3 分，沒被找到 6 分。</li><li>猜禮物猜對一題也加分。</li></ul>
+<h3>矮地精破壞環節</h3><ul><li>拿到襪子的人輪流上台把襪子掛到聖誕樹上。第一個上台的人大家投票決定，之後由掛完的人點下一個人。</li><li>2 隻矮地精都在小精靈掛完前被點到，矮地精各 +10；否則小精靈各 +5。分數加進二次頒獎。</li></ul>
+<h3>發禮物</h3><ul><li>第一名先上台說他想要什麼禮物，他的小天使拿禮物上來送給他。</li><li>接著換這位小天使當小主人，上台說他想要什麼，一個接一個。</li></ul>
 <h3>禮物投票</h3><ul><li>先幫你收到的禮物打 1～5 分。</li><li>再選全場最荒謬的禮物，和最用心、最想搶的禮物。自己送的、自己收到的都不能選。</li></ul>`;
 function openRules() {
   if (document.querySelector(".modal.rm")) return;
@@ -350,17 +353,13 @@ function addRulesBtn() { if (document.getElementById("rulesBtn")) return; const 
 // ============ 首頁 ============
 function landing() {
   addRulesBtn();
-  const seed = LS.getItem("sock-seed") || newSeed();
   $app.innerHTML = `<div class="wrap" style="max-width:720px">
-    <div class="center"><div class="huge">🧦 多比的襪子</div><p class="muted">藏起自己的襪子，找到小主人的襪子，等主人送出襪子，多比就自由了</p></div>
+    <div class="center"><div class="huge">🧦 多比的襪子</div><p class="muted">自己寫暗號卡藏起來，找到小主人的卡就能換一雙襪子，送出禮物，多比就自由了</p></div>
     <div class="card"><h2>正式遊戲</h2><p>在要投影的電腦按這個，大家用手機掃 QR code 加入。</p><button id="b1" class="gold big">建立遊戲（主控電腦）</button></div>
-    <div class="card"><h2>列印暗號卡和區域牌</h2><p class="muted">卡組代碼會決定每個號碼配哪個圖案。遊戲當天要用<b>同一個代碼</b>，請記下來。</p>
-      <div class="row"><input id="seed" value="${esc(seed)}" maxlength="8" style="max-width:180px;text-transform:uppercase"><button id="bp" class="ghost">打開列印頁</button></div></div>
+    <div class="card"><h2>列印區域牌</h2><p class="muted">區域牌 A–E。暗號卡不用印，準備 15 張空白卡和幾支粗一點的筆，大家當天自己寫。</p><button id="bp" class="ghost">打開列印頁</button></div>
     <div class="card"><h2>單機測試模式</h2><p class="muted">不需要網路，用模擬手機和機器人先跑一遍流程（時間加速 10 倍）。</p><button id="b2" class="ghost">開啟測試模式</button></div>
   </div>`;
-  const seedVal = () => (document.getElementById("seed").value.trim().toUpperCase() || newSeed());
   document.getElementById("b1").onclick = () => {
-    LS.setItem("sock-seed", seedVal());
     if (!/^https?:$/.test(location.protocol) || /claude|usercontent/.test(location.hostname)) {
       $app.innerHTML = `<div class="wrap" style="max-width:640px"><div class="card big">正式遊戲要先把這個檔案放上網路（例如 Netlify Drop），再用電腦打開那個網址，手機才連得到。<br><br>在這裡可以先用「單機測試模式」試玩。</div><button id="bk" class="ghost">返回</button></div>`;
       document.getElementById("bk").onclick = landing; return;
@@ -368,20 +367,16 @@ function landing() {
     try { history.replaceState(null, "", location.pathname + "?host=1"); } catch (e) {}
     Host($app);
   };
-  document.getElementById("bp").onclick = () => { const s = seedVal(); LS.setItem("sock-seed", s); printPage(s); };
-  document.getElementById("b2").onclick = () => { LS.setItem("sock-seed", seedVal()); MODE = "local"; testBench(); };
+  document.getElementById("bp").onclick = printPage;
+  document.getElementById("b2").onclick = () => { MODE = "local"; testBench(); };
 }
 
 // ============ 列印頁 ============
-function printPage(seed) {
-  const syms = cardSyms(seed);
+function printPage() {
   document.body.className = "print";
-  let h = `<div class="noprint wrap" style="color:#000"><h2>暗號卡（卡組代碼 ${esc(seed)}）</h2>
-    <p>第 1 頁是 11 張暗號卡（名片大小），沿虛線剪開，對摺後塞進襪子腳尖。選一張放進大尺寸那雙，開始設定前在主控畫面填上它的號碼。後面 5 頁是區域牌 A–E。</p>
+  let h = `<div class="noprint wrap" style="color:#000"><h2>區域牌</h2>
+    <p>共 5 頁，區域牌 A–E。暗號卡不用印，當天大家自己寫在空白卡上。</p>
     <div class="row"><button id="pp" class="gold">列印</button><button id="pb" class="ghost" style="color:#000;border-color:#999">返回</button></div></div>`;
-  h += `<div class="sheet">`;
-  for (let i = 1; i <= MAXSOCK; i++) h += `<div class="pcard" style="position:relative"><div class="n">${i}</div><div class="s">${syms[i - 1]}</div><div style="position:absolute;left:3mm;bottom:2mm;font-size:3mm;color:#888">多比的襪子・${esc(seed)}</div></div>`;
-  h += `</div>`;
   ZONES.forEach(z => { h += `<div class="zone"><div class="L">${z.k}</div><div class="N">${z.n}</div></div>`; });
   $app.innerHTML = h;
   document.getElementById("pp").onclick = () => { try { window.print(); } catch (e) { alert("這個環境不能列印，請在電腦瀏覽器打開"); } };
@@ -400,18 +395,17 @@ function Host(root) {
   const armed = {};
   const elapsed = () => S.searchStart ? (Math.min(now(), S.searchEnd) - S.searchStart) / 1000 : 0;
 
-  function fresh(room, seed) { return { room, seed, phase: "story", slide: 0, players: [], photos: {}, steps: [], stepIdx: 0, stepRunning: false, stepEnd: 0, searchStart: 0, searchEnd: 0, freed: [], ended: false, revealPairs: false, clueStage: 0, draws: {}, steals: [], bigNum: MAXSOCK }; }
+  function fresh(room) { return { room, phase: "story", slide: 0, players: [], photos: {}, steps: [], stepIdx: 0, stepRunning: false, stepEnd: 0, searchStart: 0, searchEnd: 0, freed: [], ended: false, revealPairs: false, clueStage: 0, draws: {}, gnomes: [], fakeHits: [], levels: {}, adjusted: {}, tried: {}, sabo: null }; }
   const save = () => { try { LS.setItem(KEY, JSON.stringify(S)); } catch (e) { try { const c = Object.assign({}, S, { photos: {}, draws: {} }); LS.setItem(KEY, JSON.stringify(c)); } catch (x) {} } };
 
   function boot() {
     let saved = null; try { saved = JSON.parse(LS.getItem(KEY) || "null"); } catch (e) {}
-    const seed = LS.getItem("sock-seed") || newSeed();
     if (saved && saved.phase && !["story", "rules", "lobby"].includes(saved.phase) && !["award"].includes(saved.phase)) {
       root.innerHTML = `<div class="wrap" style="max-width:640px"><div class="card"><h2>發現進行中的遊戲</h2><p>房號 ${esc(saved.room)}，要繼續嗎？手機會自動重新連上。</p>
         <div class="row"><button id="c1">繼續這場</button><button id="c2" class="ghost">開新遊戲</button></div></div></div>`;
       root.querySelector("#c1").onclick = () => { S = saved; start(); };
-      root.querySelector("#c2").onclick = () => { S = fresh(randId(5), seed); start(); };
-    } else { S = saved && ["story", "rules", "lobby"].includes(saved.phase) ? saved : fresh(randId(5), seed); start(); }
+      root.querySelector("#c2").onclick = () => { S = fresh(randId(5)); start(); };
+    } else { S = saved && ["story", "rules", "lobby"].includes(saved.phase) ? saved : fresh(randId(5)); start(); }
   }
   function start() {
     save();
@@ -425,7 +419,7 @@ function Host(root) {
   function changed() { save(); render(); broadcast(); }
   function showToast(t) { toast = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast = null; render(); }, 3500); }
 
-  function newPlayer(pid, name, avatar, bot) { return { pid, name, avatar: avatar || placeholderAvatar(name), bot: !!bot, master: null, height: null, stolen: false, recovered: false, setupDone: false, redo: false, sock: null, confirmed: false, guess: {}, guessDone: false, vote: null, zone: null, hid: false, foundAt: null, sockFoundAt: null, lockUntil: 0, checks: 0, botFindAt: null }; }
+  function newPlayer(pid, name, avatar, bot) { return { pid, name, avatar: avatar || placeholderAvatar(name), bot: !!bot, master: null, height: null, setupDone: false, redo: false, code: null, fakes: [], confirmed: false, guess: {}, guessDone: false, vote: null, zone: null, hid: false, foundAt: null, sockFoundAt: null, botFindAt: null, botNoiseAt: null }; }
 
   // ---------- 訊息 ----------
   function onMsg(cid, m) {
@@ -466,11 +460,10 @@ function Host(root) {
       if (![b, a].every(x => P(x) && x !== pid) || (ang && (b === ang.pid || a === ang.pid)) || !(sat >= 1 && sat <= 5)) return;
       p.vote = { best: b, absurd: a, sat }; changed(); return;
     }
-    if (m.t === "confirm" && S.phase === "cards") {
-      const ok = Number(m.num) === p.sock && m.sym === cardSyms(S.seed)[p.sock - 1];
-      if (ok) p.confirmed = true;
-      send(pid, { t: "confirmres", ok });
-      changed(); return;
+    if (m.t === "code" && S.phase === "cards") {
+      const r = registerCode(p, m.code, m.fakes);
+      send(pid, { t: "coderes", ok: !r, err: r || "" });
+      if (!r) changed(); return;
     }
     if (m.t === "hid" && S.phase === "hide") {
       const st = S.steps[S.stepIdx];
@@ -485,23 +478,17 @@ function Host(root) {
       if (typeof m.data === "string" && m.data.startsWith("data:image/") && m.data.length < 400000) { S.draws[pid] = m.data; send(pid, { t: "note", text: "✅ 畫好了，已經存起來，送襪子時才投影" }); changed(); }
       return;
     }
-    if (m.t === "steal" && S.phase === "search" && pid === S.gnome && S.steals.length < 2) {
-      const f = P(String(m.target || ""));
-      if (!f || f.pid === pid || f.foundAt == null || f.stolen) return;
-      f.stolen = true; S.steals.push({ by: pid, f: f.pid, t: elapsed() });
-      showToast("⚠️ 有人的襪子被矮地精偷了！");
-      send(pid, { t: "note", text: `偷到了！去集中區拿走 ${P(f.master).sock} 號，重新藏到別的地方` }); changed(); return;
+    if (m.t === "try" && S.phase === "search") {
+      const code = String(m.code || "").toUpperCase(); if (!codeOk(code)) return;
+      send(pid, { t: "tryres", code, levels: levelsOf(code) }); return;
     }
-    if (m.t === "recover" && S.phase === "search") {
-      const ok = p.stolen && !p.recovered; if (ok) p.recovered = true;
-      send(pid, { t: "note", text: ok ? "✅ 找回來了！放回集中區吧" : "你的襪子沒有被偷喔" }); if (ok) changed(); return;
+    if (m.t === "check" && S.phase === "search") { doCheck(p, String(m.code || "").toUpperCase()); return; }
+    if (m.t === "adjust" && S.phase === "search") { adjust(p, String(m.code || "").toUpperCase(), Number(m.d)); return; }
+    if (m.t === "svote" && S.phase === "sabo" && S.sabo && S.sabo.step === "vote") {
+      const tg = String(m.target || ""); if (!S.sabo.pool.includes(tg)) return;
+      S.sabo.votes[pid] = tg; changed(); return;
     }
-    if (m.t === "getphoto") {
-      const k = String(m.key || "");
-      if (S.phase === "search" && p.master === k && elapsed() >= CLUE_AT()[2] && S.photos[k]) send(pid, { t: "photo", key: k, data: S.photos[k] });
-      return;
-    }
-    if (m.t === "check" && S.phase === "search") { doCheck(p, Number(m.num), String(m.sym || "")); return; }
+    if (m.t === "spick" && S.phase === "sabo" && S.sabo && S.sabo.step === "turn" && S.sabo.cur === pid) { saboPick(m.target ? String(m.target) : null); return; }
   }
 
   // ---------- 設定與分配 ----------
@@ -513,16 +500,11 @@ function Host(root) {
   }
   function setupComplete() { return S.players.length >= 3 && S.players.every(x => x.setupDone) && !S.conflict; }
   function assign() {
-    // 1) 襪子號碼：小馬的主人拿大尺寸那雙的號碼（沒有小馬就全部隨機）
-    const big = S.players.find(x => x.name === "小馬"), bn = S.bigNum || MAXSOCK;
-    let pool = []; for (let i = 1; i <= MAXSOCK; i++) if (i !== bn || !big) pool.push(i);
-    pool = shuffle(pool);
-    S.players.forEach(x => { x.sock = null; });
-    if (big) { const m = P(big.master); if (m) m.sock = bn; }
-    S.players.forEach(x => { if (!x.sock) x.sock = pool.pop() || null; });
-    // 矮地精：身高填最矮的人（同高就抽一個）
-    const mh = Math.min(...S.players.map(x => x.height || 999)), sh = S.players.filter(x => (x.height || 999) === mh);
-    S.gnome = sh[rnd(sh.length)].pid; S.steals = [];
+    // 1) 矮地精：身高填最矮的 2 人（同高就隨機；4 人以下只有 1 隻）
+    const gn = S.players.length >= 4 ? 2 : 1;
+    S.gnomes = shuffle(S.players).sort((a, b) => (a.height || 999) - (b.height || 999)).slice(0, gn).map(x => x.pid);
+    S.fakeHits = []; S.levels = {}; S.adjusted = {}; S.tried = {}; S.sabo = null;
+    S.players.forEach(x => { x.code = null; x.fakes = []; x.confirmed = false; });
     // 2) 分批：配對形成的圈，偶數圈交錯分兩批，奇數圈抽一人到預備批
     const seen = new Set(), pre = [], b = [[], []];
     shuffle(S.players.map(x => x.pid)).forEach(start => {
@@ -549,25 +531,94 @@ function Host(root) {
     changed();
   }
   function startSearch() { S.phase = "search"; S.searchStart = now(); S.searchEnd = now() + SEARCH_SEC() * 1000; S.clueStage = 0;
-    S.players.forEach(x => { if (x.bot) x.botFindAt = (0.05 + Math.random() * 1.1) * SEARCH_SEC(); }); changed(); }
+    S.players.forEach(x => { if (x.bot) { x.botFindAt = (0.05 + Math.random() * 1.1) * SEARCH_SEC(); x.botNoiseAt = Math.random() < 0.7 ? Math.random() * 0.8 * SEARCH_SEC() : null; } }); changed(); }
   function endSearch() { S.searchEnd = Math.min(S.searchEnd, now()); S.phase = "end"; S.ended = true; changed(); }
 
-  // ---------- 檢查襪子 ----------
-  function doCheck(p, num, sym) {
-    if (p.lockUntil > now()) { send(p.pid, { t: "checkres", locked: true, left: Math.ceil((p.lockUntil - now()) / 1000) }); return; }
-    p.checks++;
-    const owner = S.players.find(x => x.sock === num);
-    const valid = owner && cardSyms(S.seed)[num - 1] === sym;
-    if (!valid) { p.lockUntil = now() + LOCK_SEC * 1000; send(p.pid, { t: "checkres", invalid: true, left: LOCK_SEC }); changed(); return; }
-    if (owner.pid === p.pid) { send(p.pid, { t: "checkres", self: true }); return; }
-    const isMaster = owner.pid === p.master;
-    if (isMaster && p.stolen) p.recovered = true;
-    if (isMaster && p.foundAt == null) {
-      const t = elapsed(); p.foundAt = t; owner.sockFoundAt = t; S.freed.push({ pid: p.pid, t });
-      showToast(`🧦 又有一隻襪子被找到了！（${S.freed.length} / ${S.players.length}）`);
+  // ---------- 暗號卡 ----------
+  const isGnome = pid => (S.gnomes || []).includes(pid);
+  function takenCodes(exceptPid) { const out = new Set(); S.players.forEach(x => { if (x.pid === exceptPid) return; if (x.code) out.add(x.code); (x.fakes || []).forEach(f => out.add(f)); }); return out; }
+  function registerCode(p, code, fakes) {
+    const real = String(code || "").toUpperCase().trim();
+    const fk = isGnome(p.pid) ? (Array.isArray(fakes) ? fakes : []).map(x => String(x || "").toUpperCase().trim()) : [];
+    const all = [real].concat(fk);
+    if (!all.every(codeOk)) return "格式不對：2 個英文＋2 個數字，不用 O、0、I、1";
+    if (isGnome(p.pid) && fk.length !== 2) return "要登記 1 組真暗號和 2 組假暗號";
+    if (new Set(all).size !== all.length) return "你登記的暗號不能重複";
+    const tk = takenCodes(p.pid);
+    if (all.some(c => tk.has(c))) return "有暗號跟別人重複了，換一組";
+    p.code = real; p.fakes = fk; p.confirmed = true; return "";
+  }
+  const levelsOf = code => S.levels[code] || LV_DEF;
+  const ownerOf = code => S.players.find(x => x.code === code);
+  // 玩完小遊戲才檢查
+  function doCheck(p, code) {
+    if (!codeOk(code)) return;
+    const fakeOf = S.players.find(x => (x.fakes || []).includes(code));
+    if (fakeOf) {
+      if (fakeOf.pid === p.pid) { send(p.pid, { t: "checkres", code, selfFake: true }); return; }
+      S.fakeHits.push({ by: p.pid, g: fakeOf.pid, code, t: elapsed() }); // 每輸入一次，該矮地精 +5
+      send(p.pid, { t: "checkres", code, fake: true }); changed(); return;
     }
-    send(p.pid, { t: "checkres", match: isMaster, name: owner.name, avatar: owner.avatar });
+    const owner = ownerOf(code);
+    if (!owner) { send(p.pid, { t: "checkres", code, none: true }); return; }
+    if (owner.pid === p.pid) { send(p.pid, { t: "checkres", code, self: true }); return; }
+    if (owner.pid === p.master) {
+      const first = p.foundAt == null;
+      if (first) {
+        const t = elapsed(); p.foundAt = t; owner.sockFoundAt = t; S.freed.push({ pid: p.pid, t });
+        showToast(`🧦 又有一張卡被找到了！（${S.freed.length} / ${S.players.length}）`);
+      }
+      send(p.pid, { t: "checkres", code, match: true, again: !first, name: owner.name, avatar: owner.avatar }); changed(); return;
+    }
+    S.tried[p.pid + "|" + code] = 1;
+    send(p.pid, { t: "checkres", code, other: true, levels: levelsOf(code), canAdjust: !S.adjusted[p.pid + "|" + code] });
+    save();
+  }
+  // 別人的卡：讓找這張卡的人 −1 或 +1 關，每張卡每人一次，1～5 關
+  function adjust(p, code, d) {
+    const k = p.pid + "|" + code, owner = ownerOf(code);
+    if (!(d === 1 || d === -1) || !owner || owner.pid === p.pid || owner.pid === p.master || !S.tried[k] || S.adjusted[k]) return;
+    const before = levelsOf(code), after = Math.max(LV_MIN, Math.min(LV_MAX, before + d));
+    S.adjusted[k] = d; S.levels[code] = after;
+    send(p.pid, { t: "note", text: after === before ? `已經是最${d > 0 ? "多" : "少"}的 ${after} 關，沒有改變` : `好了！找這張卡的人現在要玩 ${after} 關` });
     changed();
+  }
+
+  // ---------- 矮地精破壞環節 ----------
+  function startSabo() {
+    const pool = S.players.filter(x => x.foundAt != null).map(x => x.pid);
+    S.phase = "sabo";
+    S.sabo = { step: "vote", pool, votes: {}, chosen: [], hung: [], cur: null, win: null, botAt: 0 };
+    if (!pool.filter(x => !isGnome(x)).length) { S.sabo.step = "done"; S.sabo.win = "none"; }
+    changed();
+  }
+  function saboElves() { return S.sabo.pool.filter(x => !isGnome(x)); }
+  function saboSetCur(pid) {
+    const sb = S.sabo; sb.cur = pid; sb.chosen.push(pid); sb.step = "turn"; sb.botAt = now() + 1500 * (MODE === "local" ? 1 : 2);
+    // 2 隻矮地精都在小精靈全部掛完前被點到 → 矮地精贏
+    if (S.gnomes.length && S.gnomes.every(g => sb.chosen.includes(g))) { sb.step = "done"; sb.win = "gnome"; }
+  }
+  function saboEndVote() {
+    const sb = S.sabo, c = {}; Object.values(sb.votes).forEach(t => { if (sb.pool.includes(t)) c[t] = (c[t] || 0) + 1; });
+    const mx = Math.max(0, ...Object.values(c)), top = mx ? Object.keys(c).filter(k => c[k] === mx) : sb.pool;
+    saboSetCur(top[rnd(top.length)]); changed();
+  }
+  // 現在的人掛完，點下一個（沒有人可以點時 next 為 null）
+  function saboPick(next) {
+    const sb = S.sabo; if (!sb || sb.step !== "turn") return;
+    const left = sb.pool.filter(x => !sb.chosen.includes(x));
+    if (next != null && !left.includes(next)) return;
+    if (next == null && left.length) return;
+    sb.hung.push(sb.cur);
+    if (saboElves().every(e => sb.hung.includes(e))) { sb.step = "done"; sb.win = "elf"; sb.cur = null; changed(); return; }
+    if (next == null) { sb.step = "done"; sb.win = "elf"; sb.cur = null; changed(); return; }
+    saboSetCur(next); changed();
+  }
+  function saboPts(x) {
+    const sb = S.sabo; if (!sb || !sb.win) return 0;
+    if (sb.win === "gnome") return isGnome(x.pid) ? SABO_GNOME : 0;
+    if (sb.win === "elf") return !isGnome(x.pid) && sb.pool.includes(x.pid) ? SABO_ELF : 0;
+    return 0;
   }
 
   // ---------- 計分 ----------
@@ -590,21 +641,22 @@ function Host(root) {
     return out;
   }
   function finalStats() {
-    const rs = scores(), mx = Math.max(1, ...rs.map(r => r.total));
+    const rs = scores(true), mx = Math.max(1, ...rs.map(r => r.total));
     const bar = (w, c) => `<span style="display:inline-block;height:22px;width:${(w / mx) * 100}%;background:${c}"></span>`;
-    return `<div class="card"><h2>📊 分數分布</h2><div class="muted"><span style="color:var(--gold2)">■</span> 襪子　<span style="color:#6fb7ff">■</span> 猜禮物</div>${rs.map(r => `<div class="row" style="gap:8px;margin:4px 0"><span style="width:7em">${esc(r.p.name)}</span><span style="flex:1;display:flex">${bar(r.sock, "var(--gold2)")}${bar(r.guess, "#6fb7ff")}</span><b style="width:3em;text-align:right">${r.total}</b></div>`).join("")}</div>
+    return `<div class="card"><h2>📊 分數分布</h2><div class="muted"><span style="color:var(--gold2)">■</span> 找卡　<span style="color:#6fb7ff">■</span> 猜禮物　<span style="color:#7fd18b">■</span> 破壞環節</div>${rs.map(r => `<div class="row" style="gap:8px;margin:4px 0"><span style="width:7em">${esc(r.p.name)}</span><span style="flex:1;display:flex">${bar(r.sock, "var(--gold2)")}${bar(r.guess, "#6fb7ff")}${bar(r.sabo, "#7fd18b")}</span><b style="width:3em;text-align:right">${r.total}</b></div>`).join("")}</div>
       <div class="card"><h2>🎁 猜禮物明細</h2><table><tr><th>禮物</th><th class="num">猜對人數</th></tr>${S.players.map(a => `<tr><td>${esc(a.name)} 送給 ${esc((P(a.master) || {}).name || "?")}</td><td class="num">${S.players.filter(x => x.pid !== a.pid && (x.guess || {})[a.pid] === a.master).length}</td></tr>`).join("")}</table>
       <table style="margin-top:10px"><tr><th>玩家</th><th class="num">猜對</th><th class="num">猜禮物分數</th></tr>${rs.map(r => `<tr><td>${esc(r.p.name)}</td><td class="num">${r.gc} / ${guessRows()}</td><td class="num">${r.guess}</td></tr>`).join("")}</table></div>`;
   }
-  function scores() {
+  // withSabo：二次頒獎才加上矮地精破壞環節的分數
+  function scores(withSabo) {
     const c = CLUE_AT();
     return S.players.map(x => {
       const f = x.foundAt != null ? findPoints(x.foundAt) : 0;
       const h = x.sockFoundAt == null ? 6 : x.sockFoundAt > c[2] ? 3 : 0;
-      // 矮地精：偷走的襪子到最後沒找回每隻 +5，被找回每隻 +2；算進襪子分數，不另外顯示
-      const gb = S.gnome === x.pid ? (S.steals || []).filter(s => s.by === x.pid).reduce((a, s) => a + ((P(s.f) || {}).recovered ? 2 : 5), 0) : 0;
-      const gc = guessCorrect(x), g = gc * guessPts();
-      return { p: x, sock: f + h + gb, guess: g, gc, total: f + h + gb + g, t: x.foundAt == null ? 1e9 : x.foundAt };
+      // 矮地精：假卡每被輸入一次 +5，算進找卡分數，不另外顯示
+      const gb = (S.fakeHits || []).filter(s => s.g === x.pid).length * GNOME_HIT;
+      const gc = guessCorrect(x), g = gc * guessPts(), sb = withSabo ? saboPts(x) : 0;
+      return { p: x, sock: f + h + gb, guess: g, gc, sabo: sb, total: f + h + gb + g + sb, t: x.foundAt == null ? 1e9 : x.foundAt };
     }).sort((a, b) => b.total - a.total || a.t - b.t).map((r, i, arr) => { r.rank = i && r.total === arr[i - 1].total && r.t === arr[i - 1].t ? arr[i - 1].rank : i + 1; return r; });
   }
 
@@ -615,14 +667,28 @@ function Host(root) {
     if (!bots.length) return;
     if (S.phase === "guess") { let ch = false; bots.forEach(b => { if (b.guessDone) return; const used = new Set([b.master]); b.guess[b.pid] = b.master; S.players.forEach(a => { if (a.pid === b.pid) return; const opts = S.players.filter(r => r.pid !== a.pid && !used.has(r.pid)); if (opts.length) { const r = opts[rnd(opts.length)].pid; b.guess[a.pid] = r; used.add(r); } }); b.guessDone = true; ch = true; }); if (ch) changed(); }
     if (S.phase === "vote") { let ch = false; bots.forEach(b => { if (b.vote) return; const o = S.players.filter(x => x.pid !== b.pid); const ob = o.filter(x => x.master !== b.pid); b.vote = { best: ob[rnd(ob.length)].pid, absurd: ob[rnd(ob.length)].pid, sat: 1 + rnd(5) }; ch = true; }); if (ch) changed(); }
-    if (S.phase === "cards") bots.forEach(b => { if (!b.confirmed) { b.confirmed = true; } });
+    if (S.phase === "cards") { let ch = false; bots.forEach(b => { if (b.confirmed) return; for (let i = 0; i < 50 && !b.confirmed; i++) registerCode(b, randCode(), isGnome(b.pid) ? [randCode(), randCode()] : []); ch = true; }); if (ch) changed(); }
     if (S.phase === "hide" && S.stepRunning) {
       const st = S.steps[S.stepIdx]; const b = bots.find(x => st.pids.includes(x.pid) && !x.hid);
       if (b && now() - (S.stepEnd - HIDE_SEC() * 1000) > 800) { b.zone = ZONES[rnd(ZONES.length)].k; b.hid = true; if (st.pids.every(x => P(x).hid)) endStep(); else changed(); }
     }
     if (S.phase === "search") {
       const e = elapsed(); const b = bots.find(x => x.foundAt == null && x.botFindAt != null && e >= x.botFindAt);
-      if (b) { const m = P(b.master); doCheck(b, m.sock, cardSyms(S.seed)[m.sock - 1]); }
+      if (b) { const m = P(b.master); if (m.code) doCheck(b, m.code); else b.botFindAt = null; }
+      // 機器人偶爾會輸入別人的卡或假卡，順便 ±1 關（測試用）
+      const nb = bots.find(x => x.botNoiseAt != null && e >= x.botNoiseAt);
+      if (nb) {
+        nb.botNoiseAt = null;
+        const fakes = S.players.filter(x => x.pid !== nb.pid).flatMap(x => x.fakes || []);
+        const others = S.players.filter(x => x.code && x.pid !== nb.pid && x.pid !== nb.master).map(x => x.code);
+        const pick = fakes.length && rnd(2) ? fakes[rnd(fakes.length)] : others[rnd(others.length)];
+        if (pick) { doCheck(nb, pick); if (others.includes(pick)) adjust(nb, pick, rnd(2) ? 1 : -1); }
+      }
+    }
+    if (S.phase === "sabo" && S.sabo && (S.seenRules || {}).sabo) {
+      const sb = S.sabo;
+      if (sb.step === "vote") { let ch = false; bots.forEach(b => { if (!sb.votes[b.pid] && sb.pool.length) { sb.votes[b.pid] = sb.pool[rnd(sb.pool.length)]; ch = true; } }); if (ch) changed(); }
+      if (sb.step === "turn" && P(sb.cur) && P(sb.cur).bot && now() >= sb.botAt) { const left = sb.pool.filter(x => !sb.chosen.includes(x)); saboPick(left.length ? left[rnd(left.length)] : null); }
     }
   }
   function botsAutoSetup() {
@@ -655,8 +721,8 @@ function Host(root) {
       v.mine = Object.assign({ [pid]: p.master }, p.guess || {}); v.done = p.guessDone; v.left = S.players.filter(x => !x.guessDone).length;
       return v;
     }
-    if (p.confirmed && p.sock) v.code = { num: p.sock, sym: cardSyms(S.seed)[p.sock - 1] };
-    if (S.phase === "cards") { v.sock = p.sock; v.confirmed = p.confirmed; v.gnome = S.gnome === pid; v.left = S.players.filter(x => !x.confirmed).length; return v; }
+    if (p.code) { v.code = p.code; if (isGnome(pid)) v.fakes = p.fakes; }
+    if (S.phase === "cards") { v.confirmed = p.confirmed; v.gnome = isGnome(pid); v.gnomeN = S.gnomes.length; v.left = S.players.filter(x => !x.confirmed).length; return v; }
     if (S.phase === "hide") {
       const my = stepOf(pid);
       v.steps = S.steps.map(s => ({ label: s.label, n: s.pids.length }));
@@ -664,17 +730,25 @@ function Host(root) {
       v.left = S.stepRunning ? Math.max(0, (S.stepEnd - now()) / 1000) : 0;
       const st = S.steps[S.stepIdx];
       v.waitText = st ? (st.key === "pre" ? "趴在長桌上，臉埋在手臂裡" : "到廚房等") : "回到客廳集合";
-      v.zones = ZONES;
+      v.zones = ZONES; v.gnome = isGnome(pid);
       return v;
     }
     if (S.phase === "search") {
-      const m = P(p.master), e = elapsed(), c = CLUE_AT();
+      const m = P(p.master), e = elapsed(), c = CLUE_AT(), tc = (m && m.code) || "";
       v.left = Math.max(0, (S.searchEnd - now()) / 1000); v.elapsed = e;
-      v.clue = { sock: m.sock, clear: e >= c[2], zone: e >= c[1] ? (m.zone ? m.zone + " " + (ZONES.find(z => z.k === m.zone) || {}).n : "（主人沒有選區域）") : null, photoKey: e >= c[3] && S.photos[m.pid] ? m.pid : null, noPhoto: e >= c[3] && !S.photos[m.pid] };
+      // 線索：開始第 1 碼 → 3 分鐘加第 3 碼 → 6 分鐘區域 → 10 分鐘完整暗號
+      v.clue = { mask: [0, 1, 2, 3].map(i => tc && (e >= c[3] || i === 0 || (i === 2 && e >= c[1])) ? tc[i] : ""), noCode: !tc,
+        zone: e >= c[2] ? (m.zone ? m.zone + " " + (ZONES.find(z => z.k === m.zone) || {}).n : "（小主人沒有選區域）") : null, full: e >= c[3] };
       v.next = c.find(x => x > e); v.next = v.next != null ? v.next - e : null;
-      v.freed = p.foundAt != null; v.lock = p.lockUntil > now() ? Math.ceil((p.lockUntil - now()) / 1000) : 0;
-      v.maxNum = MAXSOCK; v.syms = SYMS; v.drew = !!S.draws[pid]; v.anyStolen = S.steals.length > 0;
-      if (S.gnome === pid) { v.gnome = true; v.stealsLeft = 2 - S.steals.length; v.stealable = S.players.filter(x => x.foundAt != null && !x.stolen && x.pid !== pid).map(x => ({ pid: x.pid, name: x.name, num: P(x.master).sock })); }
+      v.freed = p.foundAt != null; v.drew = !!S.draws[pid];
+      if (isGnome(pid)) { v.gnome = true; v.hits = S.fakeHits.filter(h => h.g === pid).length; }
+      return v;
+    }
+    if (S.phase === "sabo") {
+      const sb = S.sabo || { step: "done", pool: [], votes: {}, chosen: [], hung: [] }, mini = id => ({ pid: id, name: nm(id), avatar: (P(id) || {}).avatar });
+      v.sb = { step: sb.step, pool: sb.pool.map(mini), voted: sb.votes[pid] || null, amCur: sb.cur === pid && sb.step === "turn", cur: sb.cur ? nm(sb.cur) : "",
+        left: sb.pool.filter(x => !sb.chosen.includes(x)).map(mini), inPool: sb.pool.includes(pid), hung: sb.hung.includes(pid), win: sb.win,
+        gnome: isGnome(pid), gnomes: sb.step === "done" ? S.gnomes.map(nm) : [], left2: S.players.filter(x => !sb.votes[x.pid]).length };
       return v;
     }
     if (S.phase === "vote") {
@@ -709,7 +783,7 @@ function Host(root) {
     if (S.phase === "search") {
       if (now() >= S.searchEnd) { endSearch(); return; }
       const e = elapsed(), st = CLUE_AT().filter(x => e >= x).length;
-      if (st !== lastClue) { lastClue = st; S.clueStage = st; if (st > 1) showToast(["", "", "🗺️ 線索解鎖：藏在哪一區", "🧦 線索解鎖：清楚的襪子照片", "🔥 最後衝刺：藏匿地點照片"][st]); changed(); }
+      if (st !== lastClue) { lastClue = st; S.clueStage = st; if (st > 1) showToast(["", "", "🔤 線索解鎖：暗號第 3 碼", "🗺️ 線索解鎖：藏在哪一區", "🔥 最後衝刺：完整暗號"][st]); changed(); }
     }
     const t = root.querySelector("#timer");
     if (t) {
@@ -733,7 +807,7 @@ function Host(root) {
     const ph = S.phase; let h = '<div class="wrap">';
     if (netMsg) h += `<div class="card" style="background:var(--red)">${esc(netMsg)}</div>`;
     if (toast && ph === "search") h += `<div class="toast">${esc(toast)}</div>`;
-    const NAV = [["故事", ["story"]], ["規則", ["rules"]], ["加入", ["lobby", "setup"]], ["介紹禮物", ["intro"]], ["答題", ["guess"]], ["遊戲", ["cards", "hide", "search", "end"]], ["頒獎", ["scoreinput", "award"]], ["發禮物", ["free"]], ["投票", ["vote"]], ["二次頒獎", ["special"]]];
+    const NAV = [["故事", ["story"]], ["規則", ["rules"]], ["加入", ["lobby", "setup"]], ["介紹禮物", ["intro"]], ["答題", ["guess"]], ["遊戲", ["cards", "hide", "search", "end"]], ["頒獎", ["scoreinput", "award"]], ["破壞環節", ["sabo"]], ["發禮物", ["free"]], ["投票", ["vote"]], ["二次頒獎", ["special"]]];
     h += `<div class="navbar">${NAV.map(([t, ps]) => `<span class="${ps.includes(ph) ? "on" : ""}">${t}</span>`).join("")}</div>`;
     const gk = ph === "hide" && !S.steps[S.stepIdx] ? "search" : ph, gate = PHASE_RULES[gk] && !(S.seenRules || {})[gk] ? PHASE_RULES[gk] : null;
     if (gate) {
@@ -754,9 +828,7 @@ function Host(root) {
       <div class="row" style="align-items:flex-start">
         ${MODE === "local" ? '<div class="card" style="max-width:260px">🧪 測試模式：用旁邊的模擬手機加入，或加機器人。</div>' : `<div class="card center">${qr || '<p class="muted">QR code 需要網路</p>'}<p style="word-break:break-all;max-width:260px">${esc(url)}</p></div>`}
         <div class="card grow"><h2>已加入 ${S.players.length} 人</h2>${people()}
-          <p class="muted">加入時可以自拍、從相簿選或選內建頭像。找襪子時，手機會用頭貼和名字顯示「這隻是誰的」。</p>
-          <div class="row"><span>卡組代碼</span><input id="seed" value="${esc(S.seed)}" maxlength="8" style="max-width:140px;text-transform:uppercase"><span class="muted">要和印出來的暗號卡一樣</span></div>
-          <div class="row"><span>大尺寸那雙放的是幾號</span><input id="bignum" type="number" min="1" max="${MAXSOCK}" value="${S.bigNum || MAXSOCK}" style="max-width:90px"><span class="muted">小馬最後會拿到這雙</span></div>
+          <p class="muted">加入時可以自拍、從相簿選或選內建頭像。</p>
           <div class="row" style="margin-top:10px"><button id="go" class="gold big" ${S.players.length < 3 ? "disabled" : ""}>開始設定</button><button id="bot" class="ghost">加 1 個機器人（測試用）</button>${S.players.length ? '<button id="rm" class="ghost">移除最後一位</button>' : ""}</div></div></div>`;
     } else if (ph === "setup") {
       const left = S.players.filter(x => !x.setupDone).length;
@@ -772,32 +844,32 @@ function Host(root) {
       const left = S.players.filter(x => !x.guessDone).length;
       h += header("🎁 猜禮物", `剛剛聽完介紹，在手機上猜每份禮物是要送給誰的（還有 ${left} 人沒交）`);
       h += `<div class="card">${people(x => x.guessDone)}</div><div class="card big">交卷前都可以改。答案等發禮物時一組一組揭曉，猜對一題 ${guessPts()} 分。</div>
-      <button id="tocards" class="gold big">${left ? (armed.tocards ? `還有 ${left} 人沒交，再按一次確定收卷` : "收卷，開始領襪子 →") : "收卷，開始領襪子 →"}</button>`;
+      <button id="tocards" class="gold big">${left ? (armed.tocards ? `還有 ${left} 人沒交，再按一次確定收卷` : "收卷，開始寫暗號卡 →") : "收卷，開始寫暗號卡 →"}</button>`;
     } else if (ph === "cards") {
       const left = S.players.filter(x => !x.confirmed).length;
-      h += header("🧦 領襪子", `請照手機上的號碼拿一雙襪子，抽出暗號卡在手機上確認（還有 ${left} 人）`);
-      h += `<div class="card">${people(x => x.confirmed)}</div><div class="card big">確認後，把暗號卡塞回<b>要藏的那一隻</b>的腳尖，另一隻自己保留，最後交給你的小天使。</div>
-      <button id="tohide" class="gold big" ${left ? "" : ""}>${left ? "還有人沒確認，仍然開始藏襪" : "開始藏襪"}</button>`;
+      h += header("✍️ 寫暗號卡", `在手機上想一組暗號，寫在空白卡上（還有 ${left} 人）`);
+      h += `<div class="card">${people(x => x.confirmed)}</div><div class="card big">暗號是 <b>2 個英文＋2 個數字</b>，例如 KD47，不能跟別人重複。用<b>大寫</b>寫在空白卡上，卡上只寫暗號。寫好先收著，等一下分批藏。</div>
+      <button id="tohide" class="gold big">${left ? (armed.tohide ? `還有 ${left} 人沒寫好，再按一次確定開始藏卡` : "開始藏卡") : "開始藏卡"}</button>`;
     } else if (ph === "hide") {
       const st = S.steps[S.stepIdx];
-      h += header("🙈 分批藏襪", st ? (S.stepRunning ? `${st.label}（${st.pids.length} 人）正在藏，其他人${st.wait}` : `準備：${st.label}（${st.pids.length} 人）出發`) : "全部藏好了！");
+      h += header("🙈 分批藏卡", st ? (S.stepRunning ? `${st.label}（${st.pids.length} 人）正在藏，其他人${st.wait}` : `準備：${st.label}（${st.pids.length} 人）出發`) : "全部藏好了！");
       h += `<div class="steps" style="margin:14px 0">${S.steps.map((s, i) => `<div class="step ${i === S.stepIdx ? "now" : i < S.stepIdx ? "done" : ""}"><div class="big">${s.label}</div><div>${s.pids.length} 人・90 秒</div><div class="muted">其他人${s.wait.replace("，臉埋在手臂裡", "")}</div></div>`).join("")}</div>`;
       if (st) {
         const hidN = st.pids.filter(x => P(x).hid).length;
         h += S.stepRunning ? `<div class="card big center">已藏好 ${hidN} / ${st.pids.length}<br><span class="muted">時間到或全部藏好，就換下一批</span></div><button id="endstep" class="ghost">提早結束這批</button>`
           : `<div class="card big">請大家看手機：<b>${st.label}</b>的人準備出發，其他人${st.wait}。都就位後按開始。</div><button id="startstep" class="gold big">開始 ${st.label}（90 秒）</button>`;
-      } else h += `<div class="card big">請所有人回到客廳。準備好就開始找襪子！</div><button id="startsearch" class="gold big">開始找襪子（15 分鐘）</button>`;
+      } else h += `<div class="card big">請所有人回到客廳，襪子全部放在中間。準備好就開始找卡！</div><button id="startsearch" class="gold big">開始找卡（15 分鐘）</button>`;
     } else if (ph === "search") {
       const c = CLUE_AT(), e = elapsed();
-      h += header("🔍 找主人的襪子", "只能走、不能跑；找到了也要繼續假裝在找");
-      h += `<div class="row" style="align-items:stretch"><div class="card center" style="min-width:260px"><div class="freed">${S.freed.length}</div><div class="big">/ ${S.players.length} 隻襪子被找到</div></div>
-        <div class="card grow"><div class="clues">${["模糊的襪子照片", "藏在哪一區", "清楚的襪子照片", "藏匿地點照片"].map((t, i) => `<div class="clue ${e >= c[i] ? "on" : ""}"><b>${e >= c[i] ? "✅" : "🔒"} ${t}</b><div class="muted">${i ? fmt(c[i]) + " 解鎖" : "開始就有"}</div></div>`).join("")}</div><p id="nextclue" class="big"></p></div></div>
-        ${S.steals.length ? `<div class="card big center" style="background:#3a1d4a">⚠️ 有人的襪子被矮地精偷了！（${S.steals.length} 次）<br><span class="muted">找到的人去集中區看看自己的襪子還在不在</span></div>` : ""}
+      h += header("🔍 找小主人的暗號卡", "只能走、不能跑；找到了也要繼續假裝在找");
+      h += `<div class="row" style="align-items:stretch"><div class="card center" style="min-width:260px"><div class="freed">${S.freed.length}</div><div class="big">/ ${S.players.length} 張卡被找到</div></div>
+        <div class="card grow"><div class="clues">${["暗號第 1 碼", "暗號第 3 碼", "藏在哪一區", "完整暗號"].map((t, i) => `<div class="clue ${e >= c[i] ? "on" : ""}"><b>${e >= c[i] ? "✅" : "🔒"} ${t}</b><div class="muted">${i ? fmt(c[i]) + " 解鎖" : "開始就有"}</div></div>`).join("")}</div><p id="nextclue" class="big"></p></div></div>
+        <div class="card big">找到小主人的卡就帶到中間，襪子隨便挑一雙。小心矮地精的假卡！</div>
         <button id="endsearch" class="ghost">提早結束</button>`;
     } else if (ph === "end") {
       const unfound = S.players.filter(x => x.sockFoundAt == null);
-      h += `<div class="banner">🧦 時間到！找到 ${S.freed.length} / ${S.players.length} 隻襪子</div>`;
-      h += unfound.length ? `<div class="card"><h2>原來藏在這裡！（沒被找到的襪子）</h2><div class="photos">${unfound.map(x => `<figure>${S.photos[x.pid] ? `<img src="${esc(S.photos[x.pid])}" alt="">` : '<div style="height:200px;display:flex;align-items:center;justify-content:center" class="muted">沒有照片</div>'}<figcaption>${esc(x.zone || "?")} 區 ${esc((ZONES.find(z => z.k === x.zone) || {}).n || "")}</figcaption></figure>`).join("")}</div></div>` : `<div class="card big center">全部的襪子都被找到了！</div>`;
+      h += `<div class="banner">🧦 時間到！找到 ${S.freed.length} / ${S.players.length} 張卡</div>`;
+      h += unfound.length ? `<div class="card"><h2>原來藏在這裡！（沒被找到的卡）</h2><div class="photos">${unfound.map(x => `<figure>${S.photos[x.pid] ? `<img src="${esc(S.photos[x.pid])}" alt="">` : '<div style="height:200px;display:flex;align-items:center;justify-content:center" class="muted">沒有照片</div>'}<figcaption>${esc(x.zone || "?")} 區 ${esc((ZONES.find(z => z.k === x.zone) || {}).n || "")}</figcaption></figure>`).join("")}</div></div>` : `<div class="card big center">全部的卡都被找到了！</div>`;
       h += `<div class="card big">配對先保密，等小主人上台、發禮物的時候再揭曉。</div><button id="toscore" class="gold big">頒獎：遊戲＋答題排名 →</button>`;
     } else if (ph === "free") {
       const g = S.giftOrder[S.giftIdx];
@@ -808,8 +880,8 @@ function Host(root) {
         h += `<div class="muted big center">第 ${S.giftIdx + 1} / ${S.giftOrder.length} 組</div><div class="slide">`;
         if (st === 0) h += `<img class="av" style="width:180px;height:180px" src="${esc(M.avatar)}" alt=""><div class="sl-t">${S.giftIdx === 0 ? "🥇 第一名 " : ""}${esc(M.name)} 上台！</div><div class="sl-p">說說看你想要的禮物是什麼？<br><span class="muted">說完就揭曉：哪一份禮物是給你的</span></div>`;
         else if (st === 1) h += `<div class="row" style="justify-content:center;gap:40px"><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(A.avatar)}" alt=""><div class="big">${esc(A.name)}</div><div class="muted">小天使</div></div><div class="sl-big">🎁→</div><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(M.avatar)}" alt=""><div class="big">${esc(M.name)}</div><div class="muted">小主人</div></div></div><div class="sl-p" style="margin-top:16px">${esc(A.name)} 上台，把禮物送給 ${esc(M.name)}！<br></div>${CUSTOM.want ? `<div style="margin-top:14px">${wantArt("30vh")}</div><div class="muted">多比在等他的襪子……</div>` : ""}`;
-        else h += `${S.draws[A.pid] ? `<img src="${esc(S.draws[A.pid])}" alt="" style="max-height:42vh;max-width:90%;border-radius:12px;background:#fff"><div class="muted">${esc(A.name)} 畫給 ${esc(M.name)} 的</div>` : freeArt()}<div class="sl-p">${esc(M.name)} 把另一隻襪子交給 ${esc(A.name)}</div><div class="sl-big" style="color:var(--gold2)">Dobby is free! 🧦</div>${(P(S.giftOrder[S.giftIdx + 1]) || {}).master === A.pid ? `<div class="sl-p muted">接下來換 ${esc(A.name)} 當小主人</div>` : ""}`;
-        h += `</div><div class="slnav"><button id="gprev" class="ghost">← 上一步</button><span class="muted">${["小主人上台", "揭曉禮物", "送襪子"][st]}</span><button id="gnext" class="gold">${st === 0 ? "揭曉 →" : st === 1 ? "送襪子 →" : S.giftIdx === S.giftOrder.length - 1 ? "完成 →" : "下一組 →"}</button></div>`;
+        else h += `${S.draws[A.pid] ? `<img src="${esc(S.draws[A.pid])}" alt="" style="max-height:42vh;max-width:90%;border-radius:12px;background:#fff"><div class="muted">${esc(A.name)} 畫給 ${esc(M.name)} 的</div>` : freeArt()}<div class="sl-p">${esc(M.name)} 收到 ${esc(A.name)} 的禮物了</div><div class="sl-big" style="color:var(--gold2)">Dobby is free! 🧦</div>${(P(S.giftOrder[S.giftIdx + 1]) || {}).master === A.pid ? `<div class="sl-p muted">接下來換 ${esc(A.name)} 當小主人</div>` : ""}`;
+        h += `</div><div class="slnav"><button id="gprev" class="ghost">← 上一步</button><span class="muted">${["小主人上台", "揭曉禮物", "Dobby is free"][st]}</span><button id="gnext" class="gold">${st === 0 ? "揭曉 →" : st === 1 ? "送出禮物 →" : S.giftIdx === S.giftOrder.length - 1 ? "完成 →" : "下一組 →"}</button></div>`;
       }
     } else if (ph === "vote") {
       const left = S.players.filter(x => !x.vote).length;
@@ -820,6 +892,7 @@ function Host(root) {
       const sp = specials(), k = Math.min(S.spIdx || 0, sp.length);
       if (k === sp.length) {
         h += `<div class="slide" style="min-height:50vh">${freeArt("36vh")}<div class="sl-big" style="color:var(--gold2)">聖誕快樂！🎄</div><div class="sl-p">謝謝每一隻多比。現在開放 3 分鐘交換襪子！</div></div>
+        <div class="card"><h2>🏁 最終總分（含破壞環節）</h2><table><tr><th>名次</th><th>玩家</th><th class="num">總分</th></tr>${scores(true).map(r => `<tr><td>${r.rank}</td><td>${esc(r.p.name)}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
         <div class="card"><table>${sp.map(a => `<tr><td>${a.icon} ${a.t}</td><td>${a.win.map(w => esc(w.name)).join("、") || "—"}</td></tr>`).join("")}</table></div>
         ${finalStats()}
         <button id="sprev" class="ghost">← 上一個</button> <button id="newgame" class="ghost">開新遊戲</button>`;
@@ -828,7 +901,7 @@ function Host(root) {
         ${a.win.length ? `<div class="row" style="justify-content:center;gap:30px;margin-top:10px">${a.win.map(w => `<div class="center"><img class="av" style="width:140px;height:140px" src="${esc(w.avatar)}" alt=""><div class="big">${esc(w.name)}</div></div>`).join("")}</div><div class="sl-p">${a.n} ${a.unit}</div>` : '<div class="sl-p muted">沒有人投票</div>'}</div>
         <div class="slnav"><button id="sprev" class="ghost">← 上一個</button><span class="muted">${k + 1} / ${sp.length}</span><button id="snext" class="gold big">${k === sp.length - 1 ? "完成 →" : "下一個獎 →"}</button></div>`; }
     } else if (ph === "scoreinput") {
-      h += header("📝 猜禮物結果", "系統已經自動改好，會和襪子分數加總排名");
+      h += header("📝 猜禮物結果", "系統已經自動改好，會和找卡分數加總排名");
       h += `<div class="card row"><span class="big">猜對一題</span><input id="gpts" type="number" inputmode="numeric" value="${guessPts()}" style="max-width:90px"><span class="big">分</span><span class="muted">每人共 ${guessRows()} 題（含自己那題）</span></div>
       <div class="card big">✅ ${S.players.filter(x => x.guessDone).length} 份答案已自動改好，明細最後公布。</div><button id="startaward" class="gold big">開始頒獎 →</button>`;
     } else if (ph === "award") {
@@ -836,14 +909,33 @@ function Host(root) {
       h += `<div class="title center">🏆 多比的襪子・頒獎</div>`;
       if (k < n) {
         const cur = k > 0 ? order[k - 1] : null;
-        h += `<div class="slide" style="min-height:44vh">${cur ? `<img class="av" style="width:150px;height:150px" src="${esc(cur.p.avatar)}" alt=""><div class="sl-t">第 ${cur.rank} 名・${esc(cur.p.name)}</div><div class="sl-p">總分 ${cur.total} 分<br><span class="muted">襪子 ${cur.sock}＋猜禮物 ${cur.guess}</span></div>` : `<div class="sl-t">從最後一名開始公布！</div><div class="sl-p">叫到名字的人請上台</div>`}</div>
+        h += `<div class="slide" style="min-height:44vh">${cur ? `<img class="av" style="width:150px;height:150px" src="${esc(cur.p.avatar)}" alt=""><div class="sl-t">第 ${cur.rank} 名・${esc(cur.p.name)}</div><div class="sl-p">總分 ${cur.total} 分<br><span class="muted">找卡 ${cur.sock}＋猜禮物 ${cur.guess}</span></div>` : `<div class="sl-t">從最後一名開始公布！</div><div class="sl-p">叫到名字的人請上台</div>`}</div>
         <div class="slnav"><button id="aprev" class="ghost" ${k === 0 ? "disabled" : ""}>← 上一位</button><span class="muted">已公布 ${k} / ${n}</span><button id="anext" class="gold big">${n - k <= 3 ? "公布第 " + order[k].rank + " 名 →" : "下一位 →"}</button></div>`;
         if (k > 1) h += `<div class="card"><table>${order.slice(0, k - 1).reverse().map(r => `<tr><td>${r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.total}</td></tr>`).join("")}</table></div>`;
       } else {
         const pod = [rs.find(r => r.rank === 2), rs.find(r => r.rank === 1), rs.find(r => r.rank === 3)];
         h += `<div class="podium">${pod.map((r, i) => r ? `<div class="pd pd${[2, 1, 3][i]}"><img src="${esc(r.p.avatar)}" alt=""><div class="big">${esc(r.p.name)}</div><div>${r.total} 分</div><div class="blk">${["🥈", "🥇", "🥉"][i]}</div></div>` : "<div></div>").join("")}</div>
-        <div class="card"><table><tr><th>名次</th><th>玩家</th><th class="num">襪子</th><th class="num">猜禮物</th><th class="num">總分</th></tr>${rs.map(r => `<tr><td>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.sock}</td><td class="num">${r.guess}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
-        <button id="aprev" class="ghost">← 上一位</button> <button id="tofree" class="gold big">下一步：小主人上台、發禮物 →</button>`;
+        <div class="card"><table><tr><th>名次</th><th>玩家</th><th class="num">找卡</th><th class="num">猜禮物</th><th class="num">總分</th></tr>${rs.map(r => `<tr><td>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.sock}</td><td class="num">${r.guess}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
+        <button id="aprev" class="ghost">← 上一位</button> <button id="tosabo" class="gold big">下一步：矮地精破壞環節 →</button>`;
+      }
+    } else if (ph === "sabo") {
+      const sb = S.sabo;
+      h += header("🎄 矮地精破壞環節", "拿到襪子的人輪流上台，把襪子掛到聖誕樹上");
+      if (sb.step === "vote") {
+        const left = S.players.filter(x => !sb.votes[x.pid]).length;
+        h += `<div class="card big">先在手機上投票：<b>第一個上台的人</b>是誰？（${sb.pool.length} 人拿到襪子）</div>
+        <div class="card"><h2>拿到襪子的人</h2><div class="ppl">${sb.pool.map(id => `<div class="pp"><img src="${esc(P(id).avatar)}" alt="">${esc(nm(id))}</div>`).join("")}</div></div>
+        <div class="card"><h2>已投票</h2>${people(x => !!sb.votes[x.pid])}</div>
+        <button id="svend" class="gold big">${left && armed.svend ? `還有 ${left} 人沒投，再按一次確定公布` : "結束投票，公布第一位 →"}</button>`;
+      } else if (sb.step === "turn") {
+        const C = P(sb.cur), left = sb.pool.filter(x => !sb.chosen.includes(x));
+        h += `<div class="slide" style="min-height:40vh"><img class="av" style="width:170px;height:170px" src="${esc(C.avatar)}" alt=""><div class="sl-t">${esc(C.name)} 上台掛襪子！</div><div class="sl-p">掛完在手機上點下一個人上台</div></div>
+        <div class="card"><b>已經掛好：</b>${sb.hung.map(nm).map(esc).join("、") || "還沒有"}</div>
+        <details class="card"><summary class="muted">主持人代點（手機不能用時）</summary><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${left.length ? left.map(id => `<button class="ghost" data-spick="${esc(id)}">${esc(nm(id))}</button>`).join("") : '<button class="ghost" data-spick="">掛完了（沒有人可以點）</button>'}</div></details>`;
+      } else {
+        h += `<div class="slide" style="min-height:44vh">${sb.win === "none" ? `<div class="sl-t">沒有小精靈拿到襪子，這個環節跳過</div>` : `<div class="sl-big">${sb.win === "gnome" ? "🍄" : "🧦"}</div><div class="sl-t">${sb.win === "gnome" ? `矮地精獲勝！各 +${SABO_GNOME} 分` : `小精靈獲勝！各 +${SABO_ELF} 分`}</div>`}
+          <div class="sl-p">矮地精是：<b>${S.gnomes.map(nm).map(esc).join("、")}</b></div><div class="sl-p muted">分數會加進二次頒獎的總分</div></div>
+        <button id="tofree" class="gold big">下一步：小主人上台、發禮物 →</button>`;
       }
     }
     h += "</div>";
@@ -851,9 +943,7 @@ function Host(root) {
   }
   function bind() {
     const on = (id, fn) => { const e = root.querySelector("#" + id); if (e) e.onclick = fn; };
-    const bnum = root.querySelector("#bignum"); if (bnum) bnum.onchange = () => { const v = Math.round(Number(bnum.value)); S.bigNum = v >= 1 && v <= MAXSOCK ? v : MAXSOCK; save(); render(); };
-    const sd = root.querySelector("#seed"); if (sd) sd.onchange = () => { S.seed = sd.value.trim().toUpperCase() || S.seed; LS.setItem("sock-seed", S.seed); save(); };
-    on("go", () => { if (sd) { S.seed = sd.value.trim().toUpperCase() || S.seed; LS.setItem("sock-seed", S.seed); } S.phase = "setup"; changed(); });
+    on("go", () => { S.phase = "setup"; changed(); });
     on("bot", () => { const names = ["麋鹿", "薑餅", "雪球", "鈴鐺", "拐杖糖", "松果", "冬青", "星星", "雪花", "禮盒", "可可"]; const used = new Set(S.players.map(x => x.name)); const n = names.find(x => !used.has("🤖" + x)) || randId(3); S.players.push(newPlayer("bot-" + randId(6), "🤖" + n, null, true)); changed(); });
     on("rm", () => { S.players.pop(); changed(); });
     on("botset", botsAutoSetup);
@@ -861,7 +951,10 @@ function Host(root) {
     on("inext", () => { if (S.introIdx < S.introOrder.length) S.introIdx++; else S.phase = "guess"; changed(); });
     on("iprev", () => { if (S.introIdx > 0) S.introIdx--; changed(); });
     on("tocards", () => { const left = S.players.filter(x => !x.guessDone).length; if (left && !armed.tocards) { armed.tocards = 1; render(); return; } armed.tocards = 0; S.phase = "cards"; changed(); });
-    on("tohide", () => { S.phase = "hide"; S.stepIdx = 0; S.stepRunning = false; changed(); });
+    on("tohide", () => { const left = S.players.filter(x => !x.confirmed).length; if (left && !armed.tohide) { armed.tohide = 1; render(); return; } armed.tohide = 0; S.phase = "hide"; S.stepIdx = 0; S.stepRunning = false; changed(); });
+    on("tosabo", startSabo);
+    on("svend", () => { const left = S.players.filter(x => !S.sabo.votes[x.pid]).length; if (left && !armed.svend) { armed.svend = 1; render(); return; } armed.svend = 0; saboEndVote(); });
+    root.querySelectorAll("[data-spick]").forEach(b => b.onclick = () => saboPick(b.getAttribute("data-spick") || null));
     on("startstep", startStep);
     on("endstep", endStep);
     on("startsearch", startSearch);
@@ -912,9 +1005,10 @@ function Player(room, root, embedded, defName) {
   if (embedded && defName && !store.getItem("sock-name")) store.setItem("sock-name", defName);
   let V = null, lastJson = "", avatar = store.getItem("sock-avatar") || null, joined = false;
   let gform = null, gEdit = false, vform = null, vEdit = false;
-  let form = { master: null, ht: "" }, note = "", stealArm = null, drawC = null, drawCol = "#222", entry = { num: null, sym: null }, hideZone = null, hidePhoto = null, hideSent = false;
-  let result = null, confirmMsg = "", photos = {}, recvAt = 0;
-  let captcha = null; // 「我不是機器人」關卡：找襪子送出暗號前要先過完四關
+  let form = { master: null, ht: "" }, note = "", drawC = null, drawCol = "#222", hideZone = null, hidePhoto = null, hideSent = false;
+  let result = null, recvAt = 0, kp = "", waitTry = false;
+  let wform = { c: ["", "", ""], slot: 0, err: "", sent: false, edit: false }; // 寫暗號卡：c[0] 真暗號，矮地精另外 c[1]、c[2] 假暗號
+  let captcha = null; // 小遊戲：找卡時輸入暗號後要先玩完（關數由主控決定）
   const status = (ok, t) => { if (!embedded) showStatus(ok, t); };
   const net = playerNet(room, pid, onMsg, (ok, t) => { status(ok, t); if (ok) setTimeout(() => send({ t: "ping" }), 50); });
   const send = m => { m.pid = pid; net.send(m); };
@@ -928,24 +1022,21 @@ function Player(room, root, embedded, defName) {
     if (m.t === "view") {
       const j = JSON.stringify(m.v); if (j === lastJson) return; lastJson = j;
       const prev = V; V = m.v; recvAt = Date.now();
-      if (!prev || prev.phase !== V.phase) { entry = { num: null, sym: null }; result = null; confirmMsg = ""; note = ""; if (captcha) { captcha = null; if (document.activeElement) document.activeElement.blur(); } }
+      if (!prev || prev.phase !== V.phase) { kp = ""; waitTry = false; result = null; note = ""; if (captcha) { captcha = null; if (document.activeElement) document.activeElement.blur(); } }
       if (V.phase === "hide" && prev && prev.stepIdx !== V.stepIdx) { hideSent = false; }
-      if (V.phase === "search" && V.clue && V.clue.photoKey && !photos[V.clue.photoKey]) send({ t: "getphoto", key: V.clue.photoKey });
       if (captcha || typing()) return;
       render(); return;
     }
-    if (m.t === "photo") { photos[m.key] = m.data; if (!captcha) render(); return; }
     if (m.t === "note") { note = m.text; if (!captcha) render(); return; }
-    if (m.t === "confirmres") { confirmMsg = m.ok ? "" : "號碼或圖案不對，請再看一次暗號卡"; if (!m.ok) entry = { num: null, sym: null }; render(); return; }
-    if (m.t === "checkres") { result = m; entry = { num: null, sym: null }; render(); return; }
+    if (m.t === "coderes") { wform.sent = false; wform.err = m.ok ? "" : m.err || "沒有成功，再試一次"; if (m.ok) wform.edit = false; render(); return; }
+    if (m.t === "tryres") { if (!waitTry || V.phase !== "search") return; waitTry = false; startCaptcha(m.code, m.levels); return; }
+    if (m.t === "checkres") { result = m; kp = ""; render(); return; }
   }
   const typing = () => { const a = document.activeElement; return a && root.contains(a) && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT"); };
   function localTick() {
     if (!V) return;
     const el = root.querySelector("#ptimer");
     if (el && V.left != null) { const l = V.left - (Date.now() - recvAt) / 1000; el.textContent = fmt(l); }
-    const lk = root.querySelector("#plock");
-    if (lk && V.lock) { const l = Math.ceil(V.lock - (Date.now() - recvAt) / 1000); if (l <= 0) { V.lock = 0; render(); } else lk.textContent = l; }
   }
 
   function render() {
@@ -954,7 +1045,7 @@ function Player(room, root, embedded, defName) {
       const nameV = store.getItem("sock-name") || "";
       h += `<div class="center"><div class="huge">🧦 多比的襪子</div><button class="ghost prb" style="padding:4px 12px;font-size:14px">📜 看規則</button></div>
       <div class="card"><p>你的名字</p><input id="nm" maxlength="10" value="${esc(nameV)}" placeholder="例如：小明">
-      <p style="margin-top:14px">選一張頭貼（找襪子時會和名字一起顯示「這隻是誰的」，不一定要露臉）</p>
+      <p style="margin-top:14px">選一張頭貼（會和名字一起顯示在大螢幕，不一定要露臉）</p>
       <div class="row"><img class="av" src="${esc(avatar || placeholderAvatar(nameV || "?"))}" alt=""><label class="ghost" style="border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer">📷 自拍<input id="avf" type="file" accept="image/*" capture="user" style="display:none"></label><label class="ghost" style="border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer">🖼️ 從相簿選<input id="avg" type="file" accept="image/*" style="display:none"></label></div>
       <p class="muted" style="margin-top:10px">或選一個內建頭像：</p>
       <div class="row" style="flex-wrap:wrap;gap:6px">${PRESET_AV.map((e, i) => `<button class="ghost avp" data-i="${i}" style="font-size:26px;padding:4px 8px;border:1.5px solid var(--line);border-radius:12px">${e}</button>`).join("")}</div>
@@ -969,8 +1060,8 @@ function Player(room, root, embedded, defName) {
       return;
     }
     if (V.phase === "full") { root.innerHTML = `<div class="phone"><div class="card big">遊戲已經開始，無法再加入。</div></div>`; return; }
-    h += `<div class="hdr"><b>${esc(V.name)}</b><span>${({ lobby: "等待開始", setup: "設定", intro: "介紹禮物", guess: "答題", vote: "投票", cards: "領襪子", hide: "藏襪子", search: "找襪子", end: "結束", free: "Dobby is free", award: "頒獎" })[V.phase] || ""} <button class="ghost prb" style="padding:2px 10px;font-size:13px;margin-left:6px">📜 規則</button></span></div>`;
-    h += `<div class="main">${V.code && ["cards", "hide", "search", "end"].includes(V.phase) ? `<div class="card center" style="padding:6px 10px">🔑 我的暗號：<b>${V.code.num} 號・${V.code.sym}</b></div>` : ""}${phaseHtml()}</div>`;
+    h += `<div class="hdr"><b>${esc(V.name)}</b><span>${({ lobby: "等待開始", setup: "設定", intro: "介紹禮物", guess: "答題", vote: "投票", cards: "寫暗號卡", hide: "藏卡", search: "找卡", end: "結束", sabo: "破壞環節", free: "Dobby is free", award: "頒獎" })[V.phase] || ""} <button class="ghost prb" style="padding:2px 10px;font-size:13px;margin-left:6px">📜 規則</button></span></div>`;
+    h += `<div class="main">${V.code && ["hide", "search", "end"].includes(V.phase) ? `<div class="card center" style="padding:6px 10px">🔑 我的暗號：<b>${esc(V.code)}</b>${V.fakes && V.fakes.length ? `<div class="lbl">假暗號：${V.fakes.map(esc).join("、")}</div>` : ""}</div>` : ""}${phaseHtml()}</div>`;
     if (result) h += resultModal();
     if (captcha) h += captchaModal();
     root.innerHTML = h + "</div>";
@@ -978,10 +1069,11 @@ function Player(room, root, embedded, defName) {
     localTick();
   }
 
-  function pad() {
-    const nums = []; for (let i = 1; i <= (V.maxNum || MAXSOCK); i++) nums.push(i);
-    return `<div class="lbl">① 卡片上的號碼</div><div class="grid n6">${nums.map(n => `<button data-num="${n}" class="${entry.num === n ? "on" : ""}">${n}</button>`).join("")}</div>
-      <div class="lbl">② 卡片上的圖案</div><div class="grid s6 sym">${(V.syms || SYMS).map(s => `<button data-sym="${s}" class="${entry.sym === s ? "on" : ""}">${s}</button>`).join("")}</div>`;
+  // 暗號鍵盤：前 2 碼只出英文、後 2 碼只出數字（不用 O、0、I、1）
+  function keypad(id, val) {
+    const keys = val.length < 2 ? CODE_LET : val.length < 4 ? CODE_DIG : "";
+    return `<div class="kdisp">${[0, 1, 2, 3].map(i => `<span>${esc(val[i] || "")}</span>`).join("")}</div>
+      <div class="grid k8">${keys.split("").map(k => `<button data-k="${id}" data-kv="${k}">${k}</button>`).join("")}<button data-k="${id}" data-kv="DEL" class="ghost">⌫</button></div>`;
   }
 
   function phaseHtml() {
@@ -1014,61 +1106,76 @@ function Player(room, root, embedded, defName) {
       <button id="vsub" class="gold bigbtn" ${vform.best && vform.absurd && vform.sat ? "" : "disabled"}>送出</button>`;
     }
     if (ph === "cards") {
-      const gn = V.gnome ? '<div class="card" style="background:#3a1d4a">🤫 你是<b>矮地精</b>！別讓別人知道。找襪子時，手機會列出已經找完的人，你可以去集中區偷走他找到的襪子再藏起來，最多 2 次。</div>' : "";
-      if (V.confirmed) return `<div class="card center big">✅ ${V.sock} 號是你的襪子！</div><div class="card">把暗號卡塞回<b>要藏的那一隻</b>的腳尖，另一隻自己保留，最後交給你的小天使。</div>${gn}
-        <div class="card center">✅ 等主控開始藏襪</div>`;
-      return `<div class="card center">請去拿 <b style="font-size:44px;color:var(--gold2)">${V.sock} 號</b> 襪子<div class="lbl">抽出腳尖的暗號卡，輸入確認</div></div>
-        <div class="card">${pad()}${confirmMsg ? `<p style="color:var(--red2)">${esc(confirmMsg)}</p>` : ""}<button id="conf" class="gold bigbtn" style="margin-top:10px" ${entry.num && entry.sym ? "" : "disabled"}>確認這是我的</button></div>`;
+      const gn = V.gnome ? `<div class="card" style="background:#3a1d4a">🤫 你是<b>矮地精</b>！（全場有 ${V.gnomeN} 隻，別讓別人知道）<br>登記 <b>1 組真暗號＋2 組假暗號</b>，三張都自己寫、一起藏。假暗號可以故意寫得像別人的。有人輸入你的假暗號，你就 +5。</div>` : "";
+      if (V.confirmed && !wform.edit) return `<div class="card center">✅ 你的暗號<div class="huge" style="color:var(--gold2);letter-spacing:4px">${esc(V.code)}</div>${V.fakes && V.fakes.length ? `<div>假暗號：<b>${V.fakes.map(esc).join("、")}</b></div>` : ""}</div>
+        <div class="card">用<b>大寫</b>寫在空白卡上${V.fakes && V.fakes.length ? "（共 3 張）" : ""}，卡上只寫暗號。寫好先收著，等一下分批藏。</div>${gn}
+        <button id="wedit" class="ghost bigbtn">改暗號</button>`;
+      const n = V.gnome ? 3 : 1, labels = ["我的暗號", "假暗號 1", "假暗號 2"], cur = wform.c[wform.slot] || "";
+      return `${gn}<div class="card"><b>✍️ 想一組暗號</b><div class="lbl">2 個英文＋2 個數字，例如 KD47。不能跟別人重複。</div>
+        ${n > 1 ? `<div class="grid c3" style="margin:6px 0">${labels.slice(0, n).map((l, i) => `<button data-ws="${i}" class="${wform.slot === i ? "on" : ""}" style="font-size:14px;padding:8px 2px">${l}<br><b>${esc(wform.c[i] || "＿＿＿＿")}</b></button>`).join("")}</div>` : ""}
+        ${keypad("w", cur)}
+        ${wform.err ? `<p style="color:var(--red2)">${esc(wform.err)}</p>` : ""}
+        <button id="wsub" class="gold bigbtn" style="margin-top:10px" ${wform.c.slice(0, n).every(codeOk) && !wform.sent ? "" : "disabled"}>${wform.sent ? "檢查中…" : "送出暗號"}</button></div>`;
     }
     if (ph === "hide") {
       const mine = V.steps[V.my] || {};
       let h = `<div class="card">你是 <b style="color:var(--gold2)">${esc(mine.label || "?")}</b></div>`;
-      if (V.stepIdx >= V.steps.length) return h + `<div class="card big center">全部藏好了！<br>回到客廳，準備開始找襪子。</div>`;
+      if (V.stepIdx >= V.steps.length) return h + `<div class="card big center">全部藏好了！<br>回到客廳，準備開始找卡。</div>`;
       if (V.my === V.stepIdx && V.running) {
         if (V.hid) return h + `<div class="card big center">✅ 藏好了！<br>請${V.stepIdx === 0 && V.steps[0].label === "預備批" ? "安靜回到長桌旁" : "回到廚房"}。</div>`;
-        return h + `<div class="card row" style="justify-content:space-between"><b class="big">🙈 輪到你藏！</b><span class="timer" id="ptimer"></span></div>
+        return h + `<div class="card row" style="justify-content:space-between"><b class="big">🙈 輪到你藏卡！</b><span class="timer" id="ptimer"></span></div>${V.gnome ? '<div class="card" style="background:#3a1d4a">🤫 連同 2 張假卡一起藏（區域和照片填真卡的）</div>' : ""}
           <div class="card"><b>① 藏在哪一區？</b><div class="grid" style="grid-template-columns:repeat(5,1fr);margin-top:6px">${V.zones.map(z => `<button data-z="${z.k}" class="${hideZone === z.k ? "on" : ""}">${z.k}<br><span style="font-size:12px">${z.n}</span></button>`).join("")}</div></div>
           <div class="card"><b>② 拍藏匿位置的照片</b><div class="row" style="margin-top:6px">${hidePhoto ? `<img src="${esc(hidePhoto)}" style="width:90px;height:90px;object-fit:cover;border-radius:10px">` : ""}<label style="border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer">📷 ${hidePhoto ? "重拍" : "拍照"}<input id="hpf" type="file" accept="image/*" capture="environment" style="display:none"></label></div></div>
           <button id="hidok" class="gold bigbtn" ${hideZone && !hideSent ? "" : "disabled"}>${hidePhoto ? "藏好了！" : "藏好了（沒拍照）"}</button>`;
       }
       if (V.my < V.stepIdx) return h + `<div class="card big center">✅ 你已經藏好了</div><div class="card big">現在請 <b>${esc(V.waitText)}</b>，等其他批次藏完。</div>`;
-      if (V.my === V.stepIdx && !V.running) return h + `<div class="card big center">⏳ 準備！下一批就是你</div><div class="card">主控按下開始後，你有 90 秒可以藏襪子。</div>`;
+      if (V.my === V.stepIdx && !V.running) return h + `<div class="card big center">⏳ 準備！下一批就是你</div><div class="card">主控按下開始後，你有 90 秒可以藏卡。</div>`;
       return h + `<div class="card big center">現在是 <b>${esc((V.steps[V.stepIdx] || {}).label)}</b> 在藏</div><div class="card big">請 <b>${esc(V.waitText)}</b>，不要偷看喔！</div>`;
     }
     if (ph === "search") {
       const c = V.clue;
-      let h = `${note ? `<div class="card center">${esc(note)}</div>` : ""}<div class="card"><div class="row" style="justify-content:space-between"><b>🔎 主人的襪子線索</b><span class="timer" id="ptimer"></span></div>${V.freed ? '<div style="font-size:14px;color:var(--gold2)">🧦 已找到主人的襪子，帶回集中區，繼續假裝在找</div>' : ""}<div class="full" style="overflow:hidden;border-radius:12px"><img src="${sockImg(c.sock)}" alt="" style="${c.clear ? "" : "filter:blur(14px)"}" onerror="this.outerHTML='<p class=muted>還沒有這雙襪子的照片</p>'"></div><div class="lbl center">${c.clear ? "主人的襪子（清楚版）" : "主人的襪子（模糊版）"}</div>${c.zone ? `<div>🗺️ 藏在 <b>${esc(c.zone)}</b></div>` : ""}
-        ${c.photoKey ? (photos[c.photoKey] ? `<div class="full"><img src="${esc(photos[c.photoKey])}" alt=""></div><div class="lbl center">藏在這裡的照片</div>` : '<p class="muted">照片載入中…</p>') : c.noPhoto ? '<p class="muted">主人沒有拍照</p>' : ""}
-        ${V.next != null ? `<div class="lbl">下一個線索約 ${fmt(V.next)} 後解鎖</div>` : ""}</div>`;
+      let h = `${note ? `<div class="card center">${esc(note)}</div>` : ""}<div class="card"><div class="row" style="justify-content:space-between"><b>🔎 小主人的暗號</b><span class="timer" id="ptimer"></span></div>
+        ${V.freed ? '<div style="font-size:14px;color:var(--gold2)">🧦 已找到！帶卡到中間，襪子隨便挑一雙，繼續假裝在找</div>' : ""}
+        ${c.noCode ? '<p class="muted">小主人沒有登記暗號</p>' : `<div class="mask">${c.mask.map(ch => `<span>${ch ? esc(ch) : "?"}</span>`).join("")}</div>`}
+        ${c.zone ? `<div>🗺️ 藏在 <b>${esc(c.zone)}</b></div>` : ""}
+        ${V.next != null ? `<div class="lbl">下一個線索約 ${fmt(V.next)} 後解鎖</div>` : '<div class="lbl">所有線索都已解鎖</div>'}</div>`;
       let x = "";
-      if (V.freed && V.anyStolen) x += `<div class="card"><button id="recov" class="ghost bigbtn">🔁 我的襪子被偷了，又找回來了</button><div class="lbl">去集中區看看你找到的襪子還在不在。被偷的話要再找回來、放回集中區，再按這裡，不用再對暗號。</div></div>`;
       if (V.freed) x += drawPad();
-      if (V.gnome) x += `<div class="card" style="background:#3a1d4a"><b>🤫 矮地精：可以偷的襪子（還能偷 ${V.stealsLeft} 次）</b><div class="lbl">去集中區拿走那一隻，重新藏到別的地方</div>${V.stealsLeft ? (V.stealable.length ? V.stealable.map(s => `<button data-steal="${esc(s.pid)}" class="${stealArm === s.pid ? "on" : ""}" style="width:100%;margin-top:6px">${stealArm === s.pid ? "再按一次確定偷：" : ""}${esc(s.name)} 找到的 ${s.num} 號</button>`).join("") : '<p class="muted">還沒有人找完</p>') : '<p class="muted">已經偷完了</p>'}</div>`;
-      if (V.lock) return h + `<div class="lock">🔒 號碼和圖案對不上，鎖住 <b id="plock">${V.lock}</b> 秒</div>` + x;
-      return h + `<div class="card"><b>找到可疑的襪子？輸入暗號卡</b>${pad()}<button id="chk" class="gold bigbtn" style="margin-top:10px" ${entry.num && entry.sym ? "" : "disabled"}>${entry.num && entry.sym ? `確定送出 ${entry.num} 號・${entry.sym}` : "選好號碼和圖案"}</button></div>` + x;
+      if (V.gnome) x += `<div class="card" style="background:#3a1d4a">🤫 矮地精：你的假卡已經騙到 <b>${V.hits}</b> 次</div>`;
+      return h + `<div class="card"><b>找到可疑的卡？輸入卡上的暗號</b>${keypad("s", kp)}<button id="chk" class="gold bigbtn" style="margin-top:10px" ${codeOk(kp) && !waitTry ? "" : "disabled"}>${waitTry ? "準備小遊戲…" : codeOk(kp) ? `送出 ${kp}，開始小遊戲` : "輸入 4 碼暗號"}</button></div>` + x;
+    }
+    if (ph === "sabo") {
+      const b = V.sb;
+      if (b.step === "done") return `<div class="card center big">${b.win === "gnome" ? "🍄 矮地精獲勝！" : b.win === "elf" ? "🧦 小精靈獲勝！" : "這個環節跳過"}</div><div class="card">矮地精是：<b>${b.gnomes.map(esc).join("、")}</b></div>`;
+      const gn = b.gnome ? '<div class="card" style="background:#3a1d4a">🤫 你是矮地精：想辦法讓 2 隻矮地精都在小精靈掛完前被點到！</div>' : "";
+      if (b.step === "vote") return `${gn}<div class="card"><b>🗳️ 誰第一個上台掛襪子？</b><div class="lbl">拿到襪子的人裡選一個</div><div class="pick" style="margin-top:6px">${b.pool.map(o => `<button data-sv="${esc(o.pid)}" class="${b.voted === o.pid ? "on" : ""}"><img src="${esc(o.avatar)}" alt="">${esc(o.name)}</button>`).join("")}</div></div>${b.voted ? `<div class="card center">✅ 已投票，可以改（還有 ${b.left2} 人沒投）</div>` : ""}`;
+      if (b.amCur) return `${gn}<div class="card center big">🎄 輪到你上台！<br>把襪子掛到聖誕樹上</div><div class="card"><b>掛好了？點下一個人上台</b><div class="pick" style="margin-top:6px">${b.left.length ? b.left.map(o => `<button data-sp="${esc(o.pid)}"><img src="${esc(o.avatar)}" alt="">${esc(o.name)}</button>`).join("") : '<button data-sp="">掛好了（沒有人可以點）</button>'}</div></div>`;
+      return `${gn}<div class="card center big">🎄 現在是 <b>${esc(b.cur)}</b> 在掛襪子</div>${b.hung ? '<div class="card center">✅ 你已經掛好了</div>' : b.inPool ? '<div class="card center">等著被點到吧</div>' : ""}`;
     }
     if (ph === "special") return `<div class="card center big">🎖️ 二次頒獎中，請看大螢幕</div>`;
     if (ph === "award") return V.shown ? `<div class="card center"><div class="muted">🏆 頒獎</div><div class="huge">第 ${V.rank} 名</div><div class="big">${V.total} 分</div></div>` : `<div class="card center big">🏆 頒獎中，從最後一名開始公布……</div>`;
     if (ph === "free") {
-      if (V.angelFreed) return `<div class="card center">${freeArt("34vh")}<div class="huge" style="color:var(--gold2)">Dobby is free! 🧦</div><p>${esc(V.otherName)} 把襪子交給你了，你自由了！</p></div>`;
+      if (V.angelFreed) return `<div class="card center">${freeArt("34vh")}<div class="huge" style="color:var(--gold2)">Dobby is free! 🧦</div><p>你把禮物送給 ${esc(V.otherName)} 了，你自由了！</p></div>`;
       if (V.isAngel) return `<div class="card center big">🎁 輪到你了！<br>上台把禮物送給 <b>${esc(V.otherName)}</b></div>`;
       if (V.isTalking) return `<div class="card center big">🎤 輪到你上台了！<br>說說看你想要的禮物是什麼</div>`;
-      if (V.isMaster && V.gStep >= 1) return `<div class="card center big">🎁 ${esc(V.otherName)} 是你的小天使！<br>收下禮物，再把<b>另一隻襪子</b>交給他</div>`;
+      if (V.isMaster && V.gStep >= 1) return `<div class="card center big">🎁 ${esc(V.otherName)} 是你的小天使！<br>收下禮物吧！</div>`;
       if (V.myDone) return `<div class="card center">${freeArt("30vh")}<div class="big" style="color:var(--gold2)">你已經自由了 🧦</div></div>`;
       return `<div class="card center big">🎁 發禮物中，請看大螢幕</div>`;
     }
-    if (ph === "end") return `<div class="card center big">${V.freed ? "🧦 你找到主人的襪子了！" : "這次沒找到主人的襪子"}</div><div class="card">排名等頒獎時公布。發禮物時，主人會把另一隻襪子交給你，那時候你才真正自由。</div>${note ? `<div class="card center">${esc(note)}</div>` : ""}${V.freed ? drawPad() : ""}`;
+    if (ph === "end") return `<div class="card center big">${V.freed ? "🧦 你找到小主人的卡了！" : "這次沒找到小主人的卡"}</div><div class="card">排名等頒獎時公布。</div>${note ? `<div class="card center">${esc(note)}</div>` : ""}${V.freed ? drawPad() : ""}`;
     return `<div class="card">請看大螢幕</div>`;
   }
   function resultModal() {
     const r = result;
     let body;
-    if (r.locked) body = `<div class="big">🔒 手機還鎖著</div><p class="muted">再等 ${r.left} 秒</p>`;
-    else if (r.invalid) body = `<div class="big">❌ 號碼和圖案對不上</div><p class="muted">要真的抽出卡片看喔！手機鎖 ${r.left} 秒</p>`;
-    else if (r.self) body = `<div class="big">這是你自己的襪子 😆</div><p class="muted">把它放回去吧</p>`;
-    else if (r.match) body = `<img class="av big" src="${esc(r.avatar)}" alt=""><div class="huge">找到了！🧦</div><p>是 <b>${esc(r.name)}</b> 的襪子！帶回集中區。<br>等發禮物時主人把另一隻交給你，你就自由了。<br>現在先<b>繼續假裝在找</b>喔</p>`;
-    else body = `<img class="av big" src="${esc(r.avatar)}" alt=""><div class="big">這是 <b>${esc(r.name)}</b> 的襪子</div><p class="muted">不是你的主人，把卡片塞回去、襪子放回原位</p>`;
-    return `<div class="modal"><div class="box">${body}<button id="closeres" class="gold" style="margin-top:12px;width:100%">好</button></div></div>`;
+    if (r.fake) body = `<div class="huge">🍄</div><div class="big">這是假卡！</div><p class="muted">被矮地精騙了，把卡放回原處</p>`;
+    else if (r.selfFake) body = `<div class="big">這是你自己的假卡 😏</div><p class="muted">放回去，繼續騙人</p>`;
+    else if (r.none) body = `<div class="big">❓ 沒有這組暗號</div><p class="muted">可能看錯了，再看一次卡片</p>`;
+    else if (r.self) body = `<div class="big">這是你自己的卡 😆</div><p class="muted">把它放回去吧</p>`;
+    else if (r.match) body = `<img class="av big" src="${esc(r.avatar)}" alt=""><div class="huge">找到了！🧦</div><p>${r.again ? "你已經找過這張了。" : `是小主人 <b>${esc(r.name)}</b> 的卡！`}<br>帶卡到中間，<b>襪子隨便挑一雙</b>。<br>現在先<b>繼續假裝在找</b>喔</p>`;
+    else body = `<div class="big">這不是你小主人的卡</div><p class="muted">把卡放回原處。找這張卡的人現在要玩 ${r.levels} 關。</p>${r.canAdjust ? `<p>要讓他少玩 1 關，還是多玩 1 關？（每張卡只能選一次）</p><div class="grid c3"><button data-adj="-1">−1 關</button><button data-adj="0" class="ghost">不動</button><button data-adj="1">+1 關</button></div>` : '<p class="muted">這張卡你已經調整過了</p>'}`;
+    const btn = r.other && r.canAdjust ? "" : `<button id="closeres" class="gold" style="margin-top:12px;width:100%">好</button>`;
+    return `<div class="modal"><div class="box">${body}${btn}</div></div>`;
   }
 
   function bind() {
@@ -1078,19 +1185,27 @@ function Player(room, root, embedded, defName) {
     const ht = q("#ht"), sub = q("#sub");
     if (ht) ht.oninput = () => { form.ht = ht.value; if (sub) sub.disabled = !(form.master && Number(form.ht) > 0); };
     if (sub) sub.onclick = () => { send({ t: "setup", master: form.master, height: Number(form.ht) }); sub.disabled = true; };
-    qa("[data-steal]").forEach(b => b.onclick = () => { const t = b.getAttribute("data-steal"); if (stealArm === t) { send({ t: "steal", target: t }); stealArm = null; } else stealArm = t; render(); });
-    const rv = q("#recov"); if (rv) rv.onclick = () => { send({ t: "recover" }); rv.disabled = true; };
+    qa("[data-k]").forEach(b => b.onclick = () => {
+      const id = b.getAttribute("data-k"), k = b.getAttribute("data-kv");
+      const cur = id === "w" ? wform.c[wform.slot] || "" : kp;
+      const nx = k === "DEL" ? cur.slice(0, -1) : cur.length < 4 ? cur + k : cur;
+      if (id === "w") { wform.c[wform.slot] = nx; wform.err = ""; if (nx.length === 4 && wform.slot < (V.gnome ? 2 : 0)) wform.slot++; } else kp = nx;
+      render();
+    });
+    qa("[data-ws]").forEach(b => b.onclick = () => { wform.slot = +b.getAttribute("data-ws"); render(); });
+    const ws = q("#wsub"); if (ws) ws.onclick = () => { wform.sent = true; send({ t: "code", code: wform.c[0], fakes: V.gnome ? wform.c.slice(1, 3) : [] }); render(); };
+    const we = q("#wedit"); if (we) we.onclick = () => { wform.edit = true; wform.c = [V.code || "", (V.fakes || [])[0] || "", (V.fakes || [])[1] || ""]; wform.slot = 0; render(); };
+    qa("[data-adj]").forEach(b => b.onclick = () => { const d = +b.getAttribute("data-adj"); if (d) send({ t: "adjust", code: result.code, d }); result = null; render(); });
+    qa("[data-sv]").forEach(b => b.onclick = () => send({ t: "svote", target: b.getAttribute("data-sv") }));
+    qa("[data-sp]").forEach(b => b.onclick = () => { b.disabled = true; send({ t: "spick", target: b.getAttribute("data-sp") || null }); });
     const dw = q("#dwrap"); if (dw) dw.appendChild(drawEl());
     qa("[data-col]").forEach(b => b.onclick = () => { drawCol = b.getAttribute("data-col"); render(); });
     const dc = q("#dclr"); if (dc) dc.onclick = () => { const g = drawEl().getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 600, 600); };
     const dv = q("#dsave"); if (dv) dv.onclick = () => { send({ t: "draw", data: drawEl().toDataURL("image/jpeg", 0.7) }); dv.disabled = true; dv.textContent = "存檔中…"; };
-    qa("[data-num]").forEach(b => b.onclick = () => { entry.num = Number(b.getAttribute("data-num")); render(); });
-    qa("[data-sym]").forEach(b => b.onclick = () => { entry.sym = b.getAttribute("data-sym"); render(); });
-    const cf = q("#conf"); if (cf) cf.onclick = () => { send({ t: "confirm", num: entry.num, sym: entry.sym }); cf.disabled = true; };
     qa("[data-z]").forEach(b => b.onclick = () => { hideZone = b.getAttribute("data-z"); render(); });
     const hp = q("#hpf"); if (hp) hp.onchange = async e => { const f = e.target.files[0]; if (!f) return; try { hidePhoto = await shrink(f, 720, 0.7); } catch (x) {} render(); };
     const ho = q("#hidok"); if (ho) ho.onclick = () => { hideSent = true; send({ t: "hid", zone: hideZone, photo: hidePhoto }); ho.disabled = true; ho.textContent = "傳送中…"; };
-    const ck = q("#chk"); if (ck) ck.onclick = () => startCaptcha(entry.num, entry.sym);
+    const ck = q("#chk"); if (ck) ck.onclick = () => { if (!codeOk(kp)) return; waitTry = true; send({ t: "try", code: kp }); render(); setTimeout(() => { if (waitTry) { waitTry = false; note = "連線有點慢，再按一次"; render(); } }, 6000); };
     if (captcha) bindCaptcha();
     qa("[data-g]").forEach(el => el.onchange = () => { gform[el.getAttribute("data-g")] = el.value; el.blur(); render(); });
     const gs = q("#gsub"); if (gs) gs.onclick = () => { const g = {}; Object.keys(gform).forEach(k => { if (gform[k]) g[k] = gform[k]; }); send({ t: "guess", guess: g }); gEdit = false; gs.disabled = true; gs.textContent = "送出中…"; };
@@ -1101,7 +1216,9 @@ function Player(room, root, embedded, defName) {
     const ge = q("#gedit"); if (ge) ge.onclick = () => { gEdit = true; gform = Object.assign({}, V.mine || {}); render(); };
     const cr = q("#closeres"); if (cr) cr.onclick = () => { result = null; render(); };
   }
-  // ---------- 我不是機器人 ----------
+  // ---------- 小遊戲（暫用「我不是機器人」關卡）----------
+  // 之後要換小遊戲：在 MINI_N 加數量，並在 captchaModal / bindCaptcha 用 C.seq[C.step] 分出新關卡即可
+  const MINI_N = 4;
   const CAP_DECOY = ["🧦", "🎄", "🎁", "⛄", "🦌", "🍪", "🔔", "🎅", "🐱", "🧸", "⭐", "🍬"];
   const CAP_OK = ["嗯……你應該不是機器人", "機器人才不會這麼認真", "多比點點頭", "還差一點就相信你了", "好啦好啦"];
   const CAP_COLORS = ["#c8243a", "#2f8a5c", "#3b6fb0", "#8a4fb5", "#b8741a", "#222"];
@@ -1112,32 +1229,33 @@ function Player(room, root, embedded, defName) {
     const lines = [0, 1, 2].map(() => ({ y1: 10 + rnd(80), y2: 10 + rnd(80), col: CAP_COLORS[rnd(CAP_COLORS.length)] }));
     return { letters, lines };
   }
-  function startCaptcha(num, sym) { captcha = { step: 0, num, sym, msg: "", ok: false, grid: capGrid(), pick: new Set(), pic: dobbyPic(), word: capWord() }; render(); }
+  function miniSeq(n) { let out = []; while (out.length < n) out = out.concat(shuffle(Array.from({ length: MINI_N }, (_, i) => i))); return out.slice(0, n); }
+  function startCaptcha(code, levels) { const n = Math.max(LV_MIN, Math.min(LV_MAX, Number(levels) || LV_DEF)); captcha = { step: 0, code, seq: miniSeq(n), msg: "", ok: false, grid: capGrid(), pick: new Set(), pic: dobbyPic(), word: capWord() }; render(); }
   function capPass() {
     const C = captcha; C.step++; C.msg = CAP_OK[rnd(CAP_OK.length)]; C.ok = true;
-    if (C.step < 4) { render(); return; }
+    if (C.step < C.seq.length) { C.grid = capGrid(); C.pick = new Set(); C.word = capWord(); C.pic = dobbyPic(); render(); return; }
     captcha = null;
-    send({ t: "check", num: C.num, sym: C.sym });
+    send({ t: "check", code: C.code });
     render();
     const ck = root.querySelector("#chk"); if (ck) { ck.disabled = true; ck.textContent = "檢查中…"; }
   }
   function capFail(msg) { captcha.msg = msg; captcha.ok = false; render(); }
   function captchaModal() {
-    const C = captcha;
+    const C = captcha, ty = C.seq[C.step];
     let body = "";
-    if (C.step === 0) body = `<div class="cap-q">請選出所有有<b>多比</b>的格子</div><div class="cap-grid">${C.grid.map((c, i) => `<button class="cap-cell ${C.pick.has(i) ? "on" : ""}" data-cap="${i}">${c.html}</button>`).join("")}</div><button id="capok" class="gold bigbtn">驗證</button>`;
-    else if (C.step === 1) body = `<div class="cap-q">把襪子拖到<b>多比手上</b></div><div class="cap-drag" id="capdrag"><div class="cap-dobby">${C.pic}</div><div class="cap-hand" id="caphand">✋</div><div class="cap-sock" id="capsock">🧦</div></div>`;
-    else if (C.step === 2) body = `<div class="cap-q">按住圈圈 <b>3 秒</b>，放開就重來</div><div class="cap-hold" id="caphold"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle id="capring" cx="60" cy="60" r="52" class="fg" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><span id="caphtxt">按住</span></div>`;
+    if (ty === 0) body = `<div class="cap-q">請選出所有有<b>多比</b>的格子</div><div class="cap-grid">${C.grid.map((c, i) => `<button class="cap-cell ${C.pick.has(i) ? "on" : ""}" data-cap="${i}">${c.html}</button>`).join("")}</div><button id="capok" class="gold bigbtn">驗證</button>`;
+    else if (ty === 1) body = `<div class="cap-q">把襪子拖到<b>多比手上</b></div><div class="cap-drag" id="capdrag"><div class="cap-dobby">${C.pic}</div><div class="cap-hand" id="caphand">✋</div><div class="cap-sock" id="capsock">🧦</div></div>`;
+    else if (ty === 2) body = `<div class="cap-q">按住圈圈 <b>3 秒</b>，放開就重來</div><div class="cap-hold" id="caphold"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle id="capring" cx="60" cy="60" r="52" class="fg" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><span id="caphtxt">按住</span></div>`;
     else body = `<div class="cap-q">請輸入下面的字</div><div class="cap-word"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${C.word.lines.map(l => `<line x1="0" y1="${l.y1}" x2="100" y2="${l.y2}" stroke="${l.col}" stroke-width="1.2" opacity=".6"/>`).join("")}</svg>${C.word.letters.map(l => `<span style="color:${l.col};font-size:${l.size}px;transform:translateY(${l.dy}px) rotate(${l.rot}deg) skewX(${l.skew}deg)">${l.ch}</span>`).join("")}</div><input id="captxt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="看到什麼就打什麼"><button id="capok" class="gold bigbtn">驗證</button>`;
-    return `<div class="modal"><div class="cap"><div class="cap-hd"><span>☑ 我不是機器人</span><span>${C.step + 1} / 4 <button class="cap-x" id="capx">取消</button></span></div><div class="cap-msg ${C.ok ? "ok" : ""}">${esc(C.msg)}</div>${body}</div></div>`;
+    return `<div class="modal"><div class="cap"><div class="cap-hd"><span>🎮 小遊戲：${esc(C.code)}</span><span>${C.step + 1} / ${C.seq.length} <button class="cap-x" id="capx">取消</button></span></div><div class="cap-msg ${C.ok ? "ok" : ""}">${esc(C.msg)}</div>${body}</div></div>`;
   }
   function bindCaptcha() {
-    const C = captcha, q = s => root.querySelector(s);
+    const C = captcha, q = s => root.querySelector(s), ty = C.seq[C.step];
     q("#capx").onclick = () => { captcha = null; render(); };
-    if (C.step === 0) {
+    if (ty === 0) {
       root.querySelectorAll("[data-cap]").forEach(b => b.onclick = () => { const i = +b.dataset.cap; if (C.pick.has(i)) C.pick.delete(i); else C.pick.add(i); b.classList.toggle("on", C.pick.has(i)); });
       q("#capok").onclick = () => { const ok = C.grid.every((c, i) => c.d === C.pick.has(i)); if (ok) capPass(); else { C.grid = capGrid(); C.pick = new Set(); capFail("有漏掉或選錯喔，換一組再來"); } };
-    } else if (C.step === 1) {
+    } else if (ty === 1) {
       const box = q("#capdrag"), sock = q("#capsock"), hand = q("#caphand");
       let off = null;
       const home = () => { sock.style.left = "14px"; sock.style.top = "200px"; };
@@ -1149,7 +1267,7 @@ function Player(room, root, embedded, defName) {
         if (cx > h.left - pad && cx < h.right + pad && cy > h.top - pad && cy < h.bottom + pad) capPass();
         else { home(); C.msg = "差一點，多比沒接到"; C.ok = false; const m = q(".cap-msg"); if (m) { m.textContent = C.msg; m.classList.remove("ok"); } }
       };
-    } else if (C.step === 2) {
+    } else if (ty === 2) {
       const el = q("#caphold"), ring = q("#capring"), txt = q("#caphtxt"), FULL = 326.7, NEED = 3000;
       let t0 = null, raf = 0;
       const tick = () => { if (t0 == null) return; const p = Math.min(1, (performance.now() - t0) / NEED); ring.setAttribute("stroke-dashoffset", FULL * (1 - p)); txt.textContent = p < 1 ? ((NEED - (performance.now() - t0)) / 1000).toFixed(1) : "✓"; if (p >= 1) { t0 = null; capPass(); return; } raf = requestAnimationFrame(tick); };
@@ -1167,7 +1285,7 @@ function Player(room, root, embedded, defName) {
     }
   }
   function drawPad() {
-    return `<div class="card"><b>🎨 小畫家：畫你想對小主人說的話，或是圖</b><div class="lbl">畫好先存著，送襪子時才投影出來</div><div id="dwrap" style="margin-top:6px"></div>
+    return `<div class="card"><b>🎨 小畫家：畫你想對小主人說的話，或是圖</b><div class="lbl">畫好先存著，送禮物時才投影出來</div><div id="dwrap" style="margin-top:6px"></div>
       <div class="row" style="margin-top:6px;gap:6px">${[["#222", "黑"], ["#c8243a", "紅"], ["#2f8a5c", "綠"], ["#3b6fb0", "藍"], ["#fff", "橡皮擦"]].map(([c, n]) => `<button data-col="${c}" class="${drawCol === c ? "on" : ""}" style="padding:6px 10px">${n}</button>`).join("")}<button id="dclr" class="ghost" style="padding:6px 10px">清除</button></div>
       <button id="dsave" class="gold bigbtn" style="margin-top:8px">${V.drew ? "更新畫作" : "存起來"}</button></div>`;
   }

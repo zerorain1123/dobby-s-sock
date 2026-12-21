@@ -19,11 +19,10 @@
 - **連線**：PeerJS（以 WebRTC 為基礎、讓瀏覽器直接互連的函式庫），從 cdn.jsdelivr.net 載入。主控的 peer id 是 `"dobbysock-" + 房號`。
 - **單機測試模式**：用 BroadcastChannel（同一個瀏覽器不同分頁之間傳訊息的功能）加上模擬手機和機器人，時間加速 10 倍。每次修改後都要用它從頭跑到尾。
 - **主控狀態**：存在 `S` 物件，`S.phase` 決定目前的環節。
-- **環節順序**：story → rules → lobby → setup → intro → guess → cards → hide → search → end → scoreinput → award → free → vote → special
+- **環節順序**：story → rules → lobby → setup → intro → guess → cards（寫暗號卡）→ hide（藏卡）→ search（找卡）→ end → scoreinput → award → sabo（矮地精破壞環節）→ free → vote → special
 - **素材**：
   - `story1.jpg`～`story6.jpg`：故事圖
   - `want.jpg`、`free.jpg`：多比的圖
-  - `socks/01.jpg`～`socks/11.jpg`：襪子照片，主持人事後補上
 
 ## 絕對不能破的規則
 
@@ -71,6 +70,6 @@
 ## 待辦
 
 - [ ] 真手機實測：2～3 支手機連正式網址，跑一次完整流程
-- [ ] 補上襪子照片：`socks/01.jpg`～`socks/11.jpg`
 - [ ] 決定猜禮物一題幾分（目前預設 2 分，當天也可以改）
-- [ ] 列印暗號卡和區域牌，記下卡組代碼
+- [ ] 列印區域牌；準備 15 張空白卡和幾支粗一點的筆
+- [ ] 決定小遊戲內容（目前暫用「我不是機器人」關卡）
