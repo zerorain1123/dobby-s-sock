@@ -817,7 +817,7 @@ function Host(root) {
     } else if (ph === "special") {
       const sp = specials(), k = Math.min(S.spIdx || 0, sp.length);
       if (k === sp.length) {
-        h += `<div class="slide" style="min-height:50vh">${freeArt("36vh")}<div class="sl-big" style="color:var(--gold2)">聖誕快樂！🎄</div><div class="sl-p">謝謝每一隻多比。現在開放 5 分鐘交換襪子！</div></div>
+        h += `<div class="slide" style="min-height:50vh">${freeArt("36vh")}<div class="sl-big" style="color:var(--gold2)">聖誕快樂！🎄</div><div class="sl-p">謝謝每一隻多比。現在開放 3 分鐘交換襪子！</div></div>
         <div class="card"><table>${sp.map(a => `<tr><td>${a.icon} ${a.t}</td><td>${a.win.map(w => esc(w.name)).join("、") || "—"}</td></tr>`).join("")}</table></div>
         ${finalStats()}
         <button id="sprev" class="ghost">← 上一個</button> <button id="newgame" class="ghost">開新遊戲</button>`;
