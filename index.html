@@ -601,8 +601,10 @@ function Host(root) {
     return S.players.map(x => {
       const f = x.foundAt != null ? findPoints(x.foundAt) : 0;
       const h = x.sockFoundAt == null ? 6 : x.sockFoundAt > c[2] ? 3 : 0;
+      // 矮地精：偷走的襪子到最後沒找回每隻 +5，被找回每隻 +2；算進襪子分數，不另外顯示
+      const gb = S.gnome === x.pid ? (S.steals || []).filter(s => s.by === x.pid).reduce((a, s) => a + ((P(s.f) || {}).recovered ? 2 : 5), 0) : 0;
       const gc = guessCorrect(x), g = gc * guessPts();
-      return { p: x, sock: f + h, guess: g, gc, total: f + h + g, t: x.foundAt == null ? 1e9 : x.foundAt };
+      return { p: x, sock: f + h + gb, guess: g, gc, total: f + h + gb + g, t: x.foundAt == null ? 1e9 : x.foundAt };
     }).sort((a, b) => b.total - a.total || a.t - b.t).map((r, i, arr) => { r.rank = i && r.total === arr[i - 1].total && r.t === arr[i - 1].t ? arr[i - 1].rank : i + 1; return r; });
   }
 
