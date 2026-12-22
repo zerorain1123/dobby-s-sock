@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" width="720" height="180">
+<view id="good" viewBox="0 0 360 180"/><view id="bad" viewBox="360 0 360 180"/>
+<defs><g id="prop"><rect width="144" height="76" rx="10" fill="#c88b45" stroke="#70482d" stroke-width="2"/><rect x="12" y="13" width="30" height="20" rx="4" fill="#f4ce81"/><path d="M15 56h21m7 0h21m7 0h21m7 0h21" stroke="#fbe1aa" stroke-width="4" stroke-linecap="round"/></g><g id="book"><rect width="166" height="105" rx="7" fill="#335b46" stroke="#244236" stroke-width="2"/><path d="M10 0v105M16 90h137" stroke="#728870" fill="none" stroke-width="3"/></g></defs>
+<rect width="720" height="180" fill="#fff2d9"/>
+<path d="M0 142h360m0 0h360" stroke="#d8bd94" stroke-width="4"/>
+<use href="#prop" x="150" y="63"/><use href="#book" x="54" y="43"/>
+<path d="M220 53v-8h74v8" fill="none" stroke="#26543b" stroke-width="2.5"/><text x="259" y="38" text-anchor="middle" fill="#26543b" font-family="sans-serif" font-size="17" font-weight="700">約一半</text>
+<circle cx="321" cy="111" r="18" fill="#2f674b"/><path d="m311 111 6 6 13-15" stroke="#fff8e8" stroke-width="3" fill="none" stroke-linecap="round"/>
+<use href="#prop" x="468" y="64"/><use href="#book" x="425" y="43"/>
+<rect x="580" y="43" width="19" height="105" rx="5" fill="#335b46"/>
+<path d="M595 53v-8h17v8" fill="none" stroke="#a33e4c" stroke-width="2.5"/><text x="600" y="38" text-anchor="middle" fill="#963845" font-family="sans-serif" font-size="17" font-weight="700">不到一半</text>
+<circle cx="657" cy="111" r="18" fill="#a33e4c"/><path d="m649 103 16 16m0-16-16 16" stroke="#fff8e8" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -14,7 +14,7 @@
 html,body{margin:0;color:var(--snow);font-family:var(--font);line-height:1.55}
 img,svg{max-width:100%}
 .wrap,.phone,.card,.rules{overflow-wrap:anywhere}
-@media screen and (max-width:860px){.sheet{zoom:.44}.zone{zoom:.31}.title{font-size:26px}.huge{font-size:34px}.timer{font-size:36px}.freed{font-size:64px}.banner{font-size:26px}.top{flex-wrap:wrap}.toast{font-size:18px;max-width:92vw;text-align:center}.wrap{padding:12px}table{font-size:16px}}
+@media screen and (max-width:860px){.sheet{zoom:.44}.title{font-size:26px}.huge{font-size:34px}.timer{font-size:36px}.freed{font-size:64px}.banner{font-size:26px}.top{flex-wrap:wrap}.toast{font-size:18px;max-width:92vw;text-align:center}.wrap{padding:12px}table{font-size:16px}}
 body{min-height:100vh;background:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 72% 9%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 44% 31%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 40%,#fff7 50%,transparent 51%),linear-gradient(180deg,#120e24,#1d1638 60%,#241b45) fixed}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:var(--red);color:#fff;font-weight:700}
 button:hover{background:var(--red2)}button:disabled{opacity:.38;cursor:default}
@@ -149,15 +149,172 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .pcard .n{font-size:30mm;font-weight:700;line-height:1}
 .pcard .s{font-size:22mm;line-height:1}
 .pcard .m{position:absolute}
-.zone{width:297mm;height:210mm;margin:0 auto 10mm;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;page-break-after:always;border:1px dashed #ccc}
-.zone .L{font-size:120mm;font-weight:700;line-height:1}.zone .N{font-size:22mm}
 .grid.k8{grid-template-columns:repeat(8,1fr)}.grid.k8 button{font-size:17px;padding:9px 0}
 .kdisp{display:flex;gap:6px;justify-content:center;margin:6px 0 8px}.kdisp span{width:46px;height:50px;border:2px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--gold2)}
 .mask{display:flex;gap:6px;justify-content:center;margin:8px 0}.mask span{width:52px;height:58px;background:var(--night3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:var(--gold2)}
-@media print{body{background:#fff}.noprint,#rulesBtn{display:none!important}.sheet,.zone{margin:0}@page{margin:0}}
+@media print{body{background:#fff}.noprint,#rulesBtn{display:none!important}.sheet{margin:0}@page{margin:0}}
+
+/* Revised story captions are readable HTML; the original illustrations stay intact. */
+.story-revised{width:min(100%,70rem);margin-inline:auto}
+.story-revised .story-copy{padding:clamp(7px,1.7vw,21px) 8px 14px}
+.story-revised .story-title{font-family:serif;font-size:clamp(24px,4.5vw,56px);font-weight:800;line-height:1.1;color:var(--gold2);margin:0 0 .34em}
+.story-revised .story-subtitle{font-size:clamp(16px,2.25vw,28px);color:#fff4dc;line-height:1.4;margin:0 auto;max-width:36em}
+.story-revised .story-frame{aspect-ratio:1344 / 565;overflow:hidden;border-radius:14px;background:#2b2149}
+.story-revised .story-frame.card-hunt{aspect-ratio:1344 / 431}
+.story-revised .story-frame img{display:block;width:100%;height:auto;margin-top:-14.2%}
+</style>
+<meta name="dobby-release" content="2026-12-22-party">
+<style>
+/* Dobby's Christmas Eve: one design system, shared across all rehearsal screens. */
+@media screen {
+:root {
+ color-scheme: dark; --night:#12271e; --night2:#1c352a; --night3:#28483a; --line:#647762;
+ --frost:#e0e7d8; --snow:#fff7e9; --gold:#ebbd72; --gold2:#ffda99;
+ --red:#8f3043; --red2:#ab4054; --pine:#31684b; --paper:#fff2d9; --ink:#302014;
+ --bg:#12271e; --panel:#1c352a; --muted:#e0e7d8; --edge:#647762; --accent:#ffda99;
+}
+body:not(.print) {
+ color:var(--snow);
+ background:
+ radial-gradient(ellipse at 12% -7%, #62422b 0%,transparent 38%),
+ radial-gradient(ellipse at 100% 12%, #4c282d 0%,transparent 35%),
+ radial-gradient(ellipse at 50% 110%,#27493b 0%,transparent 62%),
+ #101f19;
+}
+body:not(.print)::after {
+ content:""; display:block; position:fixed; inset:0; z-index:-1; pointer-events:none;
+ background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNDQiIGhlaWdodD0iMjQ2IiB2aWV3Qm94PSIwIDAgMzQ0IDI0NiI+PGcgZmlsbD0iI2U3Y2E4ZCI+PGNpcmNsZSBjeD0iMTciIGN5PSIyOCIgcj0iMS40Ii8+PGNpcmNsZSBjeD0iMTE5IiBjeT0iMTMiIHI9IjEiLz48Y2lyY2xlIGN4PSIyNDgiIGN5PSI0NCIgcj0iMS41Ii8+PGNpcmNsZSBjeD0iMzA1IiBjeT0iMTYxIiByPSIxIi8+PGNpcmNsZSBjeD0iNDMiIGN5PSIxODQiIHI9IjEuMyIvPjxjaXJjbGUgY3g9IjE3MCIgY3k9IjIyMCIgcj0iMS4xIi8+PGNpcmNsZSBjeD0iMjA5IiBjeT0iMTI3IiByPSIuOSIvPjwvZz48cGF0aCBkPSJNOTAgODloOG0tNC00djhNMjY2IDIxMGg2bS0zLTN2Nk0xNjUgNTVoNG0tMi0ydjQiIHN0cm9rZT0iI2ZmZjRkYiIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4K") repeat; opacity:.28;
+}
+.holiday-mast {
+ min-height:63px; max-width:1440px; margin:0 auto; padding:8px clamp(12px,4vw,38px);
+ display:flex; align-items:center; gap:12px; border-bottom:1px solid #ebbd7255;
+ background:linear-gradient(90deg,#101d1688,#101d1611); line-height:1.2;
+}
+.holiday-mast b{display:block;color:#ffda99;font-size:clamp(18px,2vw,25px);font-weight:800}
+.holiday-mast div span,.holiday-kicker{color:#eadbc0;letter-spacing:.12em;font:700 13px/1.4 system-ui,sans-serif}
+.holiday-seal{flex:none;width:41px;height:41px;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiI+PGNpcmNsZSBjeD0iMzYiIGN5PSIzNiIgcj0iMzMiIGZpbGw9IiM2ZjJkM2MiIHN0cm9rZT0iI2ViYmQ3MiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSIzNiIgcj0iMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ViYmQ3MiIgc3Ryb2tlLWRhc2hhcnJheT0iMSAzIi8+PHBhdGggZmlsbD0iI2ZmZGFhMSIgZD0iTTMxIDE1aDE3djZIMzF6bTEgOGgxNHYxM2MwIDEwLTYgMTgtMTUgMThIMTljLTcgMC0xMC0xMC00LTE0bDEwLTRjNS0yIDctNiA3LTEzeiIvPjxwYXRoIGQ9Im01NyAyMiAyIDQgNCAyLTQgMS0yIDQtMS00LTQtMSA0LTJ6TTI1IDEzbDEgMyAzIDEtMyAxLTEgMy0xLTMtMy0xIDMtMXoiIGZpbGw9IiNmZmRhYTEiLz48L3N2Zz4K") center/contain no-repeat}
+.holiday-entry {
+ width:min(46rem,calc(100% - 24px)); margin:24px auto 16px; text-align:center;
+ padding:28px 16px; background:radial-gradient(ellipse at top,#4a5030,#183126 68%);
+ border:1px solid #b28c58; border-radius:20px; box-shadow:0 20px 50px #050b0788; color:#fff1d6;
+}
+.holiday-entry::before{content:"";width:56px;height:56px;margin:0 auto 9px;display:block;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MiA3MiI+PGNpcmNsZSBjeD0iMzYiIGN5PSIzNiIgcj0iMzMiIGZpbGw9IiM2ZjJkM2MiIHN0cm9rZT0iI2ViYmQ3MiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSIzNiIgcj0iMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ViYmQ3MiIgc3Ryb2tlLWRhc2hhcnJheT0iMSAzIi8+PHBhdGggZmlsbD0iI2ZmZGFhMSIgZD0iTTMxIDE1aDE3djZIMzF6bTEgOGgxNHYxM2MwIDEwLTYgMTgtMTUgMThIMTljLTcgMC0xMC0xMC00LTE0bDEwLTRjNS0yIDctNiA3LTEzeiIvPjxwYXRoIGQ9Im01NyAyMiAyIDQgNCAyLTQgMS0yIDQtMS00LTQtMSA0LTJ6TTI1IDEzbDEgMyAzIDEtMyAxLTEgMy0xLTMtMy0xIDMtMXoiIGZpbGw9IiNmZmRhYTEiLz48L3N2Zz4K") center/contain no-repeat}
+.holiday-entry h1{font:800 clamp(32px,8vw,54px)/1.15 var(--font,serif);color:#ffda99;margin:.14em 0}
+.holiday-entry p{margin:8px 0 16px}
+.holiday-entry small{display:block;margin:9px 0 0;color:#e0e7d8}
+.holiday-launch{display:inline-flex;align-items:center;min-height:46px;padding:8px 20px;border-radius:10px;background:#ebbd72;color:#2c1b0e;font-weight:800;text-decoration:none}
+.holiday-launch:hover{background:#ffda99}
+.holiday-launch:focus-visible{outline:3px solid white;outline-offset:3px}
+.card,.projector,.bench-sim {background:linear-gradient(157deg,#243e31,#192e25);border-color:#647762;box-shadow:0 7px 18px #060d0933}
+.bench-sim{background:#142920}
+.bench-sim>.row:first-child b{color:#ffd999}
+.slide {
+ isolation:isolate; overflow:hidden; padding:clamp(14px,3vw,36px) clamp(8px,2.2vw,28px);
+ background:radial-gradient(ellipse at 50% 0,#4e4d2d 0%,transparent 52%),linear-gradient(145deg,#243c2b,#152b22);
+ border:1px solid #b28c58; box-shadow:inset 0 0 0 3px #0d2019,inset 0 0 0 4px #ebbd7255,0 14px 36px #040a0744;
+}
+.slide::before,.slide::after{content:"";position:absolute;top:5px;width:clamp(36px,8vw,116px);height:clamp(36px,8vw,116px);background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBkPSJNMTQgMTA0UTEyIDQ2IDg0IDE2TTE0IDcwUTQ5IDIyIDExNCAyNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTA3YzRkIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxnIGZpbGw9IiM0YTc2NTEiIHN0cm9rZT0iIzkyOTI2NSIgc3Ryb2tlLXdpZHRoPSIuNyI+PHBhdGggZD0iTTIxIDY3US0xIDQ2IDIzIDI1UTMwIDQwIDMxIDUzWk0zNyA0NVExOSAyMSA0OCAxMVE1MiAyNCA0OSAzNlpNNjAgMjlRNTMgMTAgODIgNVE4MiAxNiA2OCAyNVpNNDMgNTFRNTggMzQgODIgNDZRNTkgNTcgMzkgNTdaTTIyIDc2UTM1IDU3IDUyIDY0UTQzIDgyIDIxIDg4Wk02MyAzMFE3OSAxNyA5NiAxMVExMDYgMjAgOTMgMjdaIi8+PC9nPjxnIGZpbGw9IiNiODRkNTkiIHN0cm9rZT0iI2YxYjM5MiIgc3Ryb2tlLXdpZHRoPSIxLjIiPjxjaXJjbGUgY3g9IjI2IiBjeT0iNTgiIHI9IjUiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjUyIiByPSI0Ii8+PGNpcmNsZSBjeD0iMzMiIGN5PSI2MiIgcj0iNCIvPjwvZz48cGF0aCBkPSJNODIgNDJoMTBtLTUtNXYxME00OSA3Nmg4bS00LTR2OCIgc3Ryb2tlPSIjZjJjZTg3IiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+Cg==") center/contain no-repeat;pointer-events:none;opacity:.90;z-index:0}
+.slide::before{left:5px}.slide::after{right:5px;transform:scaleX(-1)}
+.slide>*{position:relative;z-index:1}
+.slide .cornerqr{position:absolute;z-index:2}
+.slide img.full,.story-frame{border:1px solid #b28c58;box-shadow:0 8px 18px #02070477}
+.story-revised .story-copy{padding:clamp(7px,1vw,16px) max(10px,3vw) 12px}
+.story-revised .holiday-kicker{display:block;margin-bottom:6px;color:#efc886;letter-spacing:.15em}
+.story-revised .story-title{color:#ffda99;margin:0 0 .22em}
+.story-revised .story-subtitle{color:#fff4dc;font-size:clamp(16px,1.8vw,25px)}
+.story-revised .story-frame{position:relative;aspect-ratio:1344 / 540}
+.story-revised .story-frame img{position:absolute;left:50%;top:0;transform:translateX(-50%);max-width:none;object-fit:contain;filter:saturate(.90) contrast(1.02)}
+.story-revised .story-frame.opening-frame img{width:136%;margin-top:-35.2%}
+/* Covers captions printed into story 2 and 4 without moving the editable titles. */
+.story-revised .story-frame.elf-daily-frame{aspect-ratio:1344 / 532}
+.story-revised .story-frame.elf-daily-frame img{margin-top:-16.6%}
+.story-revised .story-frame.today-frame{aspect-ratio:1344 / 519}
+.story-revised .story-frame.today-frame img{margin-top:-17.6%}
+.story-revised .story-frame.card-hunt{aspect-ratio:1344 / 430}
+.sl-t,.title,.huge,.timer{color:#ffda99}
+.phone .hdr{background:#162b22;border:1px solid #69735d;border-left:4px solid #a63d51;border-radius:10px;padding:7px 9px;color:#f5ead3;align-items:center;gap:4px;flex-wrap:wrap}
+.phone .hdr b{color:#ffda99}
+.navbar span{border:1px solid #617463;background:#243e31;color:#e0e7d8}
+.navbar span.on{border-color:#ebbd72;background:#ebbd72;color:#2c1b0e}
+button.gold,button.gold:hover{background:linear-gradient(180deg,#ffda99,#e4ad60);color:#302014}
+button.ghost{border-color:#76876e;color:#f0e5cd}
+button.green{background:#32634b;color:#fff7e9}
+input,textarea,.grow-row select{background:#10221a;color:#fff7e9;accent-color:#ebbd72}
+select option{background:#192e25;color:#fff7e9}
+.prb,.phone .avp{min-height:35px}
+.cap,.modal .box,.rules{background:#fff2d9;color:#302014;border:1px solid #b18a58}
+.cap-hd{background:#306447;color:#fff7e9}.cap-cell,.cap-cell:hover,.cap-drag{background:#ebeee0;color:#302014}
+.cap-cell.on{border-color:#31684b}.cap-cell.on::after{background:#31684b}
+.banner{background:linear-gradient(180deg,#31684b,#214b37);border:1px solid #84a78b;color:#fff7e9}
+.clue.on{background:#49402b}.step.now{background:#344a33}
+.pd1 .blk{background:#69512b}
+a{color:#ffda99}
+@media(max-width:650px){
+ .holiday-mast{min-height:53px}.holiday-seal{width:34px;height:34px}
+ .slide{min-height:0;padding:14px 9px 42px}.slide .cornerqr{right:8px;bottom:8px}
+ .story-revised .story-copy{padding-inline:8px}
+ .story-revised .holiday-kicker{font-size:12px}
+ .slnav{gap:4px;flex-wrap:wrap}.slnav button{padding:8px 10px}
+ .navbar{font-size:13px;gap:4px}.navbar span{padding:2px 7px}
+ .phone .grow-row select{min-height:40px;font-size:16px}
+}
+}
+@media print{.holiday-mast,.holiday-entry{display:none!important}}
+
+
+@media screen{
+ .card16{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .card16 span{width:auto;min-width:0;display:grid;place-items:center;height:42px;font:800 clamp(.95rem,4.1vw,1.35rem)/1 ui-monospace,monospace}
+ .phone .cardkeys{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .phone .cardkeys button{min-height:43px}
+ .digit-clues{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+ .digit-clues b{border:1px solid #b18a58;border-radius:9px;padding:3px 8px;background:#273e31;color:#ffda99}
+ .hide-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,850px);margin:12px auto}
+ .hide-guide figure{margin:0;border:1px solid #9eae95;border-radius:12px;overflow:hidden;background:#fff2d9;color:#302014}
+ .hide-guide img{display:block;width:100%;aspect-ratio: 2/1;object-fit:contain}
+ .hide-guide figcaption{padding:5px 8px;font-size:clamp(15px,2vw,22px);font-weight:800;text-align:center}
+ .angel-intro .sl-t{margin:0 0 10px}
+ .angel-art{display:block;width:min(100%,980px);max-height:52vh;object-fit:contain;border-radius:13px;border:1px solid #b18a58}
+ .angel-intro p{margin:.65em 0 0;font-size:clamp(16px,2vw,25px)}
+ .intro-actions{justify-content:space-between}
+ .found-choices{margin-top:8px}
+}
+@media screen {
+.fake-panel{border-left:4px solid #ab4054}
+.dobby-drawing{background:#fff8e8 url("dobby-socks-moment.png") center/100% 100% no-repeat !important}
+.art-intro img,.award-art{display:block;width:min(100%,720px,74vh);aspect-ratio:16/9;margin:6px auto 10px;border:1px solid #b18a58;border-radius:12px;overflow:hidden}
+.award-art{position:relative;width:min(100%,720px,74vh)}
+.award-art img{display:block;width:100%;height:100%}
+.award-art .award-ink{position:absolute;inset:0}
+}
+@media screen {
+.slide:has(.award-art)>.av{width:72px!important;height:72px!important}
+.slide:has(.award-art)>.sl-t{margin:0;line-height:1.12}
+.slide:has(.award-art)>.sl-p{margin:2px 0 4px;font-size:clamp(16px,2vw,25px)}
+.award-art{width:min(100%,760px,80vh)}
+}
+
+@media screen {
+.award-art .award-ink{object-fit:contain}
+.freedom-photo{display:block;width:min(100%,900px);height:auto;margin:0 auto 10px;object-fit:contain;border-radius:12px}
+.dobby-drawing{height:auto;aspect-ratio:16/9}
+}
+
+@media screen {
+.memory-grid .cap-cell[disabled]{opacity:1;cursor:default}
+.memory-grid .cap-cell span{font:800 1.55rem/1 system-ui,sans-serif;color:#71624d}
+.memory-grid .cap-cell.on span{color:#224832}
+.phone .gift-votes th,.phone .gift-votes td{font-size:14px;padding:7px 5px}
+.phone .gift-votes .num{white-space:nowrap}
+.results-phone dl>div{display:flex;gap:8px;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.results-phone dd{margin:0;white-space:nowrap;font-weight:bold}
+.results-phone h2{font-size:1.15rem}
+}
+
 </style>
 </head>
 <body>
+<header class="holiday-mast" aria-label="多比的襪子，聖誕派對"><span class="holiday-seal" aria-hidden="true"></span><div><b>多比的襪子</b><span>聖誕夜 · CHRISTMAS EVE</span></div></header>
 <div id="app"></div>
 <div id="status" class="status" style="display:none"></div>
 <script>
@@ -176,22 +333,30 @@ const LS = safeStore("localStorage"), SS = safeStore("sessionStorage");
 const fmt = sec => { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
 
 // ============ 遊戲設定 ============
-const ZONES = [{ k: "A", n: "長桌區" }, { k: "B", n: "沙發區" }, { k: "C", n: "電視牆" }, { k: "D", n: "掛飾牆" }, { k: "E", n: "辦公桌區" }];
 const MAXSOCK = 11;
 const tf = () => (MODE === "local" ? 0.1 : 1); // 測試模式時間加速 10 倍
 const HIDE_SEC = () => 90 * tf(), SEARCH_SEC = () => 600 * tf();
-// 找卡線索：開始給暗號第 1 碼 → 2 分鐘加第 3 碼 → 4 分鐘給藏卡區域 → 7 分鐘給完整暗號
+// 找卡線索：分批顯示數字次數，不顯示數字位置或完整暗號。
 const CLUE_AT = () => [0, 120, 240, 420].map(x => x * tf());
 function findPoints(t) { const c = CLUE_AT(); return t <= c[1] ? 10 : t <= c[2] ? 7 : t <= c[3] ? 5 : 3; }
 
-// 暗號：2 個大寫英文＋2 個數字（例如 KD47），不用 O、0、I、1，避免看錯
-const CODE_LET = "ABCDEFGHJKLMNPQRSTUVWXYZ", CODE_DIG = "23456789";
-const codeOk = s => /^[A-HJ-NP-Z]{2}[2-9]{2}$/.test(String(s || ""));
-const randCode = () => CODE_LET[rnd(24)] + CODE_LET[rnd(24)] + CODE_DIG[rnd(8)] + CODE_DIG[rnd(8)];
+// 聖誕道具卡：純文字數字，不是付款資料；保留前導 0。
+const CARD_ENTRY_MS = 7 * 60 * 1000;
+const CODE_LEN = 16, CODE_DIG = "0123456789";
+const codeOk = s => /^\d{16}$/.test(String(s || ""));
+const randCode = () => "0" + Array.from({length: CODE_LEN - 1}, () => CODE_DIG[rnd(10)]).join("");
+const codeGroups = s => String(s || "").match(/.{1,4}/g)?.join(" ") || "";
+function digitClues(code, stage) {
+  if (!codeOk(code)) return [];
+  const counts = Array.from(CODE_DIG, digit => ({ digit, n: [...code].filter(x => x === digit).length }));
+  return counts.filter(x => x.n > 0 && x.n < CODE_LEN)
+    .sort((a, b) => b.n - a.n || Number(a.digit) - Number(b.digit))
+    .slice(0, [2, 4, 6, 8][stage]);
+}
 // 小遊戲關卡數：每張卡預設 2 關，別人可以 ±1，最少 1、最多 5
 const LV_DEF = 2, LV_MIN = 1, LV_MAX = 5;
-// 矮地精：假卡每被輸入一次 +5；破壞環節矮地精贏各 +10，小精靈贏各 +5
-const GNOME_HIT = 5, SABO_GNOME = 10, SABO_ELF = 5;
+// 矮地精假卡每人只算一次。
+const GNOME_HIT = 4, GNOME_CAP = 16, GNOME_MISS = 8;
 function hashStr(s) { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return h >>> 0; }
 
 // ============ 連線 ============
@@ -287,7 +452,14 @@ const FREE_ART = `<svg class="freeart" viewBox="0 0 220 240" role="img" aria-lab
 const CUSTOM = { free: null, want: null };
 ["free", "want"].forEach(k => { (async () => { for (const ext of ["png", "jpg"]) { const ok = await new Promise(r => { const im = new Image(); im.onload = () => r(true); im.onerror = () => r(false); im.src = `${k}.${ext}`; }); if (ok) { CUSTOM[k] = `${k}.${ext}`; if (window.__hostRender) window.__hostRender(); return; } } })(); });
 const imgTag = (src, h) => `<img src="${src}" alt="" style="max-width:100%;max-height:${h};display:block;margin:0 auto;border-radius:14px">`;
-const freeArt = (h = "42vh") => CUSTOM.free ? imgTag(CUSTOM.free, h) : FREE_ART;
+const SOCK_MOMENT = "dobby-socks-moment.png";
+const DRAW_W = 960, DRAW_H = 540;
+const freeArt = (h = "42vh") => `<img class="freedom-photo" src="${SOCK_MOMENT}" alt="多比在壁爐前舉起雙手" style="max-height:${h}">`;
+function freedomArt(ink, limit = 42) {
+  if (!ink) return freeArt(limit + "vh");
+  const width = (limit * 16 / 9).toFixed(1) + "vh";
+  return `<div class="award-art freedom-art" style="width:min(100%,900px,${width})"><img src="${SOCK_MOMENT}" alt=""><img class="award-ink" src="${esc(ink)}" alt="玩家畫好的多比"></div>`;
+}
 const wantArt = (h = "42vh") => CUSTOM.want ? imgTag(CUSTOM.want, h) : "";
 // ============ 故事與規則投影片 ============
 // 故事頁：把 story1.png（或 .jpg）、story2.png……放在和 index.html 同一層，就會依序播放；沒有的話用內建文字版
@@ -304,43 +476,48 @@ let STORY_IMGS = [];
   }
   if (STORY_IMGS.length && window.__hostRender) window.__hostRender();
 })();
-const STORY_TEXT = [
-  `<div class="sl-big">🧦 多比的襪子</div><div class="sl-sub">聖誕派對限定</div>`,
-  `<div class="sl-t">在魔法世界裡，有一群家庭小精靈</div><div class="sl-p">他們默默照顧著主人，打理大小事，從不抱怨。</div>`,
-  `<div class="sl-t">讓小精靈自由的方法只有一個</div><div class="sl-p">主人親手送他一件衣服——<b>一隻襪子</b>。</div>`,
-  `<div class="sl-t">今天，你們每個人都是一隻多比</div><div class="sl-p">這段時間，你默默照顧著你的小主人。<br>現在，小主人把一張暗號卡藏在客廳裡。</div>`,
-  `<div class="sl-t">找到它，換一雙襪子</div><div class="sl-p">等到發禮物的那一刻，你把禮物送給小主人——</div><div class="sl-big" style="color:var(--gold2)">Dobby is free!</div>`
-];
-const RULE_SLIDES = [
-  `<div class="sl-t">🎯 遊戲目標</div><div class="sl-p">每個人自己想一組暗號，寫在卡上藏起來，<br>再去找<b>你小主人</b>的暗號卡，找到就能換一雙襪子。<br>誰是誰的小天使，要保密到最後。<br>過程中會有特殊事件，<b>你們之中有 2 隻矮地精</b>。</div>`
-];
-// 每個環節開始時，大螢幕先放這個環節的規則
-const PHASE_RULES = {
-  setup: [`<div class="sl-t">🤫 選小主人</div><div class="sl-p">在手機上偷偷選你的小主人，<br>別讓旁邊的人看到！<br>再回答一個小問題。</div>`],
-  guess: [`<div class="sl-t">🎁 猜禮物</div><div class="sl-p">看看大家帶來的禮物，<br>在手機上猜<b>每份禮物要送給誰</b>。<br>一個人只能被選一次，交卷前都能改。</div>`],
-  cards: [`<div class="sl-t">✍️ 寫暗號卡</div><div class="sl-p">在手機上自己想一組暗號：<b>2 個英文＋2 個數字</b>，例如 KD47。<br>不能跟別人重複，系統會幫你檢查。<br>用<b>大寫</b>寫在空白卡上，卡上只寫暗號。<br>（不用 O、0、I、1，避免看錯）</div>`],
-  hide: [`<div class="sl-t">🙈 藏卡（每批 90 秒）</div><div class="sl-p">手機會告訴你是哪一批。<br>預備批在藏時，大家<b>趴在長桌上</b>；<br>第 1、2 批在藏時，另一批<b>去廚房等</b>。<br>藏好後選區域 A–E，拍一張照片。<br>襪子不用藏，全部放在中間。</div>`,
-    `<div class="sl-t">📍 藏的規則</div><div class="sl-p">一定要<b>看得到</b>。<br>不能放抽屜、櫃子、包包，不能爬高，<br>不能碰桌上的電腦和文件。<br>地下室、廚房、廁所不能藏。</div>`],
-  search: [`<div class="sl-t">🔍 找卡（10 分鐘）</div><div class="sl-p">手機會慢慢給你小主人的暗號：<br>開始給第 1 碼 → 2 分鐘加第 3 碼 → 4 分鐘給藏卡區域 → 7 分鐘給完整暗號。<br>卡上只有暗號，符不符合要自己判斷。<br>輸入暗號後要先玩小遊戲（每張卡預設 2 關），玩完才知道結果。</div>`,
-    `<div class="sl-t">🧦 找到之後</div><div class="sl-p">是小主人的卡：帶卡到中間，<b>襪子隨便挑一雙</b>。<br>是別人的卡：可以讓找這張卡的人<b>少玩 1 關或多玩 1 關</b>（每張卡每人一次，1～5 關），然後把卡放回原處。<br>小心矮地精的<b>假卡</b>！</div>`,
-    `<div class="sl-t">⚠️ 注意</div><div class="sl-p"><b>只能走，不能跑。</b><br>找到了也要<b>假裝還在找</b>，不能說出別人的卡在哪。<br>找完的人可以用手機畫畫給小主人，送禮物時才給大家看。</div>`,
-    `<div class="sl-t">🏆 計分</div><div class="sl-p">越快找到分數越多：2 分鐘內 10 分、4 分鐘內 7 分、7 分鐘內 5 分、之後 3 分。<br>你的卡越晚被找到也加分：4 分鐘後才被找到 3 分，沒被找到 6 分。<br>猜禮物猜對一題也加分。</div>`],
-  sabo: [`<div class="sl-t">🎄 矮地精破壞環節</div><div class="sl-p">拿到襪子的人輪流上台，把襪子掛到聖誕樹上。<br>第一個上台的人<b>大家投票</b>決定，<br>之後由掛完的人<b>點下一個人</b>上台。<br>如果 2 隻矮地精都在小精靈掛完前被點到，矮地精各 +10；<br>否則小精靈各 +5。</div>`],
-  free: [`<div class="sl-t">🎁 發禮物</div><div class="sl-p">第一名先上台，說說你想要什麼禮物。<br>你的小天使拿禮物上台送給你，多比就自由了！<br>接著換這位小天使當小主人，一個接一個。</div>`],
-  vote: [`<div class="sl-t">🗳️ 禮物投票</div><div class="sl-p">先幫你收到的禮物打 1～5 分。<br>再選全場最荒謬的禮物，<br>和最用心、最想搶的禮物。<br>自己送的、自己收到的都不能選。</div>`]
+const STORY_REVISED = {
+  1: ["多比的襪子", "Dobby’s Socks · 聖誕派對限定"],
+  2: ["小精靈的日常", "家庭小精靈默默照顧著主人，打理大小事，從不抱怨。"],
+  4: ["今天的你", "你們都是多比，照顧著一位有點怪的小主人：他老愛把信用卡藏起來，藏完又找不到。"],
+  3: ["自由的方法", "主人要親手送多比一雙襪子，多比才能恢復自由。"],
+  5: ["主人的信用卡又不見了！", "他又忘了自己藏在哪。襪子還在中央，多比得先把主人的卡找回來！"],
+  6: ["Dobby is free!", "拿到主人親手送的一雙襪子，多比才自由！"]
 };
-// ============ 規則 ============
-const RULES = `<h2>🧦 多比的襪子・規則</h2>
-<p>每個人自己想一組暗號，寫在卡上藏起來，再去找<b>你小主人</b>的暗號卡，找到就能到中間換一雙襪子。誰是誰的小天使要保密到最後。</p>
-<p>過程中會有特殊事件：你們之中有 2 隻矮地精，誰是矮地精只有他們自己知道。</p>
-<h3>猜禮物</h3><ul><li>看看大家帶來的禮物，在手機上猜每份禮物要送給誰。</li><li>一個人只能被選一次，交卷前都能改。</li></ul>
-<h3>寫暗號卡</h3><ul><li>在手機上自己想一組暗號：2 個英文＋2 個數字，例如 KD47。不用 O、0、I、1。</li><li>不能跟別人重複，系統會檢查。用大寫寫在空白卡上，卡上只寫暗號。</li></ul>
-<h3>藏卡（每批 90 秒）</h3><ul><li>手機會告訴你是哪一批。預備批在藏時，大家趴在長桌上；第 1、2 批在藏時，另一批去廚房等。</li><li>一定要看得到；不能放抽屜、櫃子、包包，不能爬高，不能碰桌上的電腦和文件。</li><li>藏好後選區域 A–E，拍一張照片。襪子不藏，全部放在中間。</li></ul>
-<h3>找卡（10 分鐘）</h3><ul><li>手機會慢慢給你小主人的暗號：開始給第 1 碼 → 2 分鐘加第 3 碼 → 4 分鐘給藏卡區域 → 7 分鐘給完整暗號。卡上只有暗號，符不符合要自己判斷。</li><li>輸入暗號後要先玩小遊戲（每張卡預設 2 關），玩完才知道結果。</li><li>是小主人的卡：帶卡到中間，襪子隨便挑一雙。是別人的卡：可以讓找這張卡的人少玩 1 關或多玩 1 關（每張卡每人一次，最少 1 關、最多 5 關），然後把卡放回原處。</li><li>小心矮地精的假卡！</li><li>找完的人可以用手機畫畫給小主人，送禮物時才給大家看。</li><li>只能走，不能跑。找到了也要假裝還在找，不能說出別人的卡在哪。</li></ul>
-<h3>計分</h3><ul><li>越快找到分數越多：2 分鐘內 10 分、4 分鐘內 7 分、7 分鐘內 5 分、之後 3 分。</li><li>你的卡越晚被找到也加分：4 分鐘後才被找到 3 分，沒被找到 6 分。</li><li>猜禮物猜對一題也加分。</li></ul>
-<h3>矮地精破壞環節</h3><ul><li>拿到襪子的人輪流上台把襪子掛到聖誕樹上。第一個上台的人大家投票決定，之後由掛完的人點下一個人。</li><li>2 隻矮地精都在小精靈掛完前被點到，矮地精各 +10；否則小精靈各 +5。分數加進二次頒獎。</li></ul>
-<h3>發禮物</h3><ul><li>第一名先上台說他想要什麼禮物，他的小天使拿禮物上來送給他。</li><li>接著換這位小天使當小主人，上台說他想要什麼，一個接一個。</li></ul>
-<h3>禮物投票</h3><ul><li>先幫你收到的禮物打 1～5 分。</li><li>再選全場最荒謬的禮物，和最用心、最想搶的禮物。自己送的、自己收到的都不能選。</li></ul>`;
+function storyCopy(n, src) {
+  const [title, subtitle] = STORY_REVISED[n];
+  if (!src) return '<div class="sl-t">' + title + '</div><div class="sl-p">' + subtitle + '</div>';
+  return '<div class="story-revised"><div class="story-copy"><h2 class="story-title">' + title + '</h2><p class="story-subtitle">' + subtitle + '</p></div><div class="story-frame' + (n === 5 ? ' card-hunt' : n === 1 ? ' opening-frame' : n === 2 ? ' elf-daily-frame' : n === 4 ? ' today-frame' : '') + '"><img src="' + esc(src) + '" alt=""></div></div>';
+}
+function storyImage(src, i) {
+  return STORY_REVISED[i + 1] ? storyCopy(i + 1, src) : '<img class="full" src="' + esc(src) + '" alt="">';
+}
+const STORY_TEXT = [
+  '<div class="sl-big">🧦 多比的襪子</div><div class="sl-sub">聖誕派對限定</div>',
+  '<div class="sl-t">在魔法世界裡，有一群家庭小精靈</div><div class="sl-p">他們默默照顧著主人，打理大小事，從不抱怨。</div>',
+  storyCopy(3),
+  '<div class="sl-t">今天，你們每個人都是一隻多比</div><div class="sl-p">你的小主人怪怪的：老愛把信用卡藏起來，藏完又找不到。</div>',
+  storyCopy(5),
+  storyCopy(6)
+];
+
+const RULE_SLIDES = [`<div class="sl-t">找回小主人的卡</div><div class="sl-p">猜禮物・找卡・畫多比・送禮</div><div class="muted">細節看「規則書」。</div>`];
+const HIDE_GUIDE = '<div class="hide-guide"><figure><img src="hide-example.svg#good" alt="正例：卡片從書本旁露出至少一半"><figcaption>可以：露出至少一半</figcaption></figure><figure><img src="hide-example.svg#bad" alt="反例：卡片只露一角，不搬東西看不到一半"><figcaption>不行：只露一角</figcaption></figure></div>';
+const PHASE_RULES = {
+  setup: [`<div class="sl-t">選你的小主人</div><div class="sl-p">用手機填，先別讓旁人看到。</div>`],
+  cards: [`<div class="sl-t">登記道具卡</div><div class="sl-p">7 分鐘內輸入卡上的 16 位數字，只用道具卡。</div>`],
+  hide: [`<div class="sl-t">分批藏卡</div><div class="sl-p">卡片至少一半能用肉眼看到。</div>${HIDE_GUIDE}`],
+  search: [`<div class="sl-t">去找小主人的卡</div><div class="sl-p">在開放範圍找卡，只能走。<br>手機可玩一關拿一碼。</div>`],
+  free: [`<div class="sl-t">交換禮物與襪子</div><div class="sl-p">小天使送禮，主人親手回送一雙襪子。</div>`],
+  vote: [`<div class="sl-t">禮物投票</div><div class="sl-p">在手機評分，選最荒謬、最用心的禮物。</div>`]
+};
+const RULES = `<h2>🧦 多比的襪子・規則書</h2>
+<h3>設定與猜禮物</h3><ul><li>在手機上選已配好的小主人，填「如果你是多比，你覺得自己大概幾公分高？」</li><li>小天使依序介紹禮物，不說收禮人。手機可同時猜多份，自動儲存；同一收禮人只可選一次，收卷前可改。</li></ul>
+<h3>登記與藏卡</h3><ul><li>登記有 7 分鐘。每人用手機輸入一張印好的 16 碼道具卡，矮地精多填一張。全員完成可以提早進入藏卡，時間到也不會自動切走。11 人場準備 13 張不同號碼的卡，含兩張假卡，不用真信用卡。襪子放中央。</li><li>看手機通知分批藏，每批 90 秒。預備批藏時其他人趴長桌；其餘批次藏時另一批到廚房等。</li><li>不搬、不翻就能看到卡片至少一半。不可藏抽屜、櫃子、包包，不爬高、不碰電腦及文件。地下室、廚房、廁所不開放。</li><li>不分區，可以在主辦人開放的範圍藏卡、自由找。真卡藏好拍位置，不要拍到卡號。</li></ul>${HIDE_GUIDE}
+<h3>找卡（10 分鐘）</h3><ul><li>只能走。開場與第 2、4、7 分鐘給數字次數，不給順序；第 7 分鐘給當事人藏點照片。</li><li>搜尋時可選擇玩一關線索小遊戲，過關後私下揭開目標卡號的其中一位（含位置），每人只解鎖一次，不加分。找到實體卡後，仍需要輸入卡號及過驗證小遊戲（預設 2 關）。別人的真卡可代加減 1 關，每人每張一次，最少 1 關、最多 5 關；卡放回原處。</li><li>拿小主人的卡回中央先挑一雙襪子。找到可繼續找或先畫畫，不用假裝。</li></ul>
+<h3>矮地精</h3><ul><li>想像多比身高填最矮的兩人當矮地精，同高隨機；4 人以下彩排只有一隻，身分保密。</li><li>每位矮地精多登記 1 張假卡。從登記完到找卡結束前可自行決定何時藏，藏好按「啟用假卡」。也要露一半；真卡照批次藏。</li><li>假卡每騙到一名不同玩家 +4，最多 +16，自己不算。找到小主人的卡不加分，沒找到扣 8；沒有真卡藏匿獎勵，猜禮物照常計分。</li></ul>
+<h3>畫畫與計分</h3><ul><li>找卡結束約留 2 分鐘給大家畫畫，可替多比加帽子、衣服、配件或背景。畫完按儲存，輪到本人頒獎時才展示，也可略過。</li><li>一般玩家找卡：2 分鐘內 +10、4 分鐘內 +7、7 分鐘內 +5、之後 +3。自己的卡 4 分鐘後才被找出 +3，沒被找出 +6。猜禮物每對一題預設 +2。</li><li>排名從最後一名揭曉到第一名，頒獎後直接發禮物。</li></ul>
+<h3>送禮與投票</h3><ul><li>小天使送禮，主人親手回送一雙襪子，多比才自由。</li><li>評收到的禮物 1–5 分，再選最荒謬、最用心各一份；不投自己送的或收到的。原始票數會逐份公布。最好禮物獎每票乘收禮者滿意度，最荒謬每票乘（6 減滿意度）；沒評分視為 3。加權結果只決定禮物獎，不列入個人總分。</li></ul>`;
 function openRules() {
   if (document.querySelector(".modal.rm")) return;
   const m = document.createElement("div"); m.className = "modal rm";
@@ -348,15 +525,15 @@ function openRules() {
   m.onclick = e => { if (e.target === m || e.target.classList.contains("x")) m.remove(); };
   document.body.appendChild(m);
 }
-function addRulesBtn() { if (document.getElementById("rulesBtn")) return; const b = document.createElement("button"); b.id = "rulesBtn"; b.textContent = "📜 規則"; b.onclick = openRules; document.body.appendChild(b); }
+function addRulesBtn() { if (document.getElementById("rulesBtn")) return; const b = document.createElement("button"); b.id = "rulesBtn"; b.textContent = "📜 規則書"; b.onclick = openRules; document.body.appendChild(b); }
 
 // ============ 首頁 ============
 function landing() {
   addRulesBtn();
   $app.innerHTML = `<div class="wrap" style="max-width:720px">
-    <div class="center"><div class="huge">🧦 多比的襪子</div><p class="muted">自己寫暗號卡藏起來，找到小主人的卡就能換一雙襪子，送出禮物，多比就自由了</p></div>
+    <div class="center"><div class="huge">🧦 多比的襪子</div><p class="muted">自己登記道具卡藏起來，找到小主人的暗號卡。等主人親手送出一雙襪子，多比才自由！</p></div>
     <div class="card"><h2>正式遊戲</h2><p>在要投影的電腦按這個，大家用手機掃 QR code 加入。</p><button id="b1" class="gold big">建立遊戲（主控電腦）</button></div>
-    <div class="card"><h2>列印區域牌</h2><p class="muted">區域牌 A–E。暗號卡不用印，準備 15 張空白卡和幾支粗一點的筆，大家當天自己寫。</p><button id="bp" class="ghost">打開列印頁</button></div>
+    <div class="card"><h2>道具準備</h2><p class="muted">11 人準備 13 張道具卡：11 張一般卡、2 張矮地精假卡。每張 16 碼且不重複。</p></div>
     <div class="card"><h2>單機測試模式</h2><p class="muted">不需要網路，用模擬手機和機器人先跑一遍流程（時間加速 10 倍）。</p><button id="b2" class="ghost">開啟測試模式</button></div>
   </div>`;
   document.getElementById("b1").onclick = () => {
@@ -367,26 +544,13 @@ function landing() {
     try { history.replaceState(null, "", location.pathname + "?host=1"); } catch (e) {}
     Host($app);
   };
-  document.getElementById("bp").onclick = printPage;
   document.getElementById("b2").onclick = () => { MODE = "local"; testBench(); };
-}
-
-// ============ 列印頁 ============
-function printPage() {
-  document.body.className = "print";
-  let h = `<div class="noprint wrap" style="color:#000"><h2>區域牌</h2>
-    <p>共 5 頁，區域牌 A–E。暗號卡不用印，當天大家自己寫在空白卡上。</p>
-    <div class="row"><button id="pp" class="gold">列印</button><button id="pb" class="ghost" style="color:#000;border-color:#999">返回</button></div></div>`;
-  ZONES.forEach(z => { h += `<div class="zone"><div class="L">${z.k}</div><div class="N">${z.n}</div></div>`; });
-  $app.innerHTML = h;
-  document.getElementById("pp").onclick = () => { try { window.print(); } catch (e) { alert("這個環境不能列印，請在電腦瀏覽器打開"); } };
-  document.getElementById("pb").onclick = () => { document.body.className = ""; landing(); };
 }
 
 // ============ 主控 ============
 function Host(root) {
   addRulesBtn();
-  const KEY = "sock-host-" + MODE;
+  const KEY = "sock-host-input7-" + MODE;
   let S = null, net = null, netMsg = "", toast = null, toastTimer = null;
   const cidOf = {}, lastSeen = {};
   const P = pid => S.players.find(p => p.pid === pid);
@@ -395,7 +559,7 @@ function Host(root) {
   const armed = {};
   const elapsed = () => S.searchStart ? (Math.min(now(), S.searchEnd) - S.searchStart) / 1000 : 0;
 
-  function fresh(room) { return { room, phase: "story", slide: 0, players: [], photos: {}, steps: [], stepIdx: 0, stepRunning: false, stepEnd: 0, searchStart: 0, searchEnd: 0, freed: [], ended: false, revealPairs: false, clueStage: 0, draws: {}, gnomes: [], fakeHits: [], levels: {}, adjusted: {}, tried: {}, sabo: null }; }
+  function fresh(room) { return { room, phase: "story", slide: 0, players: [], photos: {}, steps: [], stepIdx: 0, stepRunning: false, stepEnd: 0, cardEnd: 0, searchStart: 0, searchEnd: 0, freed: [], ended: false, revealPairs: false, clueStage: 0, draws: {}, gnomes: [], fakeHits: [], levels: {}, adjusted: {}, tried: {}, drawEnd: 0 }; }
   const save = () => { try { LS.setItem(KEY, JSON.stringify(S)); } catch (e) { try { const c = Object.assign({}, S, { photos: {}, draws: {} }); LS.setItem(KEY, JSON.stringify(c)); } catch (x) {} } };
 
   function boot() {
@@ -408,6 +572,7 @@ function Host(root) {
     } else { S = saved && ["story", "rules", "lobby"].includes(saved.phase) ? saved : fresh(randId(5)); start(); }
   }
   function start() {
+    if (S.phase === "free" && !S.giftOrder?.[S.giftIdx]) S.phase = "vote";
     save();
     net = hostNet(S.room, onMsg, () => { netMsg = ""; render(); }, m => { netMsg = m; render(); });
     setInterval(tick, 500); setInterval(runBots, 700);
@@ -419,7 +584,7 @@ function Host(root) {
   function changed() { save(); render(); broadcast(); }
   function showToast(t) { toast = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast = null; render(); }, 3500); }
 
-  function newPlayer(pid, name, avatar, bot) { return { pid, name, avatar: avatar || placeholderAvatar(name), bot: !!bot, master: null, height: null, setupDone: false, redo: false, code: null, fakes: [], confirmed: false, guess: {}, guessDone: false, vote: null, zone: null, hid: false, foundAt: null, sockFoundAt: null, botFindAt: null, botNoiseAt: null }; }
+  function newPlayer(pid, name, avatar, bot) { return { pid, name, avatar: avatar || placeholderAvatar(name), bot: !!bot, master: null, height: null, setupDone: false, redo: false, code: null, fakes: [], fakeActive: false, confirmed: false, guess: {}, guessDone: false, vote: null, hintPos: null, hintPending: false, hid: false, foundAt: null, sockFoundAt: null, botFindAt: null, botNoiseAt: null }; }
 
   // ---------- 訊息 ----------
   function onMsg(cid, m) {
@@ -449,11 +614,11 @@ function Host(root) {
       if (S.players.every(x => x.setupDone)) validateSetup();
       changed(); return;
     }
-    if (m.t === "guess" && S.phase === "guess") {
+    if (m.t === "guess" && ["intro","guess"].includes(S.phase)) {
       const g = m.guess && typeof m.guess === "object" ? m.guess : {}, out = {};
       const used = new Set([p.master]); out[pid] = p.master;
       Object.keys(g).forEach(k => { const r = String(g[k] || ""); if (k !== pid && P(k) && P(r) && r !== k && !used.has(r)) { out[k] = r; used.add(r); } });
-      p.guess = out; p.guessDone = true; changed(); return;
+      p.guess = out; p.guessDone = Object.keys(out).length === S.players.length; changed(); return;
     }
     if (m.t === "vote" && S.phase === "vote") {
       const b = String(m.best || ""), a = String(m.absurd || ""), sat = Math.round(Number(m.sat)), ang = S.players.find(x => x.master === pid);
@@ -468,27 +633,29 @@ function Host(root) {
     if (m.t === "hid" && S.phase === "hide") {
       const st = S.steps[S.stepIdx];
       if (!S.stepRunning || !st || !st.pids.includes(pid)) return;
-      if (!ZONES.some(z => z.k === m.zone)) return;
-      p.zone = m.zone; p.hid = true;
+      if (typeof m.photo !== "string" || !m.photo.startsWith("data:image/") || m.photo.length >= 600000) return;
+      p.hid = true;
       if (typeof m.photo === "string" && m.photo.startsWith("data:image/") && m.photo.length < 600000) S.photos[pid] = m.photo;
       if (st.pids.every(x => P(x).hid)) endStep();
       changed(); return;
     }
-    if (m.t === "draw" && ["search", "end"].includes(S.phase) && p.foundAt != null) {
-      if (typeof m.data === "string" && m.data.startsWith("data:image/") && m.data.length < 400000) { S.draws[pid] = m.data; send(pid, { t: "note", text: "✅ 畫好了，已經存起來，送襪子時才投影" }); changed(); }
+    if (m.t === "fakeplace" && ["cards","hide","search"].includes(S.phase) && isGnome(pid) && p.confirmed && p.fakes.length === 1 && !p.fakeActive) { p.fakeActive = true; changed(); return; }
+    if (m.t === "draw" && (S.phase === "draw" || (S.phase === "search" && p.foundAt != null))) {
+      if (typeof m.data === "string" && m.data.startsWith("data:image/") && m.data.length < 400000) { S.draws[pid] = m.data; send(pid, { t: "note", text: "✅ 已儲存，輪到你頒獎時才投影" }); changed(); }
+      return;
+    }
+    if (["hintstart","hintdone"].includes(m.t) && S.phase === "search" && p.foundAt == null && !Number.isInteger(p.hintPos) && codeOk(P(p.master)?.code)) {
+      if (m.t === "hintstart") { p.hintPending = true; send(pid, { t:"hintgame" }); return; }
+      if (p.hintPending) { p.hintPending = false; p.hintPos = rnd(CODE_LEN); changed(); }
       return;
     }
     if (m.t === "try" && S.phase === "search") {
       const code = String(m.code || "").toUpperCase(); if (!codeOk(code)) return;
+      if (fakeTried(pid, code)) { send(pid, { t: "checkres", code, repeatFake: true }); return; }
       send(pid, { t: "tryres", code, levels: levelsOf(code) }); return;
     }
     if (m.t === "check" && S.phase === "search") { doCheck(p, String(m.code || "").toUpperCase()); return; }
     if (m.t === "adjust" && S.phase === "search") { adjust(p, String(m.code || "").toUpperCase(), Number(m.d)); return; }
-    if (m.t === "svote" && S.phase === "sabo" && S.sabo && S.sabo.step === "vote") {
-      const tg = String(m.target || ""); if (!S.sabo.pool.includes(tg)) return;
-      S.sabo.votes[pid] = tg; changed(); return;
-    }
-    if (m.t === "spick" && S.phase === "sabo" && S.sabo && S.sabo.step === "turn" && S.sabo.cur === pid) { saboPick(m.target ? String(m.target) : null); return; }
   }
 
   // ---------- 設定與分配 ----------
@@ -500,11 +667,11 @@ function Host(root) {
   }
   function setupComplete() { return S.players.length >= 3 && S.players.every(x => x.setupDone) && !S.conflict; }
   function assign() {
-    // 1) 矮地精：身高填最矮的 2 人（同高就隨機；4 人以下只有 1 隻）
+    // 1) 矮地精：想像自己是多比時，身高填最矮的 2 人（同高就隨機；4 人以下只有 1 隻）
     const gn = S.players.length >= 4 ? 2 : 1;
     S.gnomes = shuffle(S.players).sort((a, b) => (a.height || 999) - (b.height || 999)).slice(0, gn).map(x => x.pid);
-    S.fakeHits = []; S.levels = {}; S.adjusted = {}; S.tried = {}; S.sabo = null;
-    S.players.forEach(x => { x.code = null; x.fakes = []; x.confirmed = false; });
+    S.fakeHits = []; S.levels = {}; S.adjusted = {}; S.tried = {};
+    S.players.forEach(x => { x.code = null; x.fakes = []; x.fakeActive = false; x.confirmed = false; });
     // 2) 分批：配對形成的圈，偶數圈交錯分兩批，奇數圈抽一人到預備批
     const seen = new Set(), pre = [], b = [[], []];
     shuffle(S.players.map(x => x.pid)).forEach(start => {
@@ -541,8 +708,8 @@ function Host(root) {
     const real = String(code || "").toUpperCase().trim();
     const fk = isGnome(p.pid) ? (Array.isArray(fakes) ? fakes : []).map(x => String(x || "").toUpperCase().trim()) : [];
     const all = [real].concat(fk);
-    if (!all.every(codeOk)) return "格式不對：2 個英文＋2 個數字，不用 O、0、I、1";
-    if (isGnome(p.pid) && fk.length !== 2) return "要登記 1 組真暗號和 2 組假暗號";
+    if (!all.every(codeOk)) return "格式不對：道具卡號需要正好 16 位數字";
+    if (isGnome(p.pid) && fk.length !== 1) return "請登記 1 張真卡及 1 張假卡";
     if (new Set(all).size !== all.length) return "你登記的暗號不能重複";
     const tk = takenCodes(p.pid);
     if (all.some(c => tk.has(c))) return "有暗號跟別人重複了，換一組";
@@ -551,12 +718,15 @@ function Host(root) {
   const levelsOf = code => S.levels[code] || LV_DEF;
   const ownerOf = code => S.players.find(x => x.code === code);
   // 玩完小遊戲才檢查
+  const fakeTried = (pid, code) => (S.fakeHits || []).some(h => h.by === pid && h.code === code);
+  const fakeCount = pid => new Set((S.fakeHits || []).filter(h => h.g === pid).map(h => h.by)).size;
   function doCheck(p, code) {
     if (!codeOk(code)) return;
-    const fakeOf = S.players.find(x => (x.fakes || []).includes(code));
+    const fakeOf = S.players.find(x => x.fakeActive && (x.fakes || []).includes(code));
     if (fakeOf) {
       if (fakeOf.pid === p.pid) { send(p.pid, { t: "checkres", code, selfFake: true }); return; }
-      S.fakeHits.push({ by: p.pid, g: fakeOf.pid, code, t: elapsed() }); // 每輸入一次，該矮地精 +5
+      if (fakeTried(p.pid, code)) { send(p.pid, { t: "checkres", code, repeatFake: true }); return; }
+      S.fakeHits.push({ by: p.pid, g: fakeOf.pid, code, t: elapsed() });
       send(p.pid, { t: "checkres", code, fake: true }); changed(); return;
     }
     const owner = ownerOf(code);
@@ -584,54 +754,25 @@ function Host(root) {
     changed();
   }
 
-  // ---------- 矮地精破壞環節 ----------
-  function startSabo() {
-    const pool = S.players.filter(x => x.foundAt != null).map(x => x.pid);
-    S.phase = "sabo";
-    S.sabo = { step: "vote", pool, votes: {}, chosen: [], hung: [], cur: null, win: null, botAt: 0 };
-    if (!pool.filter(x => !isGnome(x)).length) { S.sabo.step = "done"; S.sabo.win = "none"; }
-    changed();
-  }
-  function saboElves() { return S.sabo.pool.filter(x => !isGnome(x)); }
-  function saboSetCur(pid) {
-    const sb = S.sabo; sb.cur = pid; sb.chosen.push(pid); sb.step = "turn"; sb.botAt = now() + 1500 * (MODE === "local" ? 1 : 2);
-    // 2 隻矮地精都在小精靈全部掛完前被點到 → 矮地精贏
-    if (S.gnomes.length && S.gnomes.every(g => sb.chosen.includes(g))) { sb.step = "done"; sb.win = "gnome"; }
-  }
-  function saboEndVote() {
-    const sb = S.sabo, c = {}; Object.values(sb.votes).forEach(t => { if (sb.pool.includes(t)) c[t] = (c[t] || 0) + 1; });
-    const mx = Math.max(0, ...Object.values(c)), top = mx ? Object.keys(c).filter(k => c[k] === mx) : sb.pool;
-    saboSetCur(top[rnd(top.length)]); changed();
-  }
-  // 現在的人掛完，點下一個（沒有人可以點時 next 為 null）
-  function saboPick(next) {
-    const sb = S.sabo; if (!sb || sb.step !== "turn") return;
-    const left = sb.pool.filter(x => !sb.chosen.includes(x));
-    if (next != null && !left.includes(next)) return;
-    if (next == null && left.length) return;
-    sb.hung.push(sb.cur);
-    if (saboElves().every(e => sb.hung.includes(e))) { sb.step = "done"; sb.win = "elf"; sb.cur = null; changed(); return; }
-    if (next == null) { sb.step = "done"; sb.win = "elf"; sb.cur = null; changed(); return; }
-    saboSetCur(next); changed();
-  }
-  function saboPts(x) {
-    const sb = S.sabo; if (!sb || !sb.win) return 0;
-    if (sb.win === "gnome") return isGnome(x.pid) ? SABO_GNOME : 0;
-    if (sb.win === "elf") return !isGnome(x.pid) && sb.pool.includes(x.pid) ? SABO_ELF : 0;
-    return 0;
-  }
-
   // ---------- 計分 ----------
   const guessPts = () => (S.guessPts == null ? 2 : Number(S.guessPts) || 0);
   function guessCorrect(x) { const g = x.guess || {}; return Object.keys(g).filter(k => { const a = P(k); return a && a.master === g[k]; }).length; }
   const guessRows = () => S.players.length;
+  function giftTallies() {
+    return S.players.map(a => {
+      const target = P(a.master);
+      const sat = target?.vote?.sat ?? 3;
+      const best = S.players.filter(x=>x.vote?.best===a.pid).length;
+      const absurd = S.players.filter(x=>x.vote?.absurd===a.pid).length;
+      return {id:a.pid, giver:a.name, receiver:target?.name || "—", best, absurd, bestPoints:best*sat, absurdPoints:absurd*(6-sat)};
+    });
+  }
   function specials() {
-    // 每份禮物以送禮的小天使為準；每票分數看收禮的小主人滿意度（沒填算 3）
-    const sat = g => { const m = P(P(g).master); return m && m.vote ? m.vote.sat : 3; };
-    const tally = (key, w) => { const c = {}; S.players.forEach(x => { const g = x.vote && x.vote[key]; if (g && P(g)) c[g] = (c[g] || 0) + w(g); }); const mx = Math.max(0, ...Object.values(c)); return { win: mx ? Object.keys(c).filter(k => c[k] === mx).map(P) : [], n: mx }; };
+    const counts = giftTallies();
+    const award = key => { const n = Math.max(0, ...counts.map(c=>c[key])); return {n, win:n ? counts.filter(c=>c[key]===n).map(c=>P(c.id)) : []}; };
     return [
-      { icon: "🏆", t: "最好禮物獎", ...tally("best", sat), unit: "分" },
-      { icon: "🤪", t: "最荒謬禮物獎", ...tally("absurd", g => 6 - sat(g)), unit: "分" }
+      {icon:"🏆",t:"最好禮物獎",...award("bestPoints"),unit:"加權分"},
+      {icon:"🤪",t:"最荒謬禮物獎",...award("absurdPoints"),unit:"加權分"}
     ];
   }
   // 發禮物順序：第一名先當小主人，他的小天使接著當小主人；繞回來就換排名最前、還沒輪到的人
@@ -641,23 +782,27 @@ function Host(root) {
     return out;
   }
   function finalStats() {
-    const rs = scores(true), mx = Math.max(1, ...rs.map(r => r.total));
-    const bar = (w, c) => `<span style="display:inline-block;height:22px;width:${(w / mx) * 100}%;background:${c}"></span>`;
-    return `<div class="card"><h2>📊 分數分布</h2><div class="muted"><span style="color:var(--gold2)">■</span> 找卡　<span style="color:#6fb7ff">■</span> 猜禮物　<span style="color:#7fd18b">■</span> 破壞環節</div>${rs.map(r => `<div class="row" style="gap:8px;margin:4px 0"><span style="width:7em">${esc(r.p.name)}</span><span style="flex:1;display:flex">${bar(r.sock, "var(--gold2)")}${bar(r.guess, "#6fb7ff")}${bar(r.sabo, "#7fd18b")}</span><b style="width:3em;text-align:right">${r.total}</b></div>`).join("")}</div>
+    const rs = scores(), mx = Math.max(1, ...rs.map(r => Math.max(0, r.sock) + r.guess));
+    const bar = (w, c) => `<span style="display:inline-block;height:22px;width:${(Math.max(0, w) / mx) * 100}%;background:${c}"></span>`;
+    return `<div class="card"><h2>📊 分數分布</h2><div class="muted"><span style="color:var(--gold2)">■</span> 遊戲　<span style="color:#6fb7ff">■</span> 猜禮物　</div>${rs.map(r => `<div class="row" style="gap:8px;margin:4px 0"><span style="width:7em">${esc(r.p.name)}</span><span style="flex:1;display:flex">${bar(r.sock, "var(--gold2)")}${bar(r.guess, "#6fb7ff")}</span><b style="width:3em;text-align:right">${r.total}</b></div>`).join("")}</div>
       <div class="card"><h2>🎁 猜禮物明細</h2><table><tr><th>禮物</th><th class="num">猜對人數</th></tr>${S.players.map(a => `<tr><td>${esc(a.name)} 送給 ${esc((P(a.master) || {}).name || "?")}</td><td class="num">${S.players.filter(x => x.pid !== a.pid && (x.guess || {})[a.pid] === a.master).length}</td></tr>`).join("")}</table>
       <table style="margin-top:10px"><tr><th>玩家</th><th class="num">猜對</th><th class="num">猜禮物分數</th></tr>${rs.map(r => `<tr><td>${esc(r.p.name)}</td><td class="num">${r.gc} / ${guessRows()}</td><td class="num">${r.guess}</td></tr>`).join("")}</table></div>`;
   }
-  // withSabo：二次頒獎才加上矮地精破壞環節的分數
-  function scores(withSabo) {
+  function scores() {
     const c = CLUE_AT();
     return S.players.map(x => {
       const f = x.foundAt != null ? findPoints(x.foundAt) : 0;
       const h = x.sockFoundAt == null ? 6 : x.sockFoundAt > c[2] ? 3 : 0;
-      // 矮地精：假卡每被輸入一次 +5，算進找卡分數，不另外顯示
-      const gb = (S.fakeHits || []).filter(s => s.g === x.pid).length * GNOME_HIT;
-      const gc = guessCorrect(x), g = gc * guessPts(), sb = withSabo ? saboPts(x) : 0;
-      return { p: x, sock: f + h + gb, guess: g, gc, sabo: sb, total: f + h + gb + g + sb, t: x.foundAt == null ? 1e9 : x.foundAt };
-    }).sort((a, b) => b.total - a.total || a.t - b.t).map((r, i, arr) => { r.rank = i && r.total === arr[i - 1].total && r.t === arr[i - 1].t ? arr[i - 1].rank : i + 1; return r; });
+      const gn = isGnome(x.pid), fake = gn ? Math.min(GNOME_CAP, fakeCount(x.pid) * GNOME_HIT) : 0;
+      const penalty = gn && x.foundAt == null ? -GNOME_MISS : 0;
+      const detail = gn ? [{name:"找回卡片",points:0},{name:"假卡獎勵",points:fake},{name:"未找回扣分",points:penalty}]
+        : [{name:"找回卡片",points:f},{name:"藏卡獎勵",points:h}];
+      const sock = detail.reduce((sum,row)=>sum+row.points,0);
+      const gc = guessCorrect(x), guess = gc * guessPts();
+      return {p:x, sock, guess, gc, detail, total:sock+guess, t:x.foundAt == null ? 1e9 : x.foundAt};
+    }).sort((a,b)=>b.total-a.total || a.t-b.t).map((x,i,all)=>{
+      x.rank = i && x.total === all[i-1].total && x.t === all[i-1].t ? all[i-1].rank : i+1; return x;
+    });
   }
 
   // ---------- 機器人 ----------
@@ -665,12 +810,12 @@ function Host(root) {
     if (!S) return;
     const bots = S.players.filter(x => x.bot);
     if (!bots.length) return;
-    if (S.phase === "guess") { let ch = false; bots.forEach(b => { if (b.guessDone) return; const used = new Set([b.master]); b.guess[b.pid] = b.master; S.players.forEach(a => { if (a.pid === b.pid) return; const opts = S.players.filter(r => r.pid !== a.pid && !used.has(r.pid)); if (opts.length) { const r = opts[rnd(opts.length)].pid; b.guess[a.pid] = r; used.add(r); } }); b.guessDone = true; ch = true; }); if (ch) changed(); }
+    if (["intro","guess"].includes(S.phase)) { let ch = false; bots.forEach(b => { if (b.guessDone) return; const used = new Set([b.master]); b.guess[b.pid] = b.master; S.players.forEach(a => { if (a.pid === b.pid) return; const opts = S.players.filter(r => r.pid !== a.pid && !used.has(r.pid)); if (opts.length) { const r = opts[rnd(opts.length)].pid; b.guess[a.pid] = r; used.add(r); } }); b.guessDone = true; ch = true; }); if (ch) changed(); }
     if (S.phase === "vote") { let ch = false; bots.forEach(b => { if (b.vote) return; const o = S.players.filter(x => x.pid !== b.pid); const ob = o.filter(x => x.master !== b.pid); b.vote = { best: ob[rnd(ob.length)].pid, absurd: ob[rnd(ob.length)].pid, sat: 1 + rnd(5) }; ch = true; }); if (ch) changed(); }
-    if (S.phase === "cards") { let ch = false; bots.forEach(b => { if (b.confirmed) return; for (let i = 0; i < 50 && !b.confirmed; i++) registerCode(b, randCode(), isGnome(b.pid) ? [randCode(), randCode()] : []); ch = true; }); if (ch) changed(); }
+    if (S.phase === "cards") { let ch = false; bots.forEach(b => { if (b.confirmed) return; for (let i = 0; i < 50 && !b.confirmed; i++) registerCode(b, randCode(), isGnome(b.pid) ? [randCode()] : []); if (b.confirmed && isGnome(b.pid)) b.fakeActive = true; ch = true; }); if (ch) changed(); }
     if (S.phase === "hide" && S.stepRunning) {
       const st = S.steps[S.stepIdx]; const b = bots.find(x => st.pids.includes(x.pid) && !x.hid);
-      if (b && now() - (S.stepEnd - HIDE_SEC() * 1000) > 800) { b.zone = ZONES[rnd(ZONES.length)].k; b.hid = true; if (st.pids.every(x => P(x).hid)) endStep(); else changed(); }
+      if (b && now() - (S.stepEnd - HIDE_SEC() * 1000) > 800) { b.hid = true; if (st.pids.every(x => P(x).hid)) endStep(); else changed(); }
     }
     if (S.phase === "search") {
       const e = elapsed(); const b = bots.find(x => x.foundAt == null && x.botFindAt != null && e >= x.botFindAt);
@@ -679,16 +824,11 @@ function Host(root) {
       const nb = bots.find(x => x.botNoiseAt != null && e >= x.botNoiseAt);
       if (nb) {
         nb.botNoiseAt = null;
-        const fakes = S.players.filter(x => x.pid !== nb.pid).flatMap(x => x.fakes || []);
+        const fakes = S.players.filter(x => x.pid !== nb.pid && x.fakeActive).flatMap(x => x.fakes || []);
         const others = S.players.filter(x => x.code && x.pid !== nb.pid && x.pid !== nb.master).map(x => x.code);
         const pick = fakes.length && rnd(2) ? fakes[rnd(fakes.length)] : others[rnd(others.length)];
         if (pick) { doCheck(nb, pick); if (others.includes(pick)) adjust(nb, pick, rnd(2) ? 1 : -1); }
       }
-    }
-    if (S.phase === "sabo" && S.sabo && (S.seenRules || {}).sabo) {
-      const sb = S.sabo;
-      if (sb.step === "vote") { let ch = false; bots.forEach(b => { if (!sb.votes[b.pid] && sb.pool.length) { sb.votes[b.pid] = sb.pool[rnd(sb.pool.length)]; ch = true; } }); if (ch) changed(); }
-      if (sb.step === "turn" && P(sb.cur) && P(sb.cur).bot && now() >= sb.botAt) { const left = sb.pool.filter(x => !sb.chosen.includes(x)); saboPick(left.length ? left[rnd(left.length)] : null); }
     }
   }
   function botsAutoSetup() {
@@ -714,15 +854,17 @@ function Host(root) {
       v.done = p.setupDone; v.redo = p.redo; v.left = S.players.filter(x => !x.setupDone).length;
       return v;
     }
-    if (S.phase === "intro") { v.myTurn = S.introOrder[S.introIdx] === pid; return v; }
-    if (S.phase === "guess") {
+    if (["intro","guess"].includes(S.phase)) {
+
       const nameOf = x => ({ pid: x.pid, name: x.name, avatar: x.avatar });
       v.rows = S.players.map(a => ({ m: nameOf(a), self: a.pid === pid, opts: S.players.filter(r => r.pid !== a.pid).map(r => ({ pid: r.pid, name: r.name })) }));
       v.mine = Object.assign({ [pid]: p.master }, p.guess || {}); v.done = p.guessDone; v.left = S.players.filter(x => !x.guessDone).length;
       return v;
     }
-    if (p.code) { v.code = p.code; if (isGnome(pid)) v.fakes = p.fakes; }
-    if (S.phase === "cards") { v.confirmed = p.confirmed; v.gnome = isGnome(pid); v.gnomeN = S.gnomes.length; v.left = S.players.filter(x => !x.confirmed).length; return v; }
+    if (p.code) { v.code = p.code; if (isGnome(pid)) { v.fakes = p.fakes; v.fakeActive = p.fakeActive; v.hits = fakeCount(pid); } }
+    if (["search","draw"].includes(S.phase)) { v.art = S.draws[pid] || null; v.drew = !!v.art; }
+    if (S.phase === "draw") { v.left = Math.max(0, (S.drawEnd - now()) / 1000); return v; }
+    if (S.phase === "cards") { v.confirmed = p.confirmed; v.gnome = isGnome(pid); v.gnomeN = S.gnomes.length; v.left = S.cardEnd ? Math.max(0, (S.cardEnd - now()) / 1000) : null; return v; }
     if (S.phase === "hide") {
       const my = stepOf(pid);
       v.steps = S.steps.map(s => ({ label: s.label, n: s.pids.length }));
@@ -730,25 +872,24 @@ function Host(root) {
       v.left = S.stepRunning ? Math.max(0, (S.stepEnd - now()) / 1000) : 0;
       const st = S.steps[S.stepIdx];
       v.waitText = st ? (st.key === "pre" ? "趴在長桌上，臉埋在手臂裡" : "到廚房等") : "回到客廳集合";
-      v.zones = ZONES; v.gnome = isGnome(pid);
+      v.gnome = isGnome(pid);
       return v;
     }
     if (S.phase === "search") {
       const m = P(p.master), e = elapsed(), c = CLUE_AT(), tc = (m && m.code) || "";
       v.left = Math.max(0, (S.searchEnd - now()) / 1000); v.elapsed = e;
-      // 線索：開始第 1 碼 → 2 分鐘加第 3 碼 → 4 分鐘區域 → 7 分鐘完整暗號
-      v.clue = { mask: [0, 1, 2, 3].map(i => tc && (e >= c[3] || i === 0 || (i === 2 && e >= c[1])) ? tc[i] : ""), noCode: !tc,
-        zone: e >= c[2] ? (m.zone ? m.zone + " " + (ZONES.find(z => z.k === m.zone) || {}).n : "（小主人沒有選區域）") : null, full: e >= c[3] };
+      // 找卡線索：分批顯示數字次數，不顯示數字位置或完整暗號。
+      const clueStage = e >= c[3] ? 3 : e >= c[2] ? 2 : e >= c[1] ? 1 : 0;
+      v.clue = { digits: digitClues(tc, clueStage), noCode: !tc,
+        revealed: codeOk(tc) && Number.isInteger(p.hintPos) ? { pos: p.hintPos + 1, digit: tc[p.hintPos] } : null, photoReady: e >= c[3], photo: e >= c[3] && tc ? (S.photos[m.pid] || null) : null };
       v.next = c.find(x => x > e); v.next = v.next != null ? v.next - e : null;
       v.freed = p.foundAt != null; v.drew = !!S.draws[pid];
-      if (isGnome(pid)) { v.gnome = true; v.hits = S.fakeHits.filter(h => h.g === pid).length; }
-      return v;
-    }
-    if (S.phase === "sabo") {
-      const sb = S.sabo || { step: "done", pool: [], votes: {}, chosen: [], hung: [] }, mini = id => ({ pid: id, name: nm(id), avatar: (P(id) || {}).avatar });
-      v.sb = { step: sb.step, pool: sb.pool.map(mini), voted: sb.votes[pid] || null, amCur: sb.cur === pid && sb.step === "turn", cur: sb.cur ? nm(sb.cur) : "",
-        left: sb.pool.filter(x => !sb.chosen.includes(x)).map(mini), inPool: sb.pool.includes(pid), hung: sb.hung.includes(pid), win: sb.win,
-        gnome: isGnome(pid), gnomes: sb.step === "done" ? S.gnomes.map(nm) : [], left2: S.players.filter(x => !sb.votes[x.pid]).length };
+      if (MODE === "local") {
+        const bots = S.players.filter(x => x.bot && x.pid !== pid && x.pid !== p.master && codeOk(x.code));
+        const extra = bots.find(x => !S.adjusted[pid + "|" + x.code]) || bots[0];
+        v.practice = { correct: m?.bot && codeOk(m.code) ? m.code : null, other: extra?.code || null };
+      }
+      if (isGnome(pid)) { v.gnome = true; v.hits = fakeCount(pid); }
       return v;
     }
     if (S.phase === "vote") {
@@ -764,6 +905,10 @@ function Host(root) {
         if (g) { v.gStep = S.giftStep; v.isAngel = g === pid && S.giftStep >= 1; v.isMaster = P(g).master === pid; v.isTalking = P(g).master === pid && S.giftStep === 0; v.angelFreed = g === pid && S.giftStep >= 2;
           v.otherName = v.isAngel ? nm(P(g).master) : v.isMaster && S.giftStep >= 1 ? nm(g) : null; }
         v.myDone = S.giftOrder.indexOf(pid) > -1 && (S.giftOrder.indexOf(pid) < S.giftIdx || (S.giftOrder.indexOf(pid) === S.giftIdx && S.giftStep >= 2));
+        if (v.myDone && S.draws[pid]) v.freeInk = S.draws[pid];
+      }
+      if (S.phase === "special" && (S.spIdx || 0) >= specials().length && me) {
+        v.final = {rank:me.rank, total:me.total, detail:me.detail, guess:me.guess, gc:me.gc, questionCount:guessRows(), perGuess:guessPts(), gifts:giftTallies().map(({giver,receiver,best,absurd})=>({giver,receiver,best,absurd}))};
       }
       if (S.phase === "scoreinput") v.phase = "award";
       if (["award", "scoreinput"].includes(S.phase)) {
@@ -777,19 +922,32 @@ function Host(root) {
 
   // ---------- tick ----------
   let lastClue = -1;
+  function cardButtonText(left) {
+    if (!left) return "全員登記完成，開始藏卡";
+    if (now() < S.cardEnd) return "等玩家登記完成";
+    return armed.tohide ? "還有 "+left+" 人沒填完，再按一次確認" : "時間到，開始藏卡";
+  }
+
   function tick() {
     if (!S) return;
     if (S.phase === "hide" && S.stepRunning && now() >= S.stepEnd) endStep();
     if (S.phase === "search") {
       if (now() >= S.searchEnd) { endSearch(); return; }
       const e = elapsed(), st = CLUE_AT().filter(x => e >= x).length;
-      if (st !== lastClue) { lastClue = st; S.clueStage = st; if (st > 1) showToast(["", "", "🔤 線索解鎖：暗號第 3 碼", "🗺️ 線索解鎖：藏在哪一區", "🔥 最後衝刺：完整暗號"][st]); changed(); }
+      if (st !== lastClue) { lastClue = st; S.clueStage = st; if (st > 1) showToast(["", "", "🔢 新增數字次數線索", "🔢 新增數字次數線索", "📷 最後線索：看手機上的藏點照片"][st]); changed(); }
+    }
+    if (S.phase === "cards") {
+      const left = S.players.filter(x=>!x.confirmed).length;
+      const go = root.querySelector("#tohide");
+      if (go) { go.disabled = left > 0 && now() < S.cardEnd; go.textContent = cardButtonText(left); }
     }
     const t = root.querySelector("#timer");
     if (t) {
       let left = null;
       if (S.phase === "hide" && S.stepRunning) left = (S.stepEnd - now()) / 1000;
+      if (S.phase === "cards") left = Math.max(0, (S.cardEnd - now()) / 1000);
       if (S.phase === "search") left = (S.searchEnd - now()) / 1000;
+      if (S.phase === "draw") left = Math.max(0, (S.drawEnd - now()) / 1000);
       if (left != null) { t.textContent = fmt(left); t.className = "timer" + (left < 10 ? " over" : ""); } else t.textContent = "";
     }
     const nx = root.querySelector("#nextclue");
@@ -807,14 +965,14 @@ function Host(root) {
     const ph = S.phase; let h = '<div class="wrap">';
     if (netMsg) h += `<div class="card" style="background:var(--red)">${esc(netMsg)}</div>`;
     if (toast && ph === "search") h += `<div class="toast">${esc(toast)}</div>`;
-    const NAV = [["故事", ["story"]], ["規則", ["rules"]], ["加入", ["lobby", "setup"]], ["介紹禮物", ["intro"]], ["答題", ["guess"]], ["遊戲", ["cards", "hide", "search", "end"]], ["頒獎", ["scoreinput", "award"]], ["破壞環節", ["sabo"]], ["發禮物", ["free"]], ["投票", ["vote"]], ["二次頒獎", ["special"]]];
+    const NAV = [["故事", ["story"]], ["規則", ["rules"]], ["加入", ["lobby", "setup"]], ["介紹禮物", ["intro"]], ["答題", ["guess"]], ["遊戲", ["cards", "hide", "search", "end"]], ["畫多比", ["draw"]], ["頒獎", ["scoreinput", "award"]], ["發禮物", ["free"]], ["投票", ["vote"]], ["二次頒獎", ["special"]]];
     h += `<div class="navbar">${NAV.map(([t, ps]) => `<span class="${ps.includes(ph) ? "on" : ""}">${t}</span>`).join("")}</div>`;
     const gk = ph === "hide" && !S.steps[S.stepIdx] ? "search" : ph, gate = PHASE_RULES[gk] && !(S.seenRules || {})[gk] ? PHASE_RULES[gk] : null;
     if (gate) {
       const i = Math.min(S.ruleIdx || 0, gate.length - 1);
       h += `<div class="slide">${gate[i]}</div><div class="slnav"><button id="rprev" class="ghost" ${i === 0 ? "disabled" : ""}>← 上一頁</button><span class="muted">規則 ${i + 1} / ${gate.length}</span><button id="rnext" class="gold big">${i === gate.length - 1 ? "開始 →" : "下一頁 →"}</button></div>`;
     } else if (ph === "story" || ph === "rules") {
-      const list = ph === "story" ? (STORY_IMGS.length ? STORY_IMGS.map(src => `<img class="full" src="${esc(src)}" alt="">`) : STORY_TEXT) : RULE_SLIDES;
+      const list = ph === "story" ? (STORY_IMGS.length ? STORY_IMGS.map(storyImage) : STORY_TEXT) : RULE_SLIDES;
       const i = Math.min(S.slide || 0, list.length - 1);
       let qr = "";
       if (MODE !== "local" && typeof qrcode !== "undefined") { const q = qrcode(0, "M"); q.addData(joinUrl()); q.make(); qr = `<div class="cornerqr">${q.createSvgTag({ cellSize: 4, margin: 1, scalable: true })}掃碼加入（${S.players.length}）</div>`; }
@@ -837,19 +995,21 @@ function Host(root) {
       h += `<div class="card">${people(x => x.setupDone)}</div>
       <div class="row"><button id="assign" class="gold big" ${setupComplete() ? "" : "disabled"}>下一步：小天使介紹禮物 →</button><button id="botset" class="ghost">機器人自動完成設定</button></div>`;
     } else if (ph === "intro") {
-      const n = S.introOrder.length, k = S.introIdx, A = P(S.introOrder[k]);
-      h += `<div class="title center">🎁 小天使介紹禮物</div><div class="slide" style="min-height:46vh">${A ? `<img class="av" style="width:180px;height:180px" src="${esc(A.avatar)}" alt=""><div class="sl-t">${esc(A.name)}</div><div class="sl-p">介紹一下你準備的禮物！<br><span class="muted">先別說是要送給誰的喔</span></div>` : `<div class="sl-t">介紹完畢！</div><div class="sl-p">接下來在手機上猜：每份禮物是要送給誰的？</div>`}</div>
-      <div class="slnav"><button id="iprev" class="ghost" ${k === 0 ? "disabled" : ""}>← 上一位</button><span class="muted">${Math.min(k + 1, n)} / ${n}</span><button id="inext" class="gold big">${A ? (k === n - 1 ? "介紹完畢 →" : "下一位 →") : "開始答題 →"}</button></div>`;
+      h += `<div class="slide angel-intro"><h2 class="sl-t">小天使介紹時間</h2>
+        <img class="angel-art" src="angel-intro.png" alt="抱著禮物的小天使多比">
+        <p>依序介紹自己帶來的禮物，先別說送給誰。大家可以邊聽邊用手機猜。</p></div>
+        <div class="card row intro-actions"><span>📱 ${S.players.filter(x => x.guessDone).length} / ${S.players.length} 人已填完</span>
+        <button id="tocards" class="gold">${armed.tocards ? "還有人沒填完，再按一次收卷" : "收卷，開始登記道具卡"}</button></div>`;
     } else if (ph === "guess") {
       const left = S.players.filter(x => !x.guessDone).length;
       h += header("🎁 猜禮物", `剛剛聽完介紹，在手機上猜每份禮物是要送給誰的（還有 ${left} 人沒交）`);
       h += `<div class="card">${people(x => x.guessDone)}</div><div class="card big">交卷前都可以改。答案等發禮物時一組一組揭曉，猜對一題 ${guessPts()} 分。</div>
-      <button id="tocards" class="gold big">${left ? (armed.tocards ? `還有 ${left} 人沒交，再按一次確定收卷` : "收卷，開始寫暗號卡 →") : "收卷，開始寫暗號卡 →"}</button>`;
+      <button id="tocards" class="gold big">${left ? (armed.tocards ? `還有 ${left} 人沒交，再按一次確定收卷` : "收卷，開始登記道具卡 →") : "收卷，開始登記道具卡 →"}</button>`;
     } else if (ph === "cards") {
       const left = S.players.filter(x => !x.confirmed).length;
-      h += header("✍️ 寫暗號卡", `在手機上想一組暗號，寫在空白卡上（還有 ${left} 人）`);
-      h += `<div class="card">${people(x => x.confirmed)}</div><div class="card big">暗號是 <b>2 個英文＋2 個數字</b>，例如 KD47，不能跟別人重複。用<b>大寫</b>寫在空白卡上，卡上只寫暗號。寫好先收著，等一下分批藏。</div>
-      <button id="tohide" class="gold big">${left ? (armed.tohide ? `還有 ${left} 人沒寫好，再按一次確定開始藏卡` : "開始藏卡") : "開始藏卡"}</button>`;
+      h += header("✍️ 登記道具卡", `用手機登記卡號（7 分鐘，還有 ${left} 人）`);
+      h += `<div class="card">${people(x => x.confirmed)}</div><div class="card big">輸入印好的道具卡上的 <b>16 位數字</b>。不能重複，不要使用真信用卡。登記後把卡留在手邊，等一下分批藏。</div>
+      <button id="tohide" class="gold big" ${left && now() < S.cardEnd ? "disabled" : ""}>${cardButtonText(left)}</button>`;
     } else if (ph === "hide") {
       const st = S.steps[S.stepIdx];
       h += header("🙈 分批藏卡", st ? (S.stepRunning ? `${st.label}（${st.pids.length} 人）正在藏，其他人${st.wait}` : `準備：${st.label}（${st.pids.length} 人）出發`) : "全部藏好了！");
@@ -861,27 +1021,30 @@ function Host(root) {
       } else h += `<div class="card big">請所有人回到客廳，襪子全部放在中間。準備好就開始找卡！</div><button id="startsearch" class="gold big">開始找卡（10 分鐘）</button>`;
     } else if (ph === "search") {
       const c = CLUE_AT(), e = elapsed();
-      h += header("🔍 找小主人的暗號卡", "只能走、不能跑；找到了也要繼續假裝在找");
+      h += header("🔍 找小主人的暗號卡", "在開放範圍自由找；找到後可繼續找或畫畫");
       h += `<div class="row" style="align-items:stretch"><div class="card center" style="min-width:260px"><div class="freed">${S.freed.length}</div><div class="big">/ ${S.players.length} 張卡被找到</div></div>
-        <div class="card grow"><div class="clues">${["暗號第 1 碼", "暗號第 3 碼", "藏在哪一區", "完整暗號"].map((t, i) => `<div class="clue ${e >= c[i] ? "on" : ""}"><b>${e >= c[i] ? "✅" : "🔒"} ${t}</b><div class="muted">${i ? fmt(c[i]) + " 解鎖" : "開始就有"}</div></div>`).join("")}</div><p id="nextclue" class="big"></p></div></div>
+        <div class="card grow"><div class="clues">${["兩種數字的次數", "追加數字線索", "追加數字線索", "追加線索＋藏點照片"].map((t, i) => `<div class="clue ${e >= c[i] ? "on" : ""}"><b>${e >= c[i] ? "✅" : "🔒"} ${t}</b><div class="muted">${i ? fmt(c[i]) + " 解鎖" : "開始就有"}</div></div>`).join("")}</div><p id="nextclue" class="big"></p></div></div>
         <div class="card big">找到小主人的卡就帶到中間，襪子隨便挑一雙。小心矮地精的假卡！</div>
         <button id="endsearch" class="ghost">提早結束</button>`;
     } else if (ph === "end") {
       const unfound = S.players.filter(x => x.sockFoundAt == null);
       h += `<div class="banner">🧦 時間到！找到 ${S.freed.length} / ${S.players.length} 張卡</div>`;
-      h += unfound.length ? `<div class="card"><h2>原來藏在這裡！（沒被找到的卡）</h2><div class="photos">${unfound.map(x => `<figure>${S.photos[x.pid] ? `<img src="${esc(S.photos[x.pid])}" alt="">` : '<div style="height:200px;display:flex;align-items:center;justify-content:center" class="muted">沒有照片</div>'}<figcaption>${esc(x.zone || "?")} 區 ${esc((ZONES.find(z => z.k === x.zone) || {}).n || "")}</figcaption></figure>`).join("")}</div></div>` : `<div class="card big center">全部的卡都被找到了！</div>`;
-      h += `<div class="card big">配對先保密，等小主人上台、發禮物的時候再揭曉。</div><button id="toscore" class="gold big">頒獎：遊戲＋答題排名 →</button>`;
+      h += unfound.length ? `<div class="card"><h2>原來藏在這裡！（沒被找到的卡）</h2><div class="photos">${unfound.map(x => `<figure>${S.photos[x.pid] ? `<img src="${esc(S.photos[x.pid])}" alt="">` : '<div style="height:200px;display:flex;align-items:center;justify-content:center" class="muted">沒有照片</div>'}</figure>`).join("")}</div></div>` : `<div class="card big center">全部的卡都被找到了！</div>`;
+      h += `<div class="card big">配對先保密，等小主人上台、發禮物的時候再揭曉。</div><button id="todraw" class="gold big">幫多比畫畫</button>`;
+    } else if (ph === "draw") {
+      h += header("🎨 幫多比畫畫", "");
+      h += `<div class="slide art-intro"><img src="${SOCK_MOMENT}" alt="多比舉著雙手的畫板底圖"><div class="sl-p">用手機在照片上幫多比加點東西。</div><div class="muted">${S.players.filter(x => S.draws[x.pid]).length} / ${S.players.length} 件作品已儲存</div></div><button id="toscore" class="gold big">收畫，準備頒獎</button>`;
     } else if (ph === "free") {
       const g = S.giftOrder[S.giftIdx];
       if (!g) {
-        h += `<div class="card center">${freeArt()}<div class="huge" style="color:var(--gold2)">全部的多比都自由了！🧦</div></div><button id="tovote" class="gold big">禮物投票 →</button>`;
+        h += `<button id="tovote" class="gold big">開始禮物投票</button>`;
       } else {
         const A = P(g), M = P(A.master), st = S.giftStep;
         h += `<div class="muted big center">第 ${S.giftIdx + 1} / ${S.giftOrder.length} 組</div><div class="slide">`;
         if (st === 0) h += `<img class="av" style="width:180px;height:180px" src="${esc(M.avatar)}" alt=""><div class="sl-t">${S.giftIdx === 0 ? "🥇 第一名 " : ""}${esc(M.name)} 上台！</div><div class="sl-p">說說看你想要的禮物是什麼？<br><span class="muted">說完就揭曉：哪一份禮物是給你的</span></div>`;
-        else if (st === 1) h += `<div class="row" style="justify-content:center;gap:40px"><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(A.avatar)}" alt=""><div class="big">${esc(A.name)}</div><div class="muted">小天使</div></div><div class="sl-big">🎁→</div><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(M.avatar)}" alt=""><div class="big">${esc(M.name)}</div><div class="muted">小主人</div></div></div><div class="sl-p" style="margin-top:16px">${esc(A.name)} 上台，把禮物送給 ${esc(M.name)}！<br></div>${CUSTOM.want ? `<div style="margin-top:14px">${wantArt("30vh")}</div><div class="muted">多比在等他的襪子……</div>` : ""}`;
-        else h += `${S.draws[A.pid] ? `<img src="${esc(S.draws[A.pid])}" alt="" style="max-height:42vh;max-width:90%;border-radius:12px;background:#fff"><div class="muted">${esc(A.name)} 畫給 ${esc(M.name)} 的</div>` : freeArt()}<div class="sl-p">${esc(M.name)} 收到 ${esc(A.name)} 的禮物了</div><div class="sl-big" style="color:var(--gold2)">Dobby is free! 🧦</div>${(P(S.giftOrder[S.giftIdx + 1]) || {}).master === A.pid ? `<div class="sl-p muted">接下來換 ${esc(A.name)} 當小主人</div>` : ""}`;
-        h += `</div><div class="slnav"><button id="gprev" class="ghost">← 上一步</button><span class="muted">${["小主人上台", "揭曉禮物", "Dobby is free"][st]}</span><button id="gnext" class="gold">${st === 0 ? "揭曉 →" : st === 1 ? "送出禮物 →" : S.giftIdx === S.giftOrder.length - 1 ? "完成 →" : "下一組 →"}</button></div>`;
+        else if (st === 1) h += `<div class="row" style="justify-content:center;gap:40px"><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(A.avatar)}" alt=""><div class="big">${esc(A.name)}</div><div class="muted">小天使</div></div><div class="sl-big">🎁→</div><div class="center"><img class="av" style="width:160px;height:160px" src="${esc(M.avatar)}" alt=""><div class="big">${esc(M.name)}</div><div class="muted">小主人</div></div></div><div class="sl-p" style="margin-top:16px">${esc(A.name)} 上台，把禮物送給 ${esc(M.name)}。<br>${esc(M.name)}，請親手送 ${esc(A.name)} 一雙襪子！</div>${CUSTOM.want ? `<div style="margin-top:14px">${wantArt("30vh")}</div><div class="muted">多比在等他的襪子……</div>` : ""}`;
+        else h += `${freedomArt(S.draws[A.pid])}<div class="sl-p">${esc(A.name)} 拿到了小主人 ${esc(M.name)} 親手送的一雙襪子！</div><div class="sl-big" style="color:var(--gold2)">Dobby is free! 🧦</div>${(P(S.giftOrder[S.giftIdx + 1]) || {}).master === A.pid ? `<div class="sl-p muted">接下來換 ${esc(A.name)} 當小主人</div>` : ""}`;
+        h += `</div><div class="slnav"><button id="gprev" class="ghost">← 上一步</button><span class="muted">${["小主人上台", "揭曉禮物", "Dobby is free"][st]}</span><button id="gnext" class="gold">${st === 0 ? "揭曉 →" : st === 1 ? "已送出禮物和襪子 →" : S.giftIdx === S.giftOrder.length - 1 ? "開始禮物投票 →" : "下一組 →"}</button></div>`;
       }
     } else if (ph === "vote") {
       const left = S.players.filter(x => !x.vote).length;
@@ -891,9 +1054,11 @@ function Host(root) {
     } else if (ph === "special") {
       const sp = specials(), k = Math.min(S.spIdx || 0, sp.length);
       if (k === sp.length) {
-        h += `<div class="slide" style="min-height:50vh">${freeArt("36vh")}<div class="sl-big" style="color:var(--gold2)">聖誕快樂！🎄</div><div class="sl-p">謝謝每一隻多比。現在開放 3 分鐘交換襪子！</div></div>
-        <div class="card"><h2>🏁 最終總分（含破壞環節）</h2><table><tr><th>名次</th><th>玩家</th><th class="num">總分</th></tr>${scores(true).map(r => `<tr><td>${r.rank}</td><td>${esc(r.p.name)}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
+        h += `<div class="slide" style="min-height:50vh"><img class="full" src="dobby-thanks.png" alt="一群多比在聖誕樹旁向大家揮手" style="width:min(100%,920px);max-height:56vh;object-fit:contain"><div class="sl-t" style="margin:10px 0 4px">謝謝大家，聖誕快樂！🎄</div><div class="sl-p">現在開放 3 分鐘交換襪子！</div></div>
+        <div class="card"><h2>🏁 最終總分</h2><table><tr><th>名次</th><th>玩家</th><th class="num">總分</th></tr>${scores().map(r => `<tr><td>${r.rank}</td><td>${esc(r.p.name)}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
         <div class="card"><table>${sp.map(a => `<tr><td>${a.icon} ${a.t}</td><td>${a.win.map(w => esc(w.name)).join("、") || "—"}</td></tr>`).join("")}</table></div>
+        <div class="card"><h2>🗳️ 各份禮物得票數</h2><div class="muted">每票計入原始票數。獎項按加權分決定，不加進個人總分。</div>
+        <table class="gift-votes"><thead><tr><th>送禮人 → 收禮人</th><th class="num">最好</th><th class="num">最荒謬</th></tr></thead><tbody>${giftTallies().map(v=>`<tr><td>${esc(v.giver)} → ${esc(v.receiver)}</td><td class="num">${v.best} 票</td><td class="num">${v.absurd} 票</td></tr>`).join("")}</tbody></table></div>
         ${finalStats()}
         <button id="sprev" class="ghost">← 上一個</button> <button id="newgame" class="ghost">開新遊戲</button>`;
       } else { const a = sp[k];
@@ -907,35 +1072,16 @@ function Host(root) {
     } else if (ph === "award") {
       const rs = scores(), order = rs.slice().reverse(), n = order.length, k = S.awardIdx;
       h += `<div class="title center">🏆 多比的襪子・頒獎</div>`;
-      if (k < n) {
+      if (k <= n) {
         const cur = k > 0 ? order[k - 1] : null;
-        h += `<div class="slide" style="min-height:44vh">${cur ? `<img class="av" style="width:150px;height:150px" src="${esc(cur.p.avatar)}" alt=""><div class="sl-t">第 ${cur.rank} 名・${esc(cur.p.name)}</div><div class="sl-p">總分 ${cur.total} 分<br><span class="muted">找卡 ${cur.sock}＋猜禮物 ${cur.guess}</span></div>` : `<div class="sl-t">從最後一名開始公布！</div><div class="sl-p">叫到名字的人請上台</div>`}</div>
-        <div class="slnav"><button id="aprev" class="ghost" ${k === 0 ? "disabled" : ""}>← 上一位</button><span class="muted">已公布 ${k} / ${n}</span><button id="anext" class="gold big">${n - k <= 3 ? "公布第 " + order[k].rank + " 名 →" : "下一位 →"}</button></div>`;
+        h += `<div class="slide" style="min-height:44vh">${cur ? `<img class="av" style="width:150px;height:150px" src="${esc(cur.p.avatar)}" alt=""><div class="sl-t">第 ${cur.rank} 名・${esc(cur.p.name)}</div><div class="sl-p">總分 ${cur.total} 分<br><span class="muted">遊戲 ${cur.sock}＋猜禮物 ${cur.guess}</span></div>${S.draws[cur.p.pid] ? `<div class="award-art"><img src="${SOCK_MOMENT}" alt=""><img class="award-ink" src="${esc(S.draws[cur.p.pid])}" alt="${esc(cur.p.name)} 的多比畫作"></div>` : ""}` : `<div class="sl-t">從最後一名開始公布！</div><div class="sl-p">叫到名字的人請上台</div>`}</div>
+        <div class="slnav"><button id="aprev" class="ghost" ${k === 0 ? "disabled" : ""}>← 上一位</button><span class="muted">已公布 ${k} / ${n}</span><button id="anext" class="gold big">${k === n ? "前三名" : n - k <= 3 ? "公布第 " + order[k].rank + " 名" : "下一位"}</button></div>`;
         if (k > 1) h += `<div class="card"><table>${order.slice(0, k - 1).reverse().map(r => `<tr><td>${r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.total}</td></tr>`).join("")}</table></div>`;
       } else {
         const pod = [rs.find(r => r.rank === 2), rs.find(r => r.rank === 1), rs.find(r => r.rank === 3)];
         h += `<div class="podium">${pod.map((r, i) => r ? `<div class="pd pd${[2, 1, 3][i]}"><img src="${esc(r.p.avatar)}" alt=""><div class="big">${esc(r.p.name)}</div><div>${r.total} 分</div><div class="blk">${["🥈", "🥇", "🥉"][i]}</div></div>` : "<div></div>").join("")}</div>
-        <div class="card"><table><tr><th>名次</th><th>玩家</th><th class="num">找卡</th><th class="num">猜禮物</th><th class="num">總分</th></tr>${rs.map(r => `<tr><td>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.sock}</td><td class="num">${r.guess}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
-        <button id="aprev" class="ghost">← 上一位</button> <button id="tosabo" class="gold big">下一步：矮地精破壞環節 →</button>`;
-      }
-    } else if (ph === "sabo") {
-      const sb = S.sabo;
-      h += header("🎄 矮地精破壞環節", "拿到襪子的人輪流上台，把襪子掛到聖誕樹上");
-      if (sb.step === "vote") {
-        const left = S.players.filter(x => !sb.votes[x.pid]).length;
-        h += `<div class="card big">先在手機上投票：<b>第一個上台的人</b>是誰？（${sb.pool.length} 人拿到襪子）</div>
-        <div class="card"><h2>拿到襪子的人</h2><div class="ppl">${sb.pool.map(id => `<div class="pp"><img src="${esc(P(id).avatar)}" alt="">${esc(nm(id))}</div>`).join("")}</div></div>
-        <div class="card"><h2>已投票</h2>${people(x => !!sb.votes[x.pid])}</div>
-        <button id="svend" class="gold big">${left && armed.svend ? `還有 ${left} 人沒投，再按一次確定公布` : "結束投票，公布第一位 →"}</button>`;
-      } else if (sb.step === "turn") {
-        const C = P(sb.cur), left = sb.pool.filter(x => !sb.chosen.includes(x));
-        h += `<div class="slide" style="min-height:40vh"><img class="av" style="width:170px;height:170px" src="${esc(C.avatar)}" alt=""><div class="sl-t">${esc(C.name)} 上台掛襪子！</div><div class="sl-p">掛完在手機上點下一個人上台</div></div>
-        <div class="card"><b>已經掛好：</b>${sb.hung.map(nm).map(esc).join("、") || "還沒有"}</div>
-        <details class="card"><summary class="muted">主持人代點（手機不能用時）</summary><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${left.length ? left.map(id => `<button class="ghost" data-spick="${esc(id)}">${esc(nm(id))}</button>`).join("") : '<button class="ghost" data-spick="">掛完了（沒有人可以點）</button>'}</div></details>`;
-      } else {
-        h += `<div class="slide" style="min-height:44vh">${sb.win === "none" ? `<div class="sl-t">沒有小精靈拿到襪子，這個環節跳過</div>` : `<div class="sl-big">${sb.win === "gnome" ? "🍄" : "🧦"}</div><div class="sl-t">${sb.win === "gnome" ? `矮地精獲勝！各 +${SABO_GNOME} 分` : `小精靈獲勝！各 +${SABO_ELF} 分`}</div>`}
-          <div class="sl-p">矮地精是：<b>${S.gnomes.map(nm).map(esc).join("、")}</b></div><div class="sl-p muted">分數會加進二次頒獎的總分</div></div>
-        <button id="tofree" class="gold big">下一步：小主人上台、發禮物 →</button>`;
+        <div class="card"><table><tr><th>名次</th><th>玩家</th><th class="num">遊戲</th><th class="num">猜禮物</th><th class="num">總分</th></tr>${rs.map(r => `<tr><td>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.sock}</td><td class="num">${r.guess}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
+        <button id="aprev" class="ghost">← 上一位</button> <button id="tofree" class="gold big">下一步：送禮物</button>`;
       }
     }
     h += "</div>";
@@ -948,13 +1094,10 @@ function Host(root) {
     on("rm", () => { S.players.pop(); changed(); });
     on("botset", botsAutoSetup);
     on("assign", () => { if (!setupComplete()) return; assign(); S.phase = "intro"; S.introOrder = shuffle(S.players.map(x => x.pid)); S.introIdx = 0; changed(); });
-    on("inext", () => { if (S.introIdx < S.introOrder.length) S.introIdx++; else S.phase = "guess"; changed(); });
-    on("iprev", () => { if (S.introIdx > 0) S.introIdx--; changed(); });
-    on("tocards", () => { const left = S.players.filter(x => !x.guessDone).length; if (left && !armed.tocards) { armed.tocards = 1; render(); return; } armed.tocards = 0; S.phase = "cards"; changed(); });
-    on("tohide", () => { const left = S.players.filter(x => !x.confirmed).length; if (left && !armed.tohide) { armed.tohide = 1; render(); return; } armed.tohide = 0; S.phase = "hide"; S.stepIdx = 0; S.stepRunning = false; changed(); });
-    on("tosabo", startSabo);
-    on("svend", () => { const left = S.players.filter(x => !S.sabo.votes[x.pid]).length; if (left && !armed.svend) { armed.svend = 1; render(); return; } armed.svend = 0; saboEndVote(); });
-    root.querySelectorAll("[data-spick]").forEach(b => b.onclick = () => saboPick(b.getAttribute("data-spick") || null));
+
+
+    on("tocards", () => { const left = S.players.filter(x => !x.guessDone).length; if (left && !armed.tocards) { armed.tocards = 1; render(); return; } armed.tocards = 0; S.phase = "cards"; S.cardEnd = 0; changed(); });
+    on("tohide", () => { const left = S.players.filter(x => !x.confirmed).length; if (left && now() < S.cardEnd) return; if (left && !armed.tohide) { armed.tohide = 1; render(); return; } armed.tohide = 0; S.phase = "hide"; S.stepIdx = 0; S.stepRunning = false; changed(); });
     on("startstep", startStep);
     on("endstep", endStep);
     on("startsearch", startSearch);
@@ -962,17 +1105,20 @@ function Host(root) {
     on("tofree", () => { S.phase = "free"; S.giftOrder = giftChain(); S.giftIdx = 0; S.giftStep = 0; changed(); });
     on("toaward", () => { const left = S.players.filter(x => !x.vote).length; if (left && !armed.toaward) { armed.toaward = 1; render(); return; } armed.toaward = 0; S.phase = "special"; S.spIdx = 0; changed(); });
     on("startaward", () => { S.phase = "award"; S.awardIdx = 0; changed(); });
-    on("toscore", () => { S.phase = "scoreinput"; changed(); });
+    on("todraw", () => { S.phase = "draw"; S.drawEnd = now() + 120000 * tf(); changed(); });
+    on("toscore", () => { const left = S.players.filter(x => !S.draws[x.pid]).length;
+      if (left && now() < S.drawEnd && !armed.toscore) { armed.toscore = 1; const b=root.querySelector("#toscore"); if (b) b.textContent="還有人沒畫完，再按一次收畫"; return; }
+      armed.toscore = 0; S.phase = "scoreinput"; changed(); });
     on("snext", () => { S.spIdx = Math.min(specials().length, (S.spIdx || 0) + 1); changed(); });
     on("sprev", () => { if ((S.spIdx || 0) > 0) S.spIdx--; else S.phase = "vote"; changed(); });
     on("tovote", () => { S.phase = "vote"; changed(); });
     const gp = root.querySelector("#gpts"); if (gp) gp.onchange = () => { S.guessPts = Math.max(0, Number(gp.value) || 0); changed(); };
-    on("gnext", () => { if (S.giftStep < 2) S.giftStep++; else { S.giftIdx++; S.giftStep = 0; } changed(); });
+    on("gnext", () => { if (S.giftStep < 2) S.giftStep++; else { S.giftIdx++; S.giftStep = 0; if (S.giftIdx >= S.giftOrder.length) S.phase = "vote"; } changed(); });
     on("gprev", () => { if (S.giftStep > 0) S.giftStep--; else if (S.giftIdx > 0) { S.giftIdx--; S.giftStep = 2; } changed(); });
-    on("anext", () => { S.awardIdx = Math.min(S.players.length, S.awardIdx + 1); changed(); });
+    on("anext", () => { S.awardIdx = Math.min(S.players.length + 1, S.awardIdx + 1); changed(); });
     on("aprev", () => { S.awardIdx = Math.max(0, S.awardIdx - 1); changed(); });
     on("rprev", () => { S.ruleIdx = Math.max(0, (S.ruleIdx || 0) - 1); changed(); });
-    on("rnext", () => { const gk = S.phase === "hide" && !S.steps[S.stepIdx] ? "search" : S.phase, g = PHASE_RULES[gk] || []; if ((S.ruleIdx || 0) < g.length - 1) S.ruleIdx = (S.ruleIdx || 0) + 1; else { S.seenRules = Object.assign({}, S.seenRules, { [gk]: true }); S.ruleIdx = 0; } changed(); });
+    on("rnext", () => { const gk = S.phase === "hide" && !S.steps[S.stepIdx] ? "search" : S.phase, g = PHASE_RULES[gk] || []; if ((S.ruleIdx || 0) < g.length - 1) S.ruleIdx = (S.ruleIdx || 0) + 1; else { S.seenRules = Object.assign({}, S.seenRules, { [gk]: true }); if (gk === "cards" && !S.cardEnd) S.cardEnd = now() + CARD_ENTRY_MS; S.ruleIdx = 0; } changed(); });
     on("prev", () => slideGo(-1));
     on("next", () => slideGo(1));
     on("skip", () => { S.phase = S.phase === "story" ? "rules" : "lobby"; S.slide = 0; changed(); });
@@ -1000,14 +1146,14 @@ function Host(root) {
 // ============ 玩家（手機） ============
 function Player(room, root, embedded, defName) {
   const store = embedded ? memStore() : MODE === "local" ? SS : LS;
-  const KP = "sock-pid-" + room;
+  const KP = "sock-pid-input7-" + room;
   let pid = store.getItem(KP); if (!pid) { pid = "p-" + randId(10); store.setItem(KP, pid); }
   if (embedded && defName && !store.getItem("sock-name")) store.setItem("sock-name", defName);
   let V = null, lastJson = "", avatar = store.getItem("sock-avatar") || null, joined = false;
-  let gform = null, gEdit = false, vform = null, vEdit = false;
-  let form = { master: null, ht: "" }, note = "", drawC = null, drawCol = "#222", hideZone = null, hidePhoto = null, hideSent = false;
-  let result = null, recvAt = 0, kp = "", waitTry = false;
-  let wform = { c: ["", "", ""], slot: 0, err: "", sent: false, edit: false }; // 寫暗號卡：c[0] 真暗號，矮地精另外 c[1]、c[2] 假暗號
+  let gform = null, vform = null, vEdit = false;
+  let form = { master: null, ht: "" }, note = "", drawC = null, drawCol = "#ffe29c", hidePhoto = null, hideSent = false;
+  let result = null, recvAt = 0, kp = "", waitTry = false, waitHint = false, foundMode = "";
+  let wform = { c: ["", "", ""], slot: 0, err: "", sent: false, edit: false }; // 登記道具卡：c[0] 真暗號，矮地精另外 c[1]、c[2] 假暗號
   let captcha = null; // 小遊戲：找卡時輸入暗號後要先玩完（關數由主控決定）
   const status = (ok, t) => { if (!embedded) showStatus(ok, t); };
   const net = playerNet(room, pid, onMsg, (ok, t) => { status(ok, t); if (ok) setTimeout(() => send({ t: "ping" }), 50); });
@@ -1022,15 +1168,16 @@ function Player(room, root, embedded, defName) {
     if (m.t === "view") {
       const j = JSON.stringify(m.v); if (j === lastJson) return; lastJson = j;
       const prev = V; V = m.v; recvAt = Date.now();
-      if (!prev || prev.phase !== V.phase) { kp = ""; waitTry = false; result = null; note = ""; if (captcha) { captcha = null; if (document.activeElement) document.activeElement.blur(); } }
+      if (!prev || prev.phase !== V.phase) { kp = ""; waitTry = false; waitHint = false; result = null; note = ""; if (captcha) { captcha = null; if (document.activeElement) document.activeElement.blur(); } }
       if (V.phase === "hide" && prev && prev.stepIdx !== V.stepIdx) { hideSent = false; }
       if (captcha || typing()) return;
       render(); return;
     }
     if (m.t === "note") { note = m.text; if (!captcha) render(); return; }
     if (m.t === "coderes") { wform.sent = false; wform.err = m.ok ? "" : m.err || "沒有成功，再試一次"; if (m.ok) wform.edit = false; render(); return; }
+    if (m.t === "hintgame" && waitHint && V.phase === "search") { waitHint = false; startCaptcha("", 1, "hint"); return; }
     if (m.t === "tryres") { if (!waitTry || V.phase !== "search") return; waitTry = false; startCaptcha(m.code, m.levels); return; }
-    if (m.t === "checkres") { result = m; kp = ""; render(); return; }
+    if (m.t === "checkres") { waitTry = false; result = m; kp = ""; render(); return; }
   }
   const typing = () => { const a = document.activeElement; return a && root.contains(a) && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT"); };
   function localTick() {
@@ -1060,8 +1207,10 @@ function Player(room, root, embedded, defName) {
       return;
     }
     if (V.phase === "full") { root.innerHTML = `<div class="phone"><div class="card big">遊戲已經開始，無法再加入。</div></div>`; return; }
-    h += `<div class="hdr"><b>${esc(V.name)}</b><span>${({ lobby: "等待開始", setup: "設定", intro: "介紹禮物", guess: "答題", vote: "投票", cards: "寫暗號卡", hide: "藏卡", search: "找卡", end: "結束", sabo: "破壞環節", free: "Dobby is free", award: "頒獎" })[V.phase] || ""} <button class="ghost prb" style="padding:2px 10px;font-size:13px;margin-left:6px">📜 規則</button></span></div>`;
-    h += `<div class="main">${V.code && ["hide", "search", "end"].includes(V.phase) ? `<div class="card center" style="padding:6px 10px">🔑 我的暗號：<b>${esc(V.code)}</b>${V.fakes && V.fakes.length ? `<div class="lbl">假暗號：${V.fakes.map(esc).join("、")}</div>` : ""}</div>` : ""}${phaseHtml()}</div>`;
+    h += `<div class="hdr"><b>${esc(V.name)}</b><span>${({ lobby: "等待開始", setup: "設定", intro: "介紹與猜禮物", guess: "猜禮物", vote: "投票", cards: "登記道具卡", hide: "藏卡", search: "找卡", end: "找卡結束", draw: "幫多比畫畫", free: "Dobby is free", award: "頒獎" })[V.phase] || ""} <button class="ghost prb" style="padding:2px 10px;font-size:13px;margin-left:6px">📜 規則書</button></span></div>`;
+    const fakePanel = V.fakes?.length && ["cards","hide","search"].includes(V.phase) ?
+      `<div class="card fake-panel"><b>🤫 你的假卡</b> · ${esc(codeGroups(V.fakes[0]))}<div class="lbl">${V.fakeActive ? "已啟用・已騙到 " + V.hits + " 人" : "找卡結束前擇時藏。露出一半，藏好後再啟用。"}</div>${V.fakeActive ? "" : '<button id="fakeplace" class="ghost">已藏好，啟用假卡</button>'}</div>` : "";
+    h += `<div class="main">${fakePanel}${V.code && ["hide", "search", "end"].includes(V.phase) ? `<div class="card center" style="padding:6px 10px">🔑 我的暗號：<b>${esc(V.code)}</b>${V.fakes && V.fakes.length ? `<div class="lbl">假暗號：${V.fakes.map(x=>esc(codeGroups(x))).join("、")}</div>` : ""}</div>` : ""}${phaseHtml()}</div>`;
     if (result) h += resultModal();
     if (captcha) h += captchaModal();
     root.innerHTML = h + "</div>";
@@ -1069,11 +1218,12 @@ function Player(room, root, embedded, defName) {
     localTick();
   }
 
-  // 暗號鍵盤：前 2 碼只出英文、後 2 碼只出數字（不用 O、0、I、1）
+  // 16 位數字分四組顯示；輸入時保留領頭的 0。
   function keypad(id, val) {
-    const keys = val.length < 2 ? CODE_LET : val.length < 4 ? CODE_DIG : "";
-    return `<div class="kdisp">${[0, 1, 2, 3].map(i => `<span>${esc(val[i] || "")}</span>`).join("")}</div>
-      <div class="grid k8">${keys.split("").map(k => `<button data-k="${id}" data-kv="${k}">${k}</button>`).join("")}<button data-k="${id}" data-kv="DEL" class="ghost">⌫</button></div>`;
+    const keys = val.length < CODE_LEN ? CODE_DIG : "";
+    const groups = Array.from({length:4}, (_,g) => '<span>' + Array.from({length:4}, (_,i) => esc(val[g*4+i] || '·')).join('') + '</span>').join('');
+    return `<div class="kdisp card16">${groups}</div>
+      <div class="grid cardkeys">${[...keys].map(k => `<button data-k="${id}" data-kv="${k}">${k}</button>`).join("")}<button data-k="${id}" data-kv="DEL" class="ghost" aria-label="刪除一位">⌫</button></div>`;
   }
 
   function phaseHtml() {
@@ -1084,18 +1234,18 @@ function Player(room, root, embedded, defName) {
       return `${V.redo ? '<div class="card" style="background:#5a3d10">有人和你選了同一位小主人，請再確認一次你的小主人是誰。</div>' : ""}
       <div class="card"><b>🤫 你的小主人是誰？</b><div class="lbl">只有系統知道，別讓旁邊的人看到</div>
         <div class="pick">${V.others.map(x => `<button data-m="${esc(x.pid)}" class="${form.master === x.pid ? "on" : ""}">${esc(x.name)}</button>`).join("")}</div></div>
-      <div class="card"><b>📏 你覺得自己多高？</b><div class="lbl">填公分</div><input id="ht" type="number" inputmode="numeric" placeholder="例：170" value="${esc(form.ht)}"></div>
+      <div class="card"><b>📏 如果你是多比，你覺得自己大概幾公分高？</b><div class="lbl">填你想像的身高，不是你的實際身高。</div><input id="ht" type="number" inputmode="numeric" placeholder="例：85" value="${esc(form.ht)}"></div>
       <button id="sub" class="gold bigbtn" ${form.master && Number(form.ht) > 0 ? "" : "disabled"}>送出</button>`;
     }
-    if (ph === "guess") {
+    if (["intro","guess"].includes(ph)) {
       if (!gform) gform = Object.assign({}, V.mine || {});
       const filled = V.rows.filter(r => gform[r.m.pid]).length;
-      if (V.done && !gEdit) return `<div class="card center big">✅ 已交卷（${Object.keys(V.mine || {}).length} / ${V.rows.length} 題）</div><div class="card muted">收卷前都可以修改。還有 ${V.left} 人沒交。</div><button id="gedit" class="ghost bigbtn">修改答案</button>`;
-      return `<div class="card" style="padding:10px 12px"><b>🎁 每個人準備的禮物，是要送給誰的？</b><div class="lbl">一個人只能被選一次，交卷前都能改</div></div>
+
+      return `${ph === "intro" ? `<div class="card"><b>🎤 小天使介紹時間</b><div class="lbl">可以邊聽邊填下面的答案</div></div>` : ""}<div class="card" style="padding:10px 12px"><b>🎁 猜每份禮物要送給誰</b><div>已填 ${filled} / ${V.rows.length} 題・可填多題、收卷前能改</div><div class="lbl">${Object.keys(V.mine || {}).length === filled && V.rows.every(r => (gform[r.m.pid] || "") === ((V.mine || {})[r.m.pid] || "")) ? "已儲存" : "儲存中…"}・同一位收禮者只能選一次</div></div>
       <div class="card" style="padding:6px 10px">${V.rows.map(r => `<div class="grow-row"><img class="av" src="${esc(r.m.avatar)}" alt=""><span class="gname">${r.self ? "<b>我</b>" : esc(r.m.name)} 準備的</span><select data-g="${esc(r.m.pid)}" ${r.self ? "disabled" : ""}><option value="">送給…</option>${r.opts.filter(o => gform[r.m.pid] === o.pid || !Object.keys(gform).some(k => k !== r.m.pid && gform[k] === o.pid)).map(o => `<option value="${esc(o.pid)}" ${gform[r.m.pid] === o.pid ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select></div>`).join("")}</div>
-      <button id="gsub" class="gold bigbtn">${filled < V.rows.length ? `交卷（還有 ${V.rows.length - filled} 題沒填）` : "交卷"}</button>`;
+`;
     }
-    if (ph === "intro") return V.myTurn ? `<div class="card center big">🎤 輪到你了！<br>介紹一下你準備的禮物<br><span class="muted">先別說是要送給誰</span></div>` : `<div class="card center big">🎁 小天使介紹禮物中<br><span class="muted">仔細聽，等等要猜每份禮物是送給誰的</span></div>`;
+
     if (ph === "vote") {
       if (!vform) vform = Object.assign({ best: "", absurd: "", sat: 0 }, V.mine || {});
       if (V.mine && !vEdit) return `<div class="card center big">✅ 已投票</div><div class="card muted">還有 ${V.left} 人沒投。結束前都可以改。</div><button id="vedit" class="ghost bigbtn">修改</button>`;
@@ -1106,13 +1256,13 @@ function Player(room, root, embedded, defName) {
       <button id="vsub" class="gold bigbtn" ${vform.best && vform.absurd && vform.sat ? "" : "disabled"}>送出</button>`;
     }
     if (ph === "cards") {
-      const gn = V.gnome ? `<div class="card" style="background:#3a1d4a">🤫 你是<b>矮地精</b>！（全場有 ${V.gnomeN} 隻，別讓別人知道）<br>登記 <b>1 組真暗號＋2 組假暗號</b>，三張都自己寫、一起藏。假暗號可以故意寫得像別人的。有人輸入你的假暗號，你就 +5。</div>` : "";
-      if (V.confirmed && !wform.edit) return `<div class="card center">✅ 你的暗號<div class="huge" style="color:var(--gold2);letter-spacing:4px">${esc(V.code)}</div>${V.fakes && V.fakes.length ? `<div>假暗號：<b>${V.fakes.map(esc).join("、")}</b></div>` : ""}</div>
-        <div class="card">用<b>大寫</b>寫在空白卡上${V.fakes && V.fakes.length ? "（共 3 張）" : ""}，卡上只寫暗號。寫好先收著，等一下分批藏。</div>${gn}
+      const gn = V.gnome ? `<div class="card" style="background:#3a1d4a">🤫 你是<b>矮地精</b>！（全場有 ${V.gnomeN} 隻，別讓別人知道）<br>用印好的卡登記 <b>1 張真道具卡＋1 張假道具卡</b>，真卡照批次，假卡可自己選時機。每騙到一名不同玩家 +4，最多 +16；沒找回小主人的卡扣 8。</div>` : "";
+      if (V.confirmed && !wform.edit) return `<div class="card center">✅ 你的暗號<div class="huge" style="color:var(--gold2);letter-spacing:4px">${esc(codeGroups(V.code))}</div>${V.fakes && V.fakes.length ? `<div>假暗號：<b>${V.fakes.map(x=>esc(codeGroups(x))).join("、")}</b></div>` : ""}</div>
+        <div class="card">把剛登記的道具信用卡${V.fakes && V.fakes.length ? "（共 2 張）" : ""}留在手邊，等一下分批藏。</div>${gn}
         <button id="wedit" class="ghost bigbtn">改暗號</button>`;
-      const n = V.gnome ? 3 : 1, labels = ["我的暗號", "假暗號 1", "假暗號 2"], cur = wform.c[wform.slot] || "";
-      return `${gn}<div class="card"><b>✍️ 想一組暗號</b><div class="lbl">2 個英文＋2 個數字，例如 KD47。不能跟別人重複。</div>
-        ${n > 1 ? `<div class="grid c3" style="margin:6px 0">${labels.slice(0, n).map((l, i) => `<button data-ws="${i}" class="${wform.slot === i ? "on" : ""}" style="font-size:14px;padding:8px 2px">${l}<br><b>${esc(wform.c[i] || "＿＿＿＿")}</b></button>`).join("")}</div>` : ""}
+      const n = V.gnome ? 2 : 1, labels = ["我的卡號", "假卡號"], cur = wform.c[wform.slot] || "";
+      return `${gn}<div class="card"><div class="row"><b>💳 登記道具信用卡</b><span class="timer" id="ptimer"></span></div><div class="lbl">照印好的卡輸入 16 位數字。不能重複，不要用真信用卡。</div>
+        ${n > 1 ? `<div class="grid c3" style="margin:6px 0">${labels.slice(0, n).map((l, i) => `<button data-ws="${i}" class="${wform.slot === i ? "on" : ""}" style="font-size:14px;padding:8px 2px">${l}<br><b>${esc(codeGroups(wform.c[i]) || "尚未輸入")}</b></button>`).join("")}</div>` : ""}
         ${keypad("w", cur)}
         ${wform.err ? `<p style="color:var(--red2)">${esc(wform.err)}</p>` : ""}
         <button id="wsub" class="gold bigbtn" style="margin-top:10px" ${wform.c.slice(0, n).every(codeOk) && !wform.sent ? "" : "disabled"}>${wform.sent ? "檢查中…" : "送出暗號"}</button></div>`;
@@ -1123,10 +1273,9 @@ function Player(room, root, embedded, defName) {
       if (V.stepIdx >= V.steps.length) return h + `<div class="card big center">全部藏好了！<br>回到客廳，準備開始找卡。</div>`;
       if (V.my === V.stepIdx && V.running) {
         if (V.hid) return h + `<div class="card big center">✅ 藏好了！<br>請${V.stepIdx === 0 && V.steps[0].label === "預備批" ? "安靜回到長桌旁" : "回到廚房"}。</div>`;
-        return h + `<div class="card row" style="justify-content:space-between"><b class="big">🙈 輪到你藏卡！</b><span class="timer" id="ptimer"></span></div>${V.gnome ? '<div class="card" style="background:#3a1d4a">🤫 連同 2 張假卡一起藏（區域和照片填真卡的）</div>' : ""}
-          <div class="card"><b>① 藏在哪一區？</b><div class="grid" style="grid-template-columns:repeat(5,1fr);margin-top:6px">${V.zones.map(z => `<button data-z="${z.k}" class="${hideZone === z.k ? "on" : ""}">${z.k}<br><span style="font-size:12px">${z.n}</span></button>`).join("")}</div></div>
-          <div class="card"><b>② 拍藏匿位置的照片</b><div class="row" style="margin-top:6px">${hidePhoto ? `<img src="${esc(hidePhoto)}" style="width:90px;height:90px;object-fit:cover;border-radius:10px">` : ""}<label style="border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer">📷 ${hidePhoto ? "重拍" : "拍照"}<input id="hpf" type="file" accept="image/*" capture="environment" style="display:none"></label></div></div>
-          <button id="hidok" class="gold bigbtn" ${hideZone && !hideSent ? "" : "disabled"}>${hidePhoto ? "藏好了！" : "藏好了（沒拍照）"}</button>`;
+        return h + `<div class="card row" style="justify-content:space-between"><b class="big">🙈 輪到你藏卡！</b><span class="timer" id="ptimer"></span></div>
+          <div class="card"><b>拍下藏點（別拍到卡號）</b><div class="row" style="margin-top:6px">${hidePhoto ? `<img src="${esc(hidePhoto)}" style="width:90px;height:90px;object-fit:cover;border-radius:10px">` : ""}<label style="border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer">📷 ${hidePhoto ? "重拍" : "拍照"}<input id="hpf" type="file" accept="image/*" capture="environment" style="display:none"></label></div></div>
+          <button id="hidok" class="gold bigbtn" ${hidePhoto && !hideSent ? "" : "disabled"}>${hidePhoto ? "藏好了！" : "拍照後才能送出"}</button>`;
       }
       if (V.my < V.stepIdx) return h + `<div class="card big center">✅ 你已經藏好了</div><div class="card big">現在請 <b>${esc(V.waitText)}</b>，等其他批次藏完。</div>`;
       if (V.my === V.stepIdx && !V.running) return h + `<div class="card big center">⏳ 準備！下一批就是你</div><div class="card">主控按下開始後，你有 90 秒可以藏卡。</div>`;
@@ -1134,45 +1283,56 @@ function Player(room, root, embedded, defName) {
     }
     if (ph === "search") {
       const c = V.clue;
-      let h = `${note ? `<div class="card center">${esc(note)}</div>` : ""}<div class="card"><div class="row" style="justify-content:space-between"><b>🔎 小主人的暗號</b><span class="timer" id="ptimer"></span></div>
-        ${V.freed ? '<div style="font-size:14px;color:var(--gold2)">🧦 已找到！帶卡到中間，襪子隨便挑一雙，繼續假裝在找</div>' : ""}
-        ${c.noCode ? '<p class="muted">小主人沒有登記暗號</p>' : `<div class="mask">${c.mask.map(ch => `<span>${ch ? esc(ch) : "?"}</span>`).join("")}</div>`}
-        ${c.zone ? `<div>🗺️ 藏在 <b>${esc(c.zone)}</b></div>` : ""}
+      let h = `${note ? `<div class="card center">${esc(note)}</div>` : ""}<div class="card"><div class="row" style="justify-content:space-between"><b>🔎 小主人的找卡線索</b><span class="timer" id="ptimer"></span></div>
+        ${V.freed ? '<div style="font-size:14px;color:var(--gold2)">🧦 已找到！帶卡到中間，先挑一雙襪子。</div>' : ""}
+        ${c.noCode ? '<p class="muted">小主人沒有登記卡號</p>' : `<div class="digit-clues">${c.digits.map(({digit,n}) => `<b>有 ${n} 個 ${digit}</b>`).join("")}</div><div class="lbl">只提示數字出現幾次，不代表排列順序。</div>`}
         ${V.next != null ? `<div class="lbl">下一個線索約 ${fmt(V.next)} 後解鎖</div>` : '<div class="lbl">所有線索都已解鎖</div>'}</div>`;
       let x = "";
-      if (V.freed) x += drawPad();
-      if (V.gnome) x += `<div class="card" style="background:#3a1d4a">🤫 矮地精：你的假卡已經騙到 <b>${V.hits}</b> 次</div>`;
-      return h + `<div class="card"><b>找到可疑的卡？輸入卡上的暗號</b>${keypad("s", kp)}<button id="chk" class="gold bigbtn" style="margin-top:10px" ${codeOk(kp) && !waitTry ? "" : "disabled"}>${waitTry ? "準備小遊戲…" : codeOk(kp) ? `送出 ${kp}，開始小遊戲` : "輸入 4 碼暗號"}</button></div>` + x;
+      if (!V.freed && !c.noCode) {
+        h += c.revealed
+          ? `<div class="card hint-reveal">🎁 你的額外線索：<b>第 ${c.revealed.pos} 位是 ${esc(c.revealed.digit)}</b></div>`
+          : `<div class="card"><button class="ghost" id="hintplay" ${waitHint || waitTry ? "disabled" : ""}>${waitHint ? "準備中…" : "玩一關，揭開一碼"}</button><div class="lbl">每人一次，只給你看，不加分。</div></div>`;
+      }
+      if (c.photoReady && !V.freed && !c.noCode) x += c.photo ? `<div class="card"><b>📷 藏點照片</b><div class="lbl">只有你看得到。去照片裡的位置找實體卡，再輸入卡上的暗號。</div><img style="display:block;width:100%;max-height:320px;object-fit:contain;margin-top:8px" src="${esc(c.photo)}" alt="小主人的卡片藏點"></div>` : '<div class="card">這張卡沒有藏點照片，找不到可請主控給提示。</div>';
+      if (V.freed) x += `<div class="card"><div>接下來你想做什麼？</div><div class="row found-choices"><button class="${foundMode === "search" ? "gold" : "ghost"}" data-found="search">繼續找</button><button class="${foundMode === "draw" ? "gold" : "ghost"}" data-found="draw">回去畫畫</button></div></div>`;
+      if (V.freed && foundMode === "draw") return h + x + drawPad();
+      if (V.freed && foundMode !== "search") return h + x;
+      const practice = V.practice && (V.practice.correct || V.practice.other)
+        ? `<div class="card"><b>🧪 彩排專用</b><div class="lbl">先帶入別人的卡，過關就能加減關；再帶入正確的卡練習找到。只帶入號碼，不會直接過關。</div><div class="row">${V.practice.other ? '<button class="ghost" data-practice="other">帶入別人的卡號</button>' : ""}${V.practice.correct ? '<button class="ghost" data-practice="correct">帶入正確卡號</button>' : ""}</div></div>` : "";
+      return h + practice + `<div class="card"><b>找到可疑的卡？輸入卡上的 16 位數字</b>${keypad("s", kp)}<button id="chk" class="gold bigbtn" style="margin-top:10px" ${codeOk(kp) && !waitTry && !waitHint ? "" : "disabled"}>${waitTry ? "準備小遊戲…" : codeOk(kp) ? "送出卡號，開始小遊戲" : "請輸入 16 位數字"}</button></div>` + x;
     }
-    if (ph === "sabo") {
-      const b = V.sb;
-      if (b.step === "done") return `<div class="card center big">${b.win === "gnome" ? "🍄 矮地精獲勝！" : b.win === "elf" ? "🧦 小精靈獲勝！" : "這個環節跳過"}</div><div class="card">矮地精是：<b>${b.gnomes.map(esc).join("、")}</b></div>`;
-      const gn = b.gnome ? '<div class="card" style="background:#3a1d4a">🤫 你是矮地精：想辦法讓 2 隻矮地精都在小精靈掛完前被點到！</div>' : "";
-      if (b.step === "vote") return `${gn}<div class="card"><b>🗳️ 誰第一個上台掛襪子？</b><div class="lbl">拿到襪子的人裡選一個</div><div class="pick" style="margin-top:6px">${b.pool.map(o => `<button data-sv="${esc(o.pid)}" class="${b.voted === o.pid ? "on" : ""}"><img src="${esc(o.avatar)}" alt="">${esc(o.name)}</button>`).join("")}</div></div>${b.voted ? `<div class="card center">✅ 已投票，可以改（還有 ${b.left2} 人沒投）</div>` : ""}`;
-      if (b.amCur) return `${gn}<div class="card center big">🎄 輪到你上台！<br>把襪子掛到聖誕樹上</div><div class="card"><b>掛好了？點下一個人上台</b><div class="pick" style="margin-top:6px">${b.left.length ? b.left.map(o => `<button data-sp="${esc(o.pid)}"><img src="${esc(o.avatar)}" alt="">${esc(o.name)}</button>`).join("") : '<button data-sp="">掛好了（沒有人可以點）</button>'}</div></div>`;
-      return `${gn}<div class="card center big">🎄 現在是 <b>${esc(b.cur)}</b> 在掛襪子</div>${b.hung ? '<div class="card center">✅ 你已經掛好了</div>' : b.inPool ? '<div class="card center">等著被點到吧</div>' : ""}`;
+    if (ph === "special") {
+      const f = V.final;
+      if(!f) return `<div class="card center big">🎖️ 二次頒獎中，請看大螢幕</div>`;
+      const points = n => (n > 0 ? "+" : "") + n + " 分";
+      return `<div class="card results-phone"><h2>你的最終分數</h2><div class="huge">第 ${f.rank} 名 · ${f.total} 分</div>
+        <dl>${f.detail.map(x=>`<div><dt>${esc(x.name)}</dt><dd>${points(x.points)}</dd></div>`).join("")}
+        <div><dt>猜禮物（${f.gc} / ${f.questionCount} 題，每題 ${f.perGuess} 分）</dt><dd>${points(f.guess)}</dd></div></dl></div>
+        <div class="card results-phone"><h2>各份禮物得票數</h2><p class="lbl">下表是原始票數，獎項另按加權分決定。</p>
+        <table class="gift-votes"><thead><tr><th>送禮人 → 收禮人</th><th class="num">最好</th><th class="num">最荒謬</th></tr></thead><tbody>${f.gifts.map(v=>`<tr><td>${esc(v.giver)} → ${esc(v.receiver)}</td><td class="num">${v.best} 票</td><td class="num">${v.absurd} 票</td></tr>`).join("")}</tbody></table></div>`;
     }
-    if (ph === "special") return `<div class="card center big">🎖️ 二次頒獎中，請看大螢幕</div>`;
     if (ph === "award") return V.shown ? `<div class="card center"><div class="muted">🏆 頒獎</div><div class="huge">第 ${V.rank} 名</div><div class="big">${V.total} 分</div></div>` : `<div class="card center big">🏆 頒獎中，從最後一名開始公布……</div>`;
     if (ph === "free") {
-      if (V.angelFreed) return `<div class="card center">${freeArt("34vh")}<div class="huge" style="color:var(--gold2)">Dobby is free! 🧦</div><p>你把禮物送給 ${esc(V.otherName)} 了，你自由了！</p></div>`;
-      if (V.isAngel) return `<div class="card center big">🎁 輪到你了！<br>上台把禮物送給 <b>${esc(V.otherName)}</b></div>`;
+      if (V.angelFreed) return `<div class="card center">${freedomArt(V.freeInk, 34)}<div class="huge" style="color:var(--gold2)">Dobby is free! 🧦</div><p>你拿到小主人 ${esc(V.otherName)} 親手送的一雙襪子了！</p></div>`;
+      if (V.isAngel) return `<div class="card center big">🎁 輪到你了！<br>上台把禮物送給 <b>${esc(V.otherName)}</b>，再收下主人親手送的一雙襪子。</div>`;
       if (V.isTalking) return `<div class="card center big">🎤 輪到你上台了！<br>說說看你想要的禮物是什麼</div>`;
-      if (V.isMaster && V.gStep >= 1) return `<div class="card center big">🎁 ${esc(V.otherName)} 是你的小天使！<br>收下禮物吧！</div>`;
-      if (V.myDone) return `<div class="card center">${freeArt("30vh")}<div class="big" style="color:var(--gold2)">你已經自由了 🧦</div></div>`;
+      if (V.isMaster && V.gStep >= 1) return `<div class="card center big">🎁 ${esc(V.otherName)} 是你的小天使！<br>請收下禮物，再親手送對方一雙襪子。</div>`;
+      if (V.myDone) return `<div class="card center">${freedomArt(V.freeInk, 30)}<div class="big" style="color:var(--gold2)">你已經自由了 🧦</div></div>`;
       return `<div class="card center big">🎁 發禮物中，請看大螢幕</div>`;
     }
-    if (ph === "end") return `<div class="card center big">${V.freed ? "🧦 你找到小主人的卡了！" : "這次沒找到小主人的卡"}</div><div class="card">排名等頒獎時公布。</div>${note ? `<div class="card center">${esc(note)}</div>` : ""}${V.freed ? drawPad() : ""}`;
+    if (ph === "draw") return `<div class="card row"><b>🎨 幫多比加點東西</b><span class="timer" id="ptimer"></span></div>${drawPad()}`;
+    if (ph === "end") return `<div class="card center big">${V.freed ? "🧦 你找到小主人的卡了！" : "這次沒找到小主人的卡"}</div><div class="card">排名等頒獎時公布。</div>${note ? `<div class="card center">${esc(note)}</div>` : ""}`;
     return `<div class="card">請看大螢幕</div>`;
   }
   function resultModal() {
     const r = result;
     let body;
-    if (r.fake) body = `<div class="huge">🍄</div><div class="big">這是假卡！</div><p class="muted">被矮地精騙了，把卡放回原處</p>`;
+    if (r.repeatFake) body = `<div class="big">這張假卡你已經試過了</div><p class="muted">不用再玩小遊戲，也不會再加分。</p>`;
+    else if (r.fake) body = `<div class="huge">🍄</div><div class="big">這是假卡！</div><p class="muted">被矮地精騙了，把卡放回原處</p>`;
     else if (r.selfFake) body = `<div class="big">這是你自己的假卡 😏</div><p class="muted">放回去，繼續騙人</p>`;
     else if (r.none) body = `<div class="big">❓ 沒有這組暗號</div><p class="muted">可能看錯了，再看一次卡片</p>`;
     else if (r.self) body = `<div class="big">這是你自己的卡 😆</div><p class="muted">把它放回去吧</p>`;
-    else if (r.match) body = `<img class="av big" src="${esc(r.avatar)}" alt=""><div class="huge">找到了！🧦</div><p>${r.again ? "你已經找過這張了。" : `是小主人 <b>${esc(r.name)}</b> 的卡！`}<br>帶卡到中間，<b>襪子隨便挑一雙</b>。<br>現在先<b>繼續假裝在找</b>喔</p>`;
+    else if (r.match) body = `<img class="av big" src="${esc(r.avatar)}" alt=""><div class="huge">找到了！🧦</div><p>${r.again ? "你已經找過這張了。" : `是小主人 <b>${esc(r.name)}</b> 的卡！`}<br>帶卡到中間，<b>襪子隨便挑一雙</b>。<br>你可以繼續找，也可以回去畫畫。</p>`;
     else body = `<div class="big">這不是你小主人的卡</div><p class="muted">把卡放回原處。找這張卡的人現在要玩 ${r.levels} 關。</p>${r.canAdjust ? `<p>要讓他少玩 1 關，還是多玩 1 關？（每張卡只能選一次）</p><div class="grid c3"><button data-adj="-1">−1 關</button><button data-adj="0" class="ghost">不動</button><button data-adj="1">+1 關</button></div>` : '<p class="muted">這張卡你已經調整過了</p>'}`;
     const btn = r.other && r.canAdjust ? "" : `<button id="closeres" class="gold" style="margin-top:12px;width:100%">好</button>`;
     return `<div class="modal"><div class="box">${body}${btn}</div></div>`;
@@ -1188,32 +1348,38 @@ function Player(room, root, embedded, defName) {
     qa("[data-k]").forEach(b => b.onclick = () => {
       const id = b.getAttribute("data-k"), k = b.getAttribute("data-kv");
       const cur = id === "w" ? wform.c[wform.slot] || "" : kp;
-      const nx = k === "DEL" ? cur.slice(0, -1) : cur.length < 4 ? cur + k : cur;
-      if (id === "w") { wform.c[wform.slot] = nx; wform.err = ""; if (nx.length === 4 && wform.slot < (V.gnome ? 2 : 0)) wform.slot++; } else kp = nx;
+      const nx = k === "DEL" ? cur.slice(0, -1) : cur.length < CODE_LEN ? cur + k : cur;
+      if (id === "w") { wform.c[wform.slot] = nx; wform.err = ""; if (nx.length === CODE_LEN && wform.slot < (V.gnome ? 1 : 0)) wform.slot++; } else kp = nx;
       render();
     });
+    qa("[data-found]").forEach(b => b.onclick = () => { foundMode = b.getAttribute("data-found"); render(); });
     qa("[data-ws]").forEach(b => b.onclick = () => { wform.slot = +b.getAttribute("data-ws"); render(); });
-    const ws = q("#wsub"); if (ws) ws.onclick = () => { wform.sent = true; send({ t: "code", code: wform.c[0], fakes: V.gnome ? wform.c.slice(1, 3) : [] }); render(); };
+    const ws = q("#wsub"); if (ws) ws.onclick = () => { wform.sent = true; send({ t: "code", code: wform.c[0], fakes: V.gnome ? wform.c.slice(1, 2) : [] }); render(); };
     const we = q("#wedit"); if (we) we.onclick = () => { wform.edit = true; wform.c = [V.code || "", (V.fakes || [])[0] || "", (V.fakes || [])[1] || ""]; wform.slot = 0; render(); };
     qa("[data-adj]").forEach(b => b.onclick = () => { const d = +b.getAttribute("data-adj"); if (d) send({ t: "adjust", code: result.code, d }); result = null; render(); });
-    qa("[data-sv]").forEach(b => b.onclick = () => send({ t: "svote", target: b.getAttribute("data-sv") }));
-    qa("[data-sp]").forEach(b => b.onclick = () => { b.disabled = true; send({ t: "spick", target: b.getAttribute("data-sp") || null }); });
+    const fp = q("#fakeplace"); if (fp) fp.onclick = () => { fp.disabled=true; send({t:"fakeplace"}); };
     const dw = q("#dwrap"); if (dw) dw.appendChild(drawEl());
     qa("[data-col]").forEach(b => b.onclick = () => { drawCol = b.getAttribute("data-col"); render(); });
-    const dc = q("#dclr"); if (dc) dc.onclick = () => { const g = drawEl().getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 600, 600); };
-    const dv = q("#dsave"); if (dv) dv.onclick = () => { send({ t: "draw", data: drawEl().toDataURL("image/jpeg", 0.7) }); dv.disabled = true; dv.textContent = "存檔中…"; };
-    qa("[data-z]").forEach(b => b.onclick = () => { hideZone = b.getAttribute("data-z"); render(); });
+    const dc = q("#dclr"); if (dc) dc.onclick = () => { const g = drawEl().getContext("2d"); g.clearRect(0, 0, DRAW_W, DRAW_H); };
+    const dv = q("#dsave"); if (dv) dv.onclick = () => { send({ t: "draw", data: drawEl().toDataURL("image/png") }); dv.disabled = true; dv.textContent = "存檔中…"; };
     const hp = q("#hpf"); if (hp) hp.onchange = async e => { const f = e.target.files[0]; if (!f) return; try { hidePhoto = await shrink(f, 720, 0.7); } catch (x) {} render(); };
-    const ho = q("#hidok"); if (ho) ho.onclick = () => { hideSent = true; send({ t: "hid", zone: hideZone, photo: hidePhoto }); ho.disabled = true; ho.textContent = "傳送中…"; };
+    const ho = q("#hidok"); if (ho) ho.onclick = () => { hideSent = true; send({ t: "hid", photo: hidePhoto }); ho.disabled = true; ho.textContent = "傳送中…"; };
+    qa("[data-practice]").forEach(b => b.onclick = () => {
+      const cp = V.practice?.[b.getAttribute("data-practice")];
+      if (!codeOk(cp) || waitTry || waitHint || captcha) return;
+      kp = cp; render(); root.querySelector("#chk")?.focus({preventScroll:true});
+    });
+    const hpplay = q("#hintplay");
+    if (hpplay) hpplay.onclick = () => { waitHint = true; send({ t:"hintstart" }); render(); setTimeout(()=>{ if(waitHint){ waitHint=false; render(); } },6000); };
     const ck = q("#chk"); if (ck) ck.onclick = () => { if (!codeOk(kp)) return; waitTry = true; send({ t: "try", code: kp }); render(); setTimeout(() => { if (waitTry) { waitTry = false; note = "連線有點慢，再按一次"; render(); } }, 6000); };
     if (captcha) bindCaptcha();
-    qa("[data-g]").forEach(el => el.onchange = () => { gform[el.getAttribute("data-g")] = el.value; el.blur(); render(); });
-    const gs = q("#gsub"); if (gs) gs.onclick = () => { const g = {}; Object.keys(gform).forEach(k => { if (gform[k]) g[k] = gform[k]; }); send({ t: "guess", guess: g }); gEdit = false; gs.disabled = true; gs.textContent = "送出中…"; };
+    qa("[data-g]").forEach(el => el.onchange = () => { gform[el.getAttribute("data-g")] = el.value; el.blur(); send({ t: "guess", guess: gform }); render(); });
+
     qa("[data-v]").forEach(el => el.onchange = () => { vform[el.getAttribute("data-v")] = el.value; el.blur(); render(); });
     qa("[data-sat]").forEach(b => b.onclick = () => { vform.sat = Number(b.getAttribute("data-sat")); render(); });
     const vs = q("#vsub"); if (vs) vs.onclick = () => { send({ t: "vote", best: vform.best, absurd: vform.absurd, sat: vform.sat }); vEdit = false; vs.disabled = true; vs.textContent = "送出中…"; };
     const ve = q("#vedit"); if (ve) ve.onclick = () => { vEdit = true; vform = Object.assign({}, V.mine); render(); };
-    const ge = q("#gedit"); if (ge) ge.onclick = () => { gEdit = true; gform = Object.assign({}, V.mine || {}); render(); };
+
     const cr = q("#closeres"); if (cr) cr.onclick = () => { result = null; render(); };
   }
   // ---------- 小遊戲（暫用「我不是機器人」關卡）----------
@@ -1223,18 +1389,19 @@ function Player(room, root, embedded, defName) {
   const CAP_OK = ["嗯……你應該不是機器人", "機器人才不會這麼認真", "多比點點頭", "還差一點就相信你了", "好啦好啦"];
   const CAP_COLORS = ["#c8243a", "#2f8a5c", "#3b6fb0", "#8a4fb5", "#b8741a", "#222"];
   function dobbyPic() { const src = [CUSTOM.want, CUSTOM.free].filter(Boolean); return src.length ? `<img src="${src[rnd(src.length)]}" alt="多比" draggable="false">` : FREE_ART; }
-  function capGrid() { const idx = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 3 + rnd(2)); return [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => idx.includes(i) ? { d: true, html: dobbyPic() } : { d: false, html: CAP_DECOY[rnd(CAP_DECOY.length)] }); }
+  function capGrid() { const idx = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 4); return [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => idx.includes(i) ? { d: true, html: dobbyPic() } : { d: false, html: CAP_DECOY[rnd(CAP_DECOY.length)] }); }
   function capWord() {
     const letters = "DOBBY".split("").map(ch => ({ ch: rnd(2) ? ch : ch.toLowerCase(), rot: rnd(60) - 30, size: 30 + rnd(22), dy: rnd(16) - 8, col: CAP_COLORS[rnd(CAP_COLORS.length)], skew: rnd(30) - 15 }));
     const lines = [0, 1, 2].map(() => ({ y1: 10 + rnd(80), y2: 10 + rnd(80), col: CAP_COLORS[rnd(CAP_COLORS.length)] }));
     return { letters, lines };
   }
   function miniSeq(n) { let out = []; while (out.length < n) out = out.concat(shuffle(Array.from({ length: MINI_N }, (_, i) => i))); return out.slice(0, n); }
-  function startCaptcha(code, levels) { const n = Math.max(LV_MIN, Math.min(LV_MAX, Number(levels) || LV_DEF)); captcha = { step: 0, code, seq: miniSeq(n), msg: "", ok: false, grid: capGrid(), pick: new Set(), pic: dobbyPic(), word: capWord() }; render(); }
+  function startCaptcha(code, levels, kind = "check") { const n = Math.max(LV_MIN, Math.min(LV_MAX, Number(levels) || LV_DEF)); captcha = { step: 0, code, kind, seq: miniSeq(n), msg: "", ok: false, grid: capGrid(), memory: "ready", pick: new Set(), pic: dobbyPic(), word: capWord() }; render(); }
   function capPass() {
     const C = captcha; C.step++; C.msg = CAP_OK[rnd(CAP_OK.length)]; C.ok = true;
-    if (C.step < C.seq.length) { C.grid = capGrid(); C.pick = new Set(); C.word = capWord(); C.pic = dobbyPic(); render(); return; }
+    if (C.step < C.seq.length) { C.grid = capGrid(); C.memory = "ready"; C.pick = new Set(); C.word = capWord(); C.pic = dobbyPic(); render(); return; }
     captcha = null;
+    if (C.kind === "hint") { send({t:"hintdone"}); render(); return; }
     send({ t: "check", code: C.code });
     render();
     const ck = root.querySelector("#chk"); if (ck) { ck.disabled = true; ck.textContent = "檢查中…"; }
@@ -1243,18 +1410,43 @@ function Player(room, root, embedded, defName) {
   function captchaModal() {
     const C = captcha, ty = C.seq[C.step];
     let body = "";
-    if (ty === 0) body = `<div class="cap-q">請選出所有有<b>多比</b>的格子</div><div class="cap-grid">${C.grid.map((c, i) => `<button class="cap-cell ${C.pick.has(i) ? "on" : ""}" data-cap="${i}">${c.html}</button>`).join("")}</div><button id="capok" class="gold bigbtn">驗證</button>`;
+    if (ty === 0) {
+      const glimpse = C.memory === "peek", selecting = C.memory === "select";
+      const label = glimpse ? "記住 4 個多比的位置" : selecting ? "選出剛剛有多比的 4 格" : "先看 3 秒，蓋住後選出 4 個多比的位置";
+      body = `<div class="cap-q" aria-live="polite">${label}</div><div class="cap-grid memory-grid">${C.grid.map((c,i)=>`<button class="cap-cell ${C.pick.has(i) ? "on" : ""}" data-cap="${i}" aria-label="第 ${i+1} 格${glimpse ? (c.d ? "，多比" : "，不是多比") : ""}" aria-pressed="${C.pick.has(i)}" ${selecting ? "" : "disabled"}>${glimpse ? c.html : "<span aria-hidden='true'>?</span>"}</button>`).join("")}</div>
+        ${C.memory === "ready" ? '<button id="memstart" class="gold bigbtn">開始記位置</button>' : selecting ? `<button id="capok" class="gold bigbtn" ${C.pick.size===4 ? "" : "disabled"}>確認答案</button>` : '<div class="lbl">3 秒後蓋住</div>'}`;
+    }
     else if (ty === 1) body = `<div class="cap-q">把襪子拖到<b>多比手上</b></div><div class="cap-drag" id="capdrag"><div class="cap-dobby">${C.pic}</div><div class="cap-hand" id="caphand">✋</div><div class="cap-sock" id="capsock">🧦</div></div>`;
     else if (ty === 2) body = `<div class="cap-q">按住圈圈 <b>3 秒</b>，放開就重來</div><div class="cap-hold" id="caphold"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle id="capring" cx="60" cy="60" r="52" class="fg" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><span id="caphtxt">按住</span></div>`;
     else body = `<div class="cap-q">請輸入下面的字</div><div class="cap-word"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${C.word.lines.map(l => `<line x1="0" y1="${l.y1}" x2="100" y2="${l.y2}" stroke="${l.col}" stroke-width="1.2" opacity=".6"/>`).join("")}</svg>${C.word.letters.map(l => `<span style="color:${l.col};font-size:${l.size}px;transform:translateY(${l.dy}px) rotate(${l.rot}deg) skewX(${l.skew}deg)">${l.ch}</span>`).join("")}</div><input id="captxt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="看到什麼就打什麼"><button id="capok" class="gold bigbtn">驗證</button>`;
-    return `<div class="modal"><div class="cap"><div class="cap-hd"><span>🎮 小遊戲：${esc(C.code)}</span><span>${C.step + 1} / ${C.seq.length} <button class="cap-x" id="capx">取消</button></span></div><div class="cap-msg ${C.ok ? "ok" : ""}">${esc(C.msg)}</div>${body}</div></div>`;
+    return `<div class="modal"><div class="cap"><div class="cap-hd"><span>${C.kind === "hint" ? "🎁 一碼線索小遊戲" : "🎮 驗證卡號小遊戲"}</span><span>${C.step + 1} / ${C.seq.length} <button class="cap-x" id="capx">取消</button></span></div><div class="cap-msg ${C.ok ? "ok" : ""}">${esc(C.msg)}</div>${body}</div></div>`;
   }
   function bindCaptcha() {
     const C = captcha, q = s => root.querySelector(s), ty = C.seq[C.step];
     q("#capx").onclick = () => { captcha = null; render(); };
     if (ty === 0) {
-      root.querySelectorAll("[data-cap]").forEach(b => b.onclick = () => { const i = +b.dataset.cap; if (C.pick.has(i)) C.pick.delete(i); else C.pick.add(i); b.classList.toggle("on", C.pick.has(i)); });
-      q("#capok").onclick = () => { const ok = C.grid.every((c, i) => c.d === C.pick.has(i)); if (ok) capPass(); else { C.grid = capGrid(); C.pick = new Set(); capFail("有漏掉或選錯喔，換一組再來"); } };
+      const start = q("#memstart");
+      if (start) start.onclick = () => {
+        const step = C.step;
+        C.memory = "peek"; C.msg = ""; render();
+        setTimeout(() => {
+          if (captcha !== C || C.step !== step || C.memory !== "peek") return;
+          C.memory = "select"; render();
+          root.querySelector("[data-cap]")?.focus({preventScroll:true});
+        }, 3000);
+      };
+      if (C.memory === "select") {
+        root.querySelectorAll("[data-cap]").forEach(b => b.onclick = () => {
+          const i = +b.getAttribute("data-cap");
+          if (C.pick.has(i)) C.pick.delete(i); else if (C.pick.size < 4) C.pick.add(i);
+          b.classList.toggle("on",C.pick.has(i)); b.setAttribute("aria-pressed",String(C.pick.has(i)));
+          q("#capok").disabled = C.pick.size !== 4;
+        });
+        q("#capok").onclick = () => {
+          if (C.grid.every((c,i)=>c.d===C.pick.has(i))) capPass();
+          else { C.grid=capGrid(); C.pick=new Set(); C.memory="ready"; capFail("位置不對，換一組再試。"); }
+        };
+      }
     } else if (ty === 1) {
       const box = q("#capdrag"), sock = q("#capsock"), hand = q("#caphand");
       let off = null;
@@ -1285,20 +1477,22 @@ function Player(room, root, embedded, defName) {
     }
   }
   function drawPad() {
-    return `<div class="card"><b>🎨 小畫家：畫你想對小主人說的話，或是圖</b><div class="lbl">畫好先存著，送禮物時才投影出來</div><div id="dwrap" style="margin-top:6px"></div>
-      <div class="row" style="margin-top:6px;gap:6px">${[["#222", "黑"], ["#c8243a", "紅"], ["#2f8a5c", "綠"], ["#3b6fb0", "藍"], ["#fff", "橡皮擦"]].map(([c, n]) => `<button data-col="${c}" class="${drawCol === c ? "on" : ""}" style="padding:6px 10px">${n}</button>`).join("")}<button id="dclr" class="ghost" style="padding:6px 10px">清除</button></div>
+    return `<div class="card"><b>🎨 在照片上幫多比加點東西</b><div class="lbl">可以在多比手上畫襪子或別的東西。橫放手機會更好畫；儲存後，輪到你頒獎才展示。</div>${note ? `<div class="lbl" role="status">${esc(note)}</div>` : ""}<div id="dwrap" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:6px;gap:6px">${[["#ffe29c", "淺金"], ["#fff8e8", "米白"], ["#222", "黑"], ["#c8243a", "紅"], ["#2f8a5c", "綠"], ["#3b6fb0", "藍"], ["erase", "橡皮擦"]].map(([c, n]) => `<button data-col="${c}" class="${drawCol === c ? "on" : ""}" style="padding:6px 10px">${n}</button>`).join("")}<button id="dclr" class="ghost" style="padding:6px 10px">清除</button></div>
       <button id="dsave" class="gold bigbtn" style="margin-top:8px">${V.drew ? "更新畫作" : "存起來"}</button></div>`;
   }
   function drawEl() {
     if (drawC) return drawC;
-    const c = document.createElement("canvas"); c.width = c.height = 600;
+    const c = document.createElement("canvas"); c.width = DRAW_W; c.height = DRAW_H;
     c.style.cssText = "width:100%;background:#fff;border-radius:10px;touch-action:none;display:block";
-    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 600, 600); g.lineCap = g.lineJoin = "round";
+    const g = c.getContext("2d"); g.clearRect(0, 0, DRAW_W, DRAW_H); g.lineCap = g.lineJoin = "round";
     let last = null;
-    const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 600 / r.height]; };
+    const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * DRAW_W / r.width, (e.clientY - r.top) * DRAW_H / r.height]; };
     c.onpointerdown = e => { last = pt(e); try { c.setPointerCapture(e.pointerId); } catch (x) {} };
-    c.onpointermove = e => { if (!last) return; const p = pt(e); g.strokeStyle = drawCol; g.lineWidth = drawCol === "#fff" ? 30 : 8; g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; };
+    c.onpointermove = e => { if (!last) return; const p = pt(e); g.globalCompositeOperation = drawCol === "erase" ? "destination-out" : "source-over"; g.strokeStyle = drawCol === "erase" ? "#000" : drawCol; g.lineWidth = drawCol === "erase" ? 30 : 8; g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; };
     c.onpointerup = c.onpointercancel = () => { last = null; };
+    c.classList.add("dobby-drawing");
+    if (V.art) { const art = new Image(); art.onload=()=>{g.save();g.globalCompositeOperation="destination-over";const scale = Math.min(DRAW_W / art.naturalWidth, DRAW_H / art.naturalHeight); const aw = art.naturalWidth * scale, ah = art.naturalHeight * scale; if (aw && ah) g.drawImage(art,(DRAW_W-aw)/2,(DRAW_H-ah)/2,aw,ah);g.restore();}; art.src=V.art; }
     return (drawC = c);
   }
 }
