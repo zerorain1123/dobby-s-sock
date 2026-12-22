@@ -523,7 +523,7 @@ const HIDE_GUIDE = '<div class="hide-guide"><figure><img src="hide-example.svg#g
 const PHASE_RULES = {
   setup: [`<div class="sl-t">選你的小主人</div><div class="sl-p">用手機填，先別讓旁人看到。</div>`],
   cards: [`<div class="sl-t">登記道具卡</div><div class="sl-p">每人一個信封，裡面兩張卡。照自己手機的指示登記，7 分鐘。<br>別讓別人看到你用了哪張。</div>`],
-  hide: [`<div class="sl-t">分批藏卡</div><div class="sl-p">卡片至少一半能用肉眼看到。</div>${HIDE_GUIDE}`],
+  hide: [`<div class="sl-t">分批藏卡</div><div class="sl-p">卡片至少一半能用肉眼看到。撐越久分數越高，沒人找到只剩 +1。</div>${HIDE_GUIDE}`],
   search: [`<div class="sl-t">去找小主人的卡</div><div class="sl-p">手機寫「有 4 個 2」，就找數得到四個 2 的卡。<br>很多卡長得很像！先在手機玩一關揭開一碼，再比對。<br>小心 2 張矮地精的假卡，上當會送他分數。</div><div class="muted">2 分鐘內 +10・4 分鐘內 +7・7 分鐘內 +5・之後 +3。只能走，不要跑。</div>`],
   free: [`<div class="sl-t">交換禮物與襪子</div><div class="sl-p">小天使送禮，主人親手回送一雙襪子。</div>`],
   vote: [`<div class="sl-t">禮物投票</div><div class="sl-p">在手機評分，選最荒謬、最用心的禮物。</div>`]
@@ -709,12 +709,13 @@ function Host(root) {
     }
     if (["hintstart","hintdone"].includes(m.t) && S.phase === "search" && p.foundAt == null && !Number.isInteger(p.hintPos) && codeOk(P(p.master)?.code)) {
       if (m.t === "hintstart") { p.hintPending = true; send(pid, { t:"hintgame" }); return; }
-      if (p.hintPending) { p.hintPending = false; p.hintPos = rnd(CODE_LEN); changed(); }
+      if (p.hintPending) { p.hintPending = false; p.hintPos = bestHint(p); changed(); }
       return;
     }
     if (m.t === "try" && S.phase === "search") {
       const code = String(m.code || "").toUpperCase(); if (!codeOk(code)) return;
       if (fakeTried(pid, code)) { send(pid, { t: "checkres", code, repeatFake: true }); return; }
+      if (p.code === code || (p.fakes || []).includes(code)) { send(pid, { t: "checkres", code, [p.code === code ? "self" : "selfFake"]: true }); return; }
       send(pid, { t: "tryres", code, levels: levelsOf(code) }); return;
     }
     if (m.t === "check" && S.phase === "search") { doCheck(p, String(m.code || "").toUpperCase()); return; }
@@ -783,6 +784,15 @@ function Host(root) {
     const bad = sure ? -1 : all.findIndex(deckProblem);
     if (bad >= 0) return "⚠️ " + (fk.length ? (bad ? "假卡：" : "真卡：") : "") + deckProblem(all[bad]) + "。確定沒打錯就再按一次送出。";
     p.code = real; p.fakes = fk; p.confirmed = true; return "";
+  }
+  // 額外線索挑「最多張長得像的真卡在這一位不同」的位置；假卡不算在內，不然會洩漏假卡
+  function bestHint(p) {
+    const mine = P(p.master).code, first = c => JSON.stringify(digitClues(c, 0));
+    const alike = S.players.filter(x => x.code && x.code !== mine && first(x.code) === first(mine)).map(x => x.code);
+    const score = i => alike.filter(c => c[i] !== mine[i]).length;
+    const top = Math.max(...Array.from(mine, (_, i) => score(i)));
+    const pool = Array.from(mine, (_, i) => i).filter(i => i > 0 && score(i) === top);
+    return pool.length ? pool[rnd(pool.length)] : rnd(CODE_LEN);
   }
   const levelsOf = code => S.levels[code] || LV_DEF;
   const ownerOf = code => S.players.find(x => x.code === code);
@@ -956,6 +966,7 @@ function Host(root) {
       const clueStage = e >= c[3] ? 3 : e >= c[2] ? 2 : e >= c[1] ? 1 : 0;
       v.clue = { digits: digitClues(tc, clueStage), noCode: !tc,
         revealed: codeOk(tc) && Number.isInteger(p.hintPos) ? { pos: p.hintPos + 1, digit: tc[p.hintPos] } : null, photoReady: e >= c[3], photo: e >= c[3] && tc ? (S.photos[m.pid] || null) : null };
+      v.deckOnly = S.players.every(x => [x.code].concat(x.fakes || []).every(k => !k || DECK.includes(k)));
       v.next = c.find(x => x > e); v.next = v.next != null ? v.next - e : null;
       v.freed = p.foundAt != null; v.drew = !!S.draws[pid];
       if (MODE === "local") {
@@ -1082,7 +1093,7 @@ function Host(root) {
     } else if (ph === "cards") {
       const left = S.players.filter(x => !x.confirmed).length;
       h += header("✍️ 登記道具卡", `用手機登記卡號（7 分鐘，還有 ${left} 人）`);
-      h += `<div class="card">${people(x => x.confirmed)}</div><div class="card big">信封裡有兩張道具卡，<b>照手機指示登記</b>。沒用到的那張收進口袋，別讓別人看到。不要使用真信用卡。</div>${now() >= S.cardEnd ? missingCardsNote() : ""}
+      h += `<div class="card">${people(x => x.confirmed)}</div><div class="card big">信封裡有兩張道具卡，<b>照手機指示登記</b>。沒用到的那張是備用的，收進口袋，別讓別人看到。不要使用真信用卡。</div>${now() >= S.cardEnd ? missingCardsNote() : ""}
       <button id="tohide" class="gold big" ${left && now() < S.cardEnd ? "disabled" : ""}>${cardButtonText(left)}</button>`;
     } else if (ph === "hide") {
       const st = S.steps[S.stepIdx];
@@ -1157,7 +1168,7 @@ function Host(root) {
       } else {
         const pod = [rs.find(r => r.rank === 2), rs.find(r => r.rank === 1), rs.find(r => r.rank === 3)];
         h += `<div class="podium">${pod.map((r, i) => r ? `<div class="pd pd${[2, 1, 3][i]}"><img src="${esc(r.p.avatar)}" alt=""><div class="big">${esc(r.p.name)}</div><div>${r.total} 分</div><div class="blk">${["🥈", "🥇", "🥉"][i]}</div></div>` : "<div></div>").join("")}</div>
-        <div class="card"><table><tr><th>名次</th><th>玩家</th><th class="num">遊戲</th><th class="num">猜禮物</th><th class="num">總分</th></tr>${rs.map(r => `<tr><td>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.sock}</td><td class="num">${r.guess}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
+        <div class="card"><table><tr><th>名次</th><th>玩家</th><th class="num">遊戲</th><th class="num">猜禮物</th><th class="num">總分</th></tr><tr><td colspan="5" class="muted">同分時，先找到卡的人排前面。</td></tr>${rs.map(r => `<tr><td>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.sock}</td><td class="num">${r.guess}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
         <button id="aprev" class="ghost">← 上一位</button> ${S.revealGnomes ? '<button id="anext" class="gold big">🍄 矮地精現形</button>' : '<button id="tofree" class="gold big">下一步：送禮物</button>'}`;
       }
     }
@@ -1252,7 +1263,7 @@ function Player(room, root, embedded, defName) {
   let V = null, lastJson = "", avatar = store.getItem("sock-avatar") || null, joined = false;
   let gform = null, vform = null, vEdit = false;
   let form = { master: null, ht: "" }, note = "", drawC = null, drawCol = "#ffe29c", hidePhoto = null, hideSent = false;
-  let result = null, recvAt = 0, kp = "", waitTry = false, waitHint = false, foundMode = "";
+  let result = null, recvAt = 0, kp = "", askTry = false, waitTry = false, waitHint = false, foundMode = "";
   let wform = { c: ["", "", ""], slot: 0, err: "", ask: false, sent: false, edit: false }; // 登記道具卡：c[0] 真暗號，矮地精另外 c[1]、c[2] 假暗號
   let captcha = null; // 小遊戲：找卡時輸入暗號後要先玩完（關數由主控決定）
   const status = (ok, t) => { if (!embedded) showStatus(ok, t); };
@@ -1379,7 +1390,7 @@ function Player(room, root, embedded, defName) {
         <div class="card">把剛登記的道具卡${V.fakes && V.fakes.length ? "（真假共 2 張）" : ""}留在手邊，等一下分批藏。</div>${gn}
         <button id="wedit" class="ghost bigbtn">改卡號</button>`;
       const n = V.gnome ? 2 : 1, labels = ["我的卡號", "假卡號"], cur = wform.c[wform.slot] || "", short = wform.c.slice(0, n).findIndex(c => !codeOk(c));
-      return `${V.phase === "cards" ? "" : '<div class="card" style="background:#5a3d10">⚠️ 你還沒登記好卡號，現在補也來得及。</div>'}${gn}<div class="card"><div class="row"><b>💳 登記道具卡</b><span class="timer" id="ptimer"></span></div><div class="lbl">${V.gnome ? "信封裡兩張卡：一張當真卡、一張當假卡，兩張都要輸入。" : "信封裡兩張卡：挑一張輸入，另一張收進口袋，別讓人看到。"}輸入後和卡片核對一次。</div>
+      return `${V.phase === "cards" ? "" : '<div class="card" style="background:#5a3d10">⚠️ 你還沒登記好卡號，現在補也來得及。</div>'}${gn}<div class="card"><div class="row"><b>💳 登記道具卡</b><span class="timer" id="ptimer"></span></div><div class="lbl">${V.gnome ? "信封裡兩張卡：一張當真卡、一張當假卡，兩張都要輸入。" : "信封裡兩張卡：挑一張輸入。另一張是備用的，整場用不到，收進口袋別讓人看到。"}輸入後和卡片核對一次。</div>
         ${n > 1 ? `<div class="grid c3" style="margin:6px 0">${labels.slice(0, n).map((l, i) => `<button data-ws="${i}" class="${wform.slot === i ? "on" : ""}" style="font-size:14px;padding:8px 2px">${l}<br><b>${esc(codeGroups(wform.c[i]) || "尚未輸入")}</b></button>`).join("")}</div>` : ""}
         ${keypad("w", cur)}
         ${wform.err ? `<p style="color:var(--red2)">${esc(wform.err)}</p>` : ""}
@@ -1409,8 +1420,8 @@ function Player(room, root, embedded, defName) {
       let x = "";
       if (!V.freed && !c.noCode) {
         h += c.revealed
-          ? `<div class="card hint-reveal">🎁 你的額外線索：<b>第 ${c.revealed.pos} 位是 ${esc(c.revealed.digit)}</b></div>`
-          : `<div class="card"><button class="gold" id="hintplay" ${waitHint || waitTry ? "disabled" : ""}>${waitHint ? "準備中…" : "🎁 玩一關，揭開卡號其中一位"}</button><div class="lbl">很多卡的數字很像，這一位最能分辨。每人一次，只給你看，不加分。</div></div>`;
+          ? `<div class="card hint-reveal">🎁 你的額外線索：<b>第 ${c.revealed.pos} 位是 ${esc(c.revealed.digit)}</b><div class="lbl" style="font:700 16px/1.4 ui-monospace,monospace">${codeGroups("・".repeat(c.revealed.pos - 1) + c.revealed.digit + "・".repeat(CODE_LEN - c.revealed.pos))}（從左邊數）</div></div>`
+          : `<div class="card"><button class="gold" id="hintplay" ${waitHint || waitTry ? "disabled" : ""}>${waitHint ? "準備中…" : "🎁 玩一關，揭開卡號其中一位"}</button><div class="lbl">能排除很多長得像的卡。每人一次，只給你看，不加分。</div></div>`;
       }
       if (c.photoReady && !V.freed && !c.noCode) x += c.photo ? `<div class="card"><b>📷 藏點照片</b><div class="lbl">只有你看得到。去照片裡的位置找實體卡，再輸入卡號。</div><img style="display:block;width:100%;max-height:320px;object-fit:contain;margin-top:8px" src="${esc(c.photo)}" alt="小主人的卡片藏點"></div>` : '<div class="card">這張卡沒有藏點照片，找不到可請主控給提示。</div>';
       if (V.freed) x += `<div class="card"><div>接下來你想做什麼？</div><div class="row found-choices"><button class="${foundMode === "search" ? "gold" : "ghost"}" data-found="search">繼續找</button><button class="${foundMode === "draw" ? "gold" : "ghost"}" data-found="draw">回去畫畫</button></div></div>`;
@@ -1418,7 +1429,7 @@ function Player(room, root, embedded, defName) {
       if (V.freed && foundMode !== "search") return h + x;
       const practice = V.practice && (V.practice.correct || V.practice.other)
         ? `<div class="card"><b>🧪 彩排專用</b><div class="lbl">先帶入別人的卡，過關就能加減關；再帶入正確的卡練習找到。只帶入號碼，不會直接過關。</div><div class="row">${V.practice.other ? '<button class="ghost" data-practice="other">帶入別人的卡號</button>' : ""}${V.practice.correct ? '<button class="ghost" data-practice="correct">帶入正確卡號</button>' : ""}</div></div>` : "";
-      return h + practice + `<div class="card"><b>找到可疑的卡？輸入卡上的 16 位數字</b>${keypad("s", kp)}<button id="chk" class="gold bigbtn" style="margin-top:10px" ${codeOk(kp) && !waitTry && !waitHint ? "" : "disabled"}>${waitTry ? "準備小遊戲…" : codeOk(kp) ? "送出卡號，開始小遊戲" : "請輸入 16 位數字"}</button></div>` + x;
+      return h + practice + `<div class="card"><b>找到可疑的卡？輸入卡上的 16 位數字</b>${keypad("s", kp)}${askTry ? `<p style="color:var(--gold2)">⚠️ ${esc(deckProblem(kp))}。</p>` : ""}<button id="chk" class="gold bigbtn" style="margin-top:10px" ${codeOk(kp) && !waitTry && !waitHint ? "" : "disabled"}>${waitTry ? "準備小遊戲…" : askTry ? "核對過了，照這個號碼送出" : codeOk(kp) ? "送出卡號，開始小遊戲" : "請輸入 16 位數字"}</button></div>` + x;
   }
   function laterHtml(ph) {
     if (ph === "special") {
@@ -1450,7 +1461,7 @@ function Player(room, root, embedded, defName) {
     if (r.repeatFake) body = `<div class="big">這張假卡你已經試過了</div><p class="muted">不用再玩小遊戲，也不會再加分。</p>`;
     else if (r.fake) body = `<div class="huge">🍄</div><div class="big">這是假卡！</div><p class="muted">被矮地精騙了，把卡放回原處</p>`;
     else if (r.selfFake) body = `<div class="big">這是你自己的假卡 😏</div><p class="muted">放回去，繼續騙人</p>`;
-    else if (r.none) body = `<div class="big">❓ 沒有這個卡號</div><p class="muted">先和卡片核對有沒有打錯。沒打錯的話，這張卡還沒啟用，放回原處。</p>`;
+    else if (r.none) body = `<div class="big">❓ 沒有這個卡號</div><p>你輸入的是<br><b>${esc(codeGroups(r.code))}</b></p><p class="muted">請和卡片核對。都對的話，這張卡沒登記或還沒啟用，放回原處。</p>`;
     else if (r.self) body = `<div class="big">這是你自己的卡 😆</div><p class="muted">把它放回去吧</p>`;
     else if (r.match) body = `<img class="av big" src="${esc(r.avatar)}" alt=""><div class="huge">找到了！🧦</div><p>${r.again ? "你已經找過這張了。" : `是小主人 <b>${esc(r.name)}</b> 的卡！`}<br>帶卡到中間，<b>襪子隨便挑一雙</b>。<br>你可以繼續找，也可以回去畫畫。</p>`;
     else body = `<div class="big">這不是你小主人的卡</div><p class="muted">把卡放回原處。找這張卡的人現在要玩 ${r.levels} 關。</p>${r.canAdjust ? `<p>要讓他少玩 1 關，還是多玩 1 關？（每張卡只能選一次）</p><div class="grid c3"><button data-adj="-1">−1 關</button><button data-adj="0" class="ghost">不動</button><button data-adj="1">+1 關</button></div>` : '<p class="muted">這張卡你已經調整過了</p>'}`;
@@ -1474,7 +1485,7 @@ function Player(room, root, embedded, defName) {
       const id = b.getAttribute("data-k"), k = b.getAttribute("data-kv");
       const cur = id === "w" ? wform.c[wform.slot] || "" : kp;
       const nx = k === "DEL" ? cur.slice(0, -1) : cur.length < CODE_LEN ? cur + k : cur;
-      if (id === "w") { wform.c[wform.slot] = nx; wform.err = ""; wform.ask = false; if (nx.length === CODE_LEN && wform.slot < (V.gnome ? 1 : 0)) wform.slot++; } else kp = nx;
+      askTry = false; if (id === "w") { wform.c[wform.slot] = nx; wform.err = ""; wform.ask = false; if (nx.length === CODE_LEN && wform.slot < (V.gnome ? 1 : 0)) wform.slot++; } else kp = nx;
       render();
     });
     qa("[data-found]").forEach(b => b.onclick = () => { foundMode = b.getAttribute("data-found"); render(); });
@@ -1496,7 +1507,7 @@ function Player(room, root, embedded, defName) {
     });
     const hpplay = q("#hintplay");
     if (hpplay) hpplay.onclick = () => { waitHint = true; send({ t:"hintstart" }); render(); setTimeout(()=>{ if(waitHint){ waitHint=false; render(); } },6000); };
-    const ck = q("#chk"); if (ck) ck.onclick = () => { if (!codeOk(kp)) return; waitTry = true; send({ t: "try", code: kp }); render(); setTimeout(() => { if (waitTry) { waitTry = false; note = "連線有點慢，再按一次"; render(); } }, 6000); };
+    const ck = q("#chk"); if (ck) ck.onclick = () => { if (!codeOk(kp)) return; if (V.deckOnly && !askTry && deckProblem(kp)) { askTry = true; render(); return; } askTry = false; waitTry = true; send({ t: "try", code: kp }); render(); setTimeout(() => { if (waitTry) { waitTry = false; note = "連線有點慢，再按一次"; render(); } }, 6000); };
     if (captcha) bindCaptcha();
     qa("[data-g]").forEach(el => el.onchange = () => { gform[el.getAttribute("data-g")] = el.value; el.blur(); send({ t: "guess", guess: gform }); render(); });
 
