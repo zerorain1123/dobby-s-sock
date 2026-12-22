@@ -602,7 +602,7 @@ function landing() {
   document.getElementById("b3").onclick = printCards;
 }
 function printCards() {
-  const cell = c => `<div class="pcard" style="flex-direction:column;justify-content:center;gap:3mm"><div style="font-size:5mm">🧦 多比的襪子・聖誕道具卡</div><div style="font:800 8.4mm/1 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap">${codeGroups(c)}</div><div style="font-size:3.4mm">派對道具，不是付款卡</div></div>`;
+  const cell = c => `<div class="pcard" style="flex-direction:column;justify-content:center;gap:3mm"><div style="font-size:5mm">🧦 多比的襪子・聖誕道具卡</div><div style="font:800 7.2mm/1 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap">${codeGroups(c)}</div><div style="font-size:3.4mm">派對道具，不是付款卡</div></div>`;
   let h = '<div class="noprint center" style="padding:16px;color:#000"><button id="pgo" class="gold">列印</button> <button id="pbk" style="background:#444">返回</button><p>A4、實際大小（100%）、3 頁。沿虛線剪開，<b>同一列的兩張放進同一個信封</b>。</p></div>';
   for (let i = 0; i < DECK.length; i += 10) h += `<div class="sheet">${DECK.slice(i, i + 10).map(cell).join("")}</div>`;
   document.body.classList.add("print"); $app.innerHTML = h;
