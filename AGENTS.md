@@ -23,6 +23,7 @@
 - **素材**：
   - `story1.jpg`～`story6.jpg`：故事圖，已裁成畫框大小、圖裡沒有字（標題和說明由網頁文字顯示）。換圖時也不要在圖裡印字；有字的原圖在 git 紀錄 06f9e49。
   - `want.jpg`、`free.jpg`：原有多比圖；`angel-intro.png`、`dobby-socks-moment.png`、`dobby-thanks.png`：擁有者提供的介紹、畫板／自由及收尾圖。
+  - `dobby-is-free.mp3`：擁有者提供的送禮音效（原檔很小聲，已放大 18 dB）。用 `<audio>` 播放，不要改成 Web Audio，不然 iPhone 開靜音時會沒聲音。
   - `hide-example.svg`：藏卡正反例圖，圖裡不放字，說明寫在圖下。
 
 ## 絕對不能破的規則

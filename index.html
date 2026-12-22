@@ -213,7 +213,7 @@ button.gold:disabled{background:#e4d3b3;color:#6d5a40;box-shadow:none;opacity:1}
 button.green{background:var(--pine)}
 button.ghost,button.ghost:hover{background:transparent;color:inherit;border:2px solid currentColor;font-weight:700}
 button.ghost:disabled{opacity:.45}
-.bigbtn{min-height:56px;border-radius:18px}
+.bigbtn{min-height:56px;border-radius:18px}.sound-card #freesound{min-height:112px;font-size:28px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #rulesBtn{position:absolute;top:4px;right:clamp(10px,3vw,32px);bottom:auto;background:var(--cream);color:#8b1e30;border:0;min-height:34px;padding:2px 14px;font-size:16px;font-weight:400}
 .as-player #rulesBtn{display:none}
 
@@ -511,6 +511,21 @@ function freedomArt(ink, limit = 42) {
   return `<div class="award-art freedom-art" style="width:min(100%,900px,${width})"><img src="${SOCK_MOMENT}" alt=""><img class="award-ink" src="${esc(ink)}" alt="玩家畫好的多比"></div>`;
 }
 const wantArt = (h = "42vh") => CUSTOM.want ? imgTag(CUSTOM.want, h) : "";
+// ============ 送禮音效 ============
+// 有人拿到襪子那一步，每支手機都有按鈕可以播。用 <audio> 播放（iPhone 開靜音時，Web Audio 會沒聲音）；先整檔抓好，按下去才不會慢
+const FREE_SOUND = "dobby-is-free.mp3";
+let freeAudio = null;
+function loadFreeSound() {
+  if (freeAudio) return;
+  const a = freeAudio = new Audio(); a.preload = "auto"; a.src = FREE_SOUND;
+  if (typeof fetch !== "function") return;
+  fetch(FREE_SOUND).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { if (a.paused && !a.currentTime) a.src = URL.createObjectURL(b); }).catch(() => {});
+}
+function playFreeSound() { // 要在手指點按當下呼叫；連按就從頭播，不會疊在一起
+  loadFreeSound();
+  try { freeAudio.currentTime = 0; } catch (x) {}
+  const p = freeAudio.play(); return p && p.then ? p : Promise.resolve();
+}
 // ============ 故事與規則投影片 ============
 // 故事頁：把 story1.png（或 .jpg）、story2.png……放在和 index.html 同一層，就會依序播放；沒有的話用內建文字版
 let STORY_IMGS = [];
@@ -557,14 +572,14 @@ const PHASE_RULES = {
   setup: [`<div class="sl-t">選你的小主人</div><div class="sl-p">用手機填，先別讓旁人看到。</div>`],
   cards: [`<div class="sl-t">登記道具卡</div><div class="sl-p">每人一個信封，裡面兩張卡。照自己手機的指示登記，7 分鐘。<br>別讓別人看到你用了哪張。</div>`],
   hide: [`<div class="sl-t">分批藏卡</div><div class="sl-p">卡片至少一半能用肉眼看到。撐越久分數越高，沒人找到只剩 +1。</div>${HIDE_GUIDE}`],
-  search: [`<div class="sl-t">去找小主人的卡</div><div class="sl-p">手機寫「有 4 個 2」，就找數得到四個 2 的卡。<br>很多卡長得很像！先在手機玩一關揭開一碼，再比對。<br>小心 2 張矮地精的假卡，上當會送他分數。</div><div class="muted">2 分鐘內 +10・4 分鐘內 +7・7 分鐘內 +5・之後 +3。只能走，不要跑。</div>`],
+  search: [`<div class="sl-t">去找小主人的卡</div><div class="sl-p">手機寫「有 4 個 2」，就找數得到四個 2 的卡。<br>很多卡長得很像！<b>在手機玩小遊戲，提示卡號的一個數字</b>，再去比對。<br>小心 2 張矮地精的假卡，上當會送他分數。</div><div class="muted">2 分鐘內 +10・4 分鐘內 +7・7 分鐘內 +5・之後 +3。只能走，不要跑。</div>`],
   free: [`<div class="sl-t">交換禮物與襪子</div><div class="sl-p">小天使送禮，主人親手回送一雙襪子。</div>`],
   vote: [`<div class="sl-t">禮物投票</div><div class="sl-p">在手機評分，選最荒謬、最用心的禮物。</div>`]
 };
 const RULES = `<h2>🧦 多比的襪子・規則書</h2>
 <h3>設定與猜禮物</h3><ul><li>在手機上選已配好的小主人，填「如果你是多比，你覺得自己大概幾公分高？」</li><li>小天使依序介紹禮物，不說收禮人。手機可同時猜多份，自動儲存；同一收禮人只可選一次，收卷前可改。</li></ul>
 <h3>登記與藏卡</h3><ul><li>登記有 7 分鐘。每人拿一個信封，裡面兩張不同的 16 碼道具卡：一般玩家登記一張，另一張收進口袋；矮地精兩張都登記，一真一假。每個人都拿兩張，才看不出誰是矮地精。全員完成可以提早進入藏卡，時間到也不會自動切走；沒登記完的人，藏卡和找卡時仍可在自己手機補登記。11 人場準備 11 個信封、共 22 張卡，首頁可以列印，不用真信用卡。襪子放中央。</li><li>看手機通知分批藏，每批 90 秒。預備批藏時其他人趴長桌；其餘批次藏時另一批到廚房等。</li><li>不搬、不翻就能看到卡片至少一半。不可藏抽屜、櫃子、包包，不爬高、不碰電腦及文件。地下室、廚房、廁所不開放。</li><li>不分區，可以在主辦人開放的範圍藏卡、自由找。真卡藏好拍位置，不要拍到卡號。</li></ul>${HIDE_GUIDE}
-<h3>找卡（10 分鐘）</h3><ul><li>只能走。開場與第 2、4、7 分鐘給數字次數，不給順序；有幾張卡的數字故意很像，開場線索可能對到好幾張；第 7 分鐘給當事人藏點照片。</li><li>搜尋時可選擇玩一關線索小遊戲，過關後私下揭開目標卡號的其中一位（含位置），每人只解鎖一次，不加分。找到實體卡後，仍需要輸入卡號及過驗證小遊戲（預設 2 關）。別人的真卡可代加減 1 關，每人每張一次，最少 1 關、最多 5 關；卡放回原處。</li><li>拿小主人的卡回中央先挑一雙襪子。找到可繼續找或先畫畫，不用假裝。</li></ul>
+<h3>找卡（10 分鐘）</h3><ul><li>只能走。開場與第 2、4、7 分鐘給數字次數，不給順序；有幾張卡的數字故意很像，開場線索可能對到好幾張；第 7 分鐘給當事人藏點照片。</li><li><b>玩小遊戲，提示一個數字：</b>找卡時可以在手機玩一次，過關後會告訴你小主人的卡號第幾位是什麼數字。只給自己看，每人一次，不加分。找到實體卡後，仍需要輸入卡號及過驗證小遊戲（預設 2 關）。別人的真卡可代加減 1 關，每人每張一次，最少 1 關、最多 5 關；卡放回原處。</li><li>拿小主人的卡回中央先挑一雙襪子。找到可繼續找或先畫畫，不用假裝。</li></ul>
 <h3>矮地精</h3><ul><li>全場有兩位矮地精（4 人以下彩排只有一位），登記卡號時由手機私下通知，身分保密。</li><li>每位矮地精多登記 1 張假卡。從登記完到找卡結束前可自行決定何時藏，藏好按「啟用假卡」。也要露一半；真卡照批次藏。</li><li>假卡每騙到一名不同玩家 +4，最多 +16，自己不算。找到小主人的卡不加分，沒找到扣 8；沒有真卡藏匿獎勵，猜禮物照常計分。</li></ul>
 <h3>畫畫與計分</h3><ul><li>找卡結束約留 2 分鐘給大家畫畫，可替多比加帽子、衣服、配件或背景。畫完按儲存，輪到本人頒獎時才展示，也可略過。</li><li>一般玩家找卡：2 分鐘內 +10、4 分鐘內 +7、7 分鐘內 +5、之後 +3。藏卡依相同四個時段分別 +0、+2、+4、+6，沒被找出 +1。缺照片不給藏卡分。猜禮物每對一題預設 +2。</li><li>同分時，先找到卡的人排前面。排名從最後一名揭曉到第一名，頒獎後直接發禮物。</li></ul>
 <h3>送禮與投票</h3><ul><li>小天使送禮，主人親手回送一雙襪子，多比才自由。</li><li>評收到的禮物 1–5 分，再選最荒謬、最用心各一份；不投自己送的或收到的。原始票數會逐份公布。最好禮物獎每票乘收禮者滿意度，最荒謬每票乘（6 減滿意度）；沒評分視為 3。加權結果只決定禮物獎，不列入個人總分。</li></ul>`;
@@ -1454,8 +1469,8 @@ function Player(room, root, embedded, defName) {
       let x = "";
       if (!V.freed && !c.noCode) {
         h += c.revealed
-          ? `<div class="card hint-reveal">🎁 你的額外線索：<b>第 ${c.revealed.pos} 位是 ${esc(c.revealed.digit)}</b><div class="lbl"><span class="dots">${codeGroups("·".repeat(c.revealed.pos - 1) + c.revealed.digit + "·".repeat(CODE_LEN - c.revealed.pos))}</span>從左邊開始數。</div></div>`
-          : `<div class="card"><button class="gold" id="hintplay" ${waitHint || waitTry ? "disabled" : ""}>${waitHint ? "準備中…" : "🎁 玩一關，揭開卡號其中一位"}</button><div class="lbl">能排除很多長得像的卡。每人一次，只給你看，不加分。</div></div>`;
+          ? `<div class="card hint-reveal">🎁 小遊戲提示：<b>第 ${c.revealed.pos} 位是 ${esc(c.revealed.digit)}</b><div class="lbl"><span class="dots">${codeGroups("·".repeat(c.revealed.pos - 1) + c.revealed.digit + "·".repeat(CODE_LEN - c.revealed.pos))}</span>從左邊開始數。</div></div>`
+          : `<div class="card"><button class="gold" id="hintplay" ${waitHint || waitTry ? "disabled" : ""}>${waitHint ? "準備中…" : "🎁 玩小遊戲，提示一個數字"}</button><div class="lbl">過關後告訴你卡號第幾位是什麼，好排除長得像的卡。每人一次，不加分。</div></div>`;
       }
       if (c.photoReady && !V.freed && !c.noCode) x += c.photo ? `<div class="card"><b>📷 藏點照片</b><div class="lbl">只有你看得到。去照片裡的位置找實體卡，再輸入卡號。</div><img style="display:block;width:100%;max-height:320px;object-fit:contain;margin-top:8px" src="${esc(c.photo)}" alt="小主人的卡片藏點"></div>` : '<div class="card">這張卡沒有藏點照片，找不到可請主控給提示。</div>';
       if (V.freed) x += `<div class="card"><div>接下來你想做什麼？</div><div class="row found-choices"><button class="${foundMode === "search" ? "gold" : "ghost"}" data-found="search">繼續找</button><button class="${foundMode === "draw" ? "gold" : "ghost"}" data-found="draw">回去畫畫</button></div></div>`;
@@ -1478,16 +1493,20 @@ function Player(room, root, embedded, defName) {
     }
     if (ph === "award") return V.shown ? `<div class="card center"><div class="muted">🏆 頒獎</div><div class="huge">第 ${V.rank} 名</div><div class="big">${V.total} 分</div></div>` : `<div class="card center big">🏆 頒獎中，從最後一名開始公布……</div>`;
     if (ph === "free") {
+      if (V.gStep >= 2) return `<div class="card center sound-card"><button id="freesound" class="gold bigbtn">🔊 Dobby is free!</button><div class="lbl" id="soundmsg">大家一起按！沒聲音就把手機音量調大</div></div>` + freeHtml();
+      return freeHtml();
+    }
+    if (ph === "draw") return `<div class="card row"><b>🎨 幫多比加點東西</b><span class="timer" id="ptimer"></span></div>${drawPad()}`;
+    if (ph === "end") return `<div class="card center big">${V.freed ? "🧦 你找到小主人的卡了！" : "這次沒找到小主人的卡"}</div><div class="card">排名等頒獎時公布。</div>${note ? `<div class="card center">${esc(note)}</div>` : ""}`;
+    return `<div class="card">請看大螢幕</div>`;
+  }
+  function freeHtml() {
       if (V.angelFreed) return `<div class="card center">${freedomArt(V.freeInk, 34)}<div class="huge" style="color:var(--gold2)">Dobby is free! 🧦</div><p>你拿到小主人 ${esc(V.otherName)} 親手送的一雙襪子了！</p></div>`;
       if (V.isAngel) return `<div class="card center big">🎁 輪到你了！<br>上台把禮物送給 <b>${esc(V.otherName)}</b>，再收下主人親手送的一雙襪子。</div>`;
       if (V.isTalking) return `<div class="card center big">🎤 輪到你上台了！<br>說說看你想要的禮物是什麼</div>`;
       if (V.isMaster && V.gStep >= 1) return `<div class="card center big">🎁 ${esc(V.otherName)} 是你的小天使！<br>請收下禮物，再親手送對方一雙襪子。</div>`;
       if (V.myDone) return `<div class="card center">${freedomArt(V.freeInk, 30)}<div class="big" style="color:var(--gold2)">你已經自由了 🧦</div></div>`;
       return `<div class="card center big">🎁 發禮物中，請看大螢幕</div>`;
-    }
-    if (ph === "draw") return `<div class="card row"><b>🎨 幫多比加點東西</b><span class="timer" id="ptimer"></span></div>${drawPad()}`;
-    if (ph === "end") return `<div class="card center big">${V.freed ? "🧦 你找到小主人的卡了！" : "這次沒找到小主人的卡"}</div><div class="card">排名等頒獎時公布。</div>${note ? `<div class="card center">${esc(note)}</div>` : ""}`;
-    return `<div class="card">請看大螢幕</div>`;
   }
   function resultModal() {
     const r = result;
@@ -1507,6 +1526,8 @@ function Player(room, root, embedded, defName) {
     const q = s => root.querySelector(s), qa = s => root.querySelectorAll(s);
     qa(".prb").forEach(b => b.onclick = openRules);
     if(q("#requestRemote"))q("#requestRemote").onclick=()=>send({t:"pair",kind:"remote"});
+    if (V.phase === "award" || V.phase === "free") loadFreeSound();
+    if (q("#freesound")) q("#freesound").onclick = () => playFreeSound().catch(() => { const el = q("#soundmsg"); if (el) el.textContent = "剛剛沒播出來，再按一次"; });
     if(q("#advance"))q("#advance").onclick=e=>{e.target.disabled=true;send({t:"advance",token:V.control.token});setTimeout(()=>{e.target.disabled=false;},1300);};
     qa("[data-m]").forEach(b => b.onclick = () => { form.master = b.getAttribute("data-m"); render(); });
     const ht = q("#ht"), sub = q("#sub");
@@ -1589,7 +1610,7 @@ function Player(room, root, embedded, defName) {
     else if (ty === 1) body = `<div class="cap-q">把襪子拖到<b>多比手上</b></div><div class="cap-drag" id="capdrag"><div class="cap-dobby">${C.pic}</div><div class="cap-hand" id="caphand">✋</div><div class="cap-sock" id="capsock">🧦</div></div>`;
     else if (ty === 2) body = `<div class="cap-q">按住圈圈 <b>3 秒</b>，放開就重來</div><div class="cap-hold" id="caphold"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle id="capring" cx="60" cy="60" r="52" class="fg" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><span id="caphtxt">按住</span></div>`;
     else body = `<div class="cap-q">請輸入下面的字</div><div class="cap-word"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${C.word.lines.map(l => `<line x1="0" y1="${l.y1}" x2="100" y2="${l.y2}" stroke="${l.col}" stroke-width="1.2" opacity=".6"/>`).join("")}</svg>${C.word.letters.map(l => `<span style="color:${l.col};font-size:${l.size}px;transform:translateY(${l.dy}px) rotate(${l.rot}deg) skewX(${l.skew}deg)">${l.ch}</span>`).join("")}</div><input id="captxt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="看到什麼就打什麼"><button id="capok" class="gold bigbtn">驗證</button>`;
-    return `<div class="modal"><div class="cap"><div class="cap-hd"><span>${C.kind === "hint" ? "🎁 一碼線索小遊戲" : "🎮 驗證卡號小遊戲"}</span><span>${C.step + 1} / ${C.seq.length} <button class="cap-x" id="capx">取消</button></span></div><div class="cap-msg ${C.ok ? "ok" : ""}">${esc(C.msg)}</div>${body}</div></div>`;
+    return `<div class="modal"><div class="cap"><div class="cap-hd"><span>${C.kind === "hint" ? "🎁 提示數字小遊戲" : "🎮 驗證卡號小遊戲"}</span><span>${C.step + 1} / ${C.seq.length} <button class="cap-x" id="capx">取消</button></span></div><div class="cap-msg ${C.ok ? "ok" : ""}">${esc(C.msg)}</div>${body}</div></div>`;
   }
   function bindCaptcha() {
     const C = captcha, q = s => root.querySelector(s), ty = C.seq[C.step];
