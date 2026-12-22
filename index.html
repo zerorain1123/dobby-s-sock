@@ -55,7 +55,7 @@ h1,h2,h3{margin:.2em 0}p{margin:.5em 0}
 .photos figcaption{padding:8px 10px;font-size:18px}
 table{width:100%;border-collapse:collapse;font-size:20px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--frost);font-size:16px}
-td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
 /* phone */
 .phone{max-width:520px;margin:0 auto;padding:14px 14px 80px}
 .phone .hdr{display:flex;justify-content:space-between;color:var(--frost);font-size:15px;padding:2px 4px}
@@ -133,8 +133,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .slnav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
 .cornerqr{position:absolute;right:14px;bottom:14px;background:#fff;color:#000;border-radius:10px;padding:6px;font-size:12px;text-align:center}
 .cornerqr svg{width:110px;height:110px;display:block}
-.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:end;max-width:900px;margin:20px auto}
-.pd{text-align:center}.pd img{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px}
+.podium{--av:96px;display:flex;justify-content:center;gap:14px;align-items:flex-end;margin:20px auto}
+/* 同名次的人站同一階；人越多，那一階越寬、頭像越小 */
+.pd{text-align:center;flex:var(--n) 1 0;min-width:120px;max-width:calc(var(--n)*290px)}.pd .who{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;margin-bottom:8px}.pd .who>div{flex:0 1 150px;min-width:84px;overflow-wrap:anywhere}
+.pd img{width:var(--av);height:var(--av);border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px}.podium.many{--av:72px}.podium.many .big{font-size:20px}.podium.crowd{--av:60px}.podium.crowd .big{font-size:18px}
+.pd .tie{font-size:20px;margin-left:8px}
 .pd .blk{background:var(--night3);border-radius:12px 12px 0 0;font-size:48px;display:flex;align-items:center;justify-content:center}
 .pd1 .blk{height:170px;background:#5a4410}.pd2 .blk{height:120px}.pd3 .blk{height:90px}
 .bench{display:flex;gap:12px;align-items:flex-start;padding:8px}
@@ -246,7 +249,7 @@ table{color:var(--snow)}th{color:var(--frost)}th,td{border-color:var(--line)}
 .step.now{background:#fff;border-color:var(--must)}.step.done{opacity:.62}
 .clue{background:var(--night3);color:#705146;border-radius:16px}
 .clue.on{background:#d5ead2;border:0;color:var(--ink)}
-.podium .big,.podium>div>div{color:var(--cream)}
+.podium .who{color:var(--cream)}
 .pd .blk{background:#f3dcae;color:var(--ink);border-radius:18px 18px 0 0}.pd1 .blk{background:var(--must)}.pd3 .blk{background:#e7b58f}
 .qr,.cornerqr{border-radius:18px}
 
@@ -934,7 +937,7 @@ function Host(root) {
       return {p:x, sock, guess, gc, detail, total:sock+guess, t:x.foundAt == null ? 1e9 : x.foundAt};
     }).sort((a,b)=>b.total-a.total || a.t-b.t).map((x,i,all)=>{
       x.rank = i && x.total === all[i-1].total && x.t === all[i-1].t ? all[i-1].rank : i+1; return x;
-    });
+    }).map((x,i,all)=>{ x.tie = all.some(y => y !== x && y.rank === x.rank); return x; });
   }
 
   // ---------- 機器人 ----------
@@ -1042,12 +1045,12 @@ function Host(root) {
         if (v.myDone && S.draws[pid]) v.freeInk = S.draws[pid];
       }
       if (S.phase === "special" && (S.spIdx || 0) >= specials().length && me) {
-        v.final = {rank:me.rank, total:me.total, detail:me.detail, guess:me.guess, gc:me.gc, questionCount:guessRows(), perGuess:guessPts(), gifts:giftTallies().map(({giver,receiver,best,absurd})=>({giver,receiver,best,absurd}))};
+        v.final = {rank:me.rank, tie:me.tie, total:me.total, detail:me.detail, guess:me.guess, gc:me.gc, questionCount:guessRows(), perGuess:guessPts(), gifts:giftTallies().map(({giver,receiver,best,absurd})=>({giver,receiver,best,absurd}))};
       }
       if (S.phase === "scoreinput") v.phase = "award";
       if (["award", "scoreinput"].includes(S.phase)) {
         const order = rs.slice().reverse(); const pos = order.findIndex(r => r.p.pid === pid);
-        v.shown = S.phase === "award" && pos < S.awardIdx; if (v.shown) { v.rank = me.rank; v.total = me.total; }
+        v.shown = S.phase === "award" && pos < S.awardIdx; if (v.shown) { v.rank = me.rank; v.tie = me.tie; v.total = me.total; }
       }
       return v;
     }
@@ -1204,20 +1207,21 @@ function Host(root) {
       h += `<div class="card row"><span class="big">猜對一題</span><b>${guessPts()}</b><span class="big">分</span><span class="muted">每人共 ${guessRows()} 題（含自己那題）</span></div>
       <div class="card big">✅ ${S.players.filter(x => x.guessDone).length} 份答案已自動改好，明細最後公布。</div><button id="startaward" class="gold big">開始頒獎 →</button>`;
     } else if (ph === "award") {
-      const rs = scores(), order = rs.slice().reverse(), n = order.length, k = S.awardIdx;
+      const rs = scores(), order = rs.slice().reverse(), n = order.length, k = S.awardIdx, rankText = r => (r.tie ? "並列第 " : "第 ") + r.rank + " 名";
       h += `<div class="title center">🏆 多比的襪子・頒獎</div>`;
       if (k <= n) {
         const cur = k > 0 ? order[k - 1] : null;
-        h += `<div class="slide" style="min-height:44vh">${cur ? `<img class="av" style="width:150px;height:150px" src="${esc(cur.p.avatar)}" alt=""><div class="sl-t">第 ${cur.rank} 名・${esc(cur.p.name)}</div><div class="sl-p">總分 ${cur.total} 分<br><span class="muted">遊戲 ${cur.sock}＋猜禮物 ${cur.guess}</span></div>${S.draws[cur.p.pid] ? `<div class="award-art"><img src="${SOCK_MOMENT}" alt=""><img class="award-ink" src="${esc(S.draws[cur.p.pid])}" alt="${esc(cur.p.name)} 的多比畫作"></div>` : ""}` : `<div class="sl-t">從最後一名開始公布！</div><div class="sl-p">叫到名字的人請上台</div>`}</div>
-        <div class="slnav"><button id="aprev" class="ghost" ${k === 0 ? "disabled" : ""}>← 上一位</button><span class="muted">已公布 ${k} / ${n}</span><button id="anext" class="gold big">${k === n ? "前三名" : n - k <= 3 ? "公布第 " + order[k].rank + " 名" : "下一位"}</button></div>`;
+        h += `<div class="slide" style="min-height:44vh">${cur ? `<img class="av" style="width:150px;height:150px" src="${esc(cur.p.avatar)}" alt=""><div class="sl-t">${rankText(cur)}・${esc(cur.p.name)}</div><div class="sl-p">總分 ${cur.total} 分<br><span class="muted">遊戲 ${cur.sock}＋猜禮物 ${cur.guess}</span></div>${S.draws[cur.p.pid] ? `<div class="award-art"><img src="${SOCK_MOMENT}" alt=""><img class="award-ink" src="${esc(S.draws[cur.p.pid])}" alt="${esc(cur.p.name)} 的多比畫作"></div>` : ""}` : `<div class="sl-t">從最後一名開始公布！</div><div class="sl-p">叫到名字的人請上台</div>`}</div>
+        <div class="slnav"><button id="aprev" class="ghost" ${k === 0 ? "disabled" : ""}>← 上一位</button><span class="muted">已公布 ${k} / ${n}</span><button id="anext" class="gold big">${k === n ? "前三名" : order[k].rank <= 3 ? (cur && cur.rank === order[k].rank ? "公布下一位" : "公布") + rankText(order[k]) : "下一位"}</button></div>`;
         if (k > 1) h += `<div class="card"><table>${order.slice(0, k - 1).reverse().map(r => `<tr><td>${r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.total}</td></tr>`).join("")}</table></div>`;
       } else if (k === n + 2) {
         h += `<div class="slide"><div class="sl-t">🍄 矮地精現形！</div><div class="row" style="justify-content:center;gap:40px">${S.gnomes.map(id => { const x = P(id), hit = [...new Set(S.fakeHits.filter(f => f.g === id).map(f => nm(f.by)))]; return `<div class="center"><img class="av" style="width:150px;height:150px" src="${esc(x.avatar)}" alt=""><div class="big">${esc(x.name)}</div><div class="muted">覺得自己是 ${x.height} 公分的多比</div><div class="sl-p">${hit.length ? "騙到 " + hit.map(esc).join("、") : "一個人都沒騙到"}</div></div>`; }).join("")}</div></div>
         <button id="aprev" class="ghost">← 回到名次</button> <button id="tofree" class="gold big">下一步：送禮物</button>`;
       } else {
-        const pod = [rs.find(r => r.rank === 2), rs.find(r => r.rank === 1), rs.find(r => r.rank === 3)];
-        h += `<div class="podium">${pod.map((r, i) => r ? `<div class="pd pd${[2, 1, 3][i]}"><img src="${esc(r.p.avatar)}" alt=""><div class="big">${esc(r.p.name)}</div><div>${r.total} 分</div><div class="blk">${["🥈", "🥇", "🥉"][i]}</div></div>` : "<div></div>").join("")}</div>
-        <div class="card"><table><tr><th>名次</th><th>玩家</th><th class="num">遊戲</th><th class="num">猜禮物</th><th class="num">總分</th></tr><tr><td colspan="5" class="muted">同分時，先找到卡的人排前面。</td></tr>${rs.map(r => `<tr><td>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.sock}</td><td class="num">${r.guess}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table></div>
+        // 並列的人全部上台；名次跳號（例如兩位第 1 名就沒有第 2 名）時，不留空位
+        const steps = [2, 1, 3].map(k => rs.filter(r => r.rank === k)).filter(g => g.length), on = steps.reduce((n, g) => n + g.length, 0);
+        h += `<div class="podium${on > 7 ? " crowd" : on > 4 ? " many" : ""}">${steps.map(g => `<div class="pd pd${g[0].rank}" style="--n:${g.length}"><div class="who">${g.map(r => `<div><img src="${esc(r.p.avatar)}" alt=""><div class="big">${esc(r.p.name)}</div><div>${r.total} 分</div></div>`).join("")}</div><div class="blk">${["🥇", "🥈", "🥉"][g[0].rank - 1]}${g.length > 1 ? '<span class="tie">並列</span>' : ""}</div></div>`).join("")}</div>
+        <div class="card"><table><tr><th>名次</th><th>玩家</th><th class="num">遊戲</th><th class="num">猜禮物</th><th class="num">總分</th></tr>${rs.map(r => `<tr><td>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank}</td><td>${esc(r.p.name)}</td><td class="num">${r.sock}</td><td class="num">${r.guess}</td><td class="num"><b>${r.total}</b></td></tr>`).join("")}</table><div class="muted" style="margin-top:10px">同分時，先找到卡的人排前面；都沒找到就並列。</div></div>
         <button id="aprev" class="ghost">← 上一位</button> ${S.revealGnomes ? '<button id="anext" class="gold big">🍄 矮地精現形</button>' : '<button id="tofree" class="gold big">下一步：送禮物</button>'}`;
       }
     }
@@ -1485,13 +1489,13 @@ function Player(room, root, embedded, defName) {
       const f = V.final;
       if(!f) return `<div class="card center big">🎖️ 二次頒獎中，請看大螢幕</div>`;
       const points = n => (n > 0 ? "+" : "") + n + " 分";
-      return `<div class="card results-phone"><h2>你的最終分數</h2><div class="huge">第 ${f.rank} 名 · ${f.total} 分</div>
+      return `<div class="card results-phone"><h2>你的最終分數</h2><div class="huge">${f.tie ? "並列" : ""}第 ${f.rank} 名 · ${f.total} 分</div>
         <dl>${f.detail.map(x=>`<div><dt>${esc(x.name)}</dt><dd>${points(x.points)}</dd></div>`).join("")}
         <div><dt>猜禮物（${f.gc} / ${f.questionCount} 題，含自己那題，每題 ${f.perGuess} 分）</dt><dd>${points(f.guess)}</dd></div></dl></div>
         <div class="card results-phone"><h2>各份禮物得票數</h2><p class="lbl">下表是原始票數，獎項另按加權分決定。</p>
         <table class="gift-votes"><thead><tr><th>送禮人 → 收禮人</th><th class="num">最好</th><th class="num">最荒謬</th></tr></thead><tbody>${f.gifts.map(v=>`<tr><td>${esc(v.giver)} → ${esc(v.receiver)}</td><td class="num">${v.best} 票</td><td class="num">${v.absurd} 票</td></tr>`).join("")}</tbody></table></div>`;
     }
-    if (ph === "award") return V.shown ? `<div class="card center"><div class="muted">🏆 頒獎</div><div class="huge">第 ${V.rank} 名</div><div class="big">${V.total} 分</div></div>` : `<div class="card center big">🏆 頒獎中，從最後一名開始公布……</div>`;
+    if (ph === "award") return V.shown ? `<div class="card center"><div class="muted">🏆 頒獎</div><div class="huge">${V.tie ? "並列" : ""}第 ${V.rank} 名</div><div class="big">${V.total} 分</div></div>` : `<div class="card center big">🏆 頒獎中，從最後一名開始公布……</div>`;
     if (ph === "free") {
       if (V.gStep >= 2) return `<div class="card center sound-card"><button id="freesound" class="gold bigbtn">🔊 Dobby is free!</button><div class="lbl" id="soundmsg">大家一起按！沒聲音就把手機音量調大</div></div>` + freeHtml();
       return freeHtml();
