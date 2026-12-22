@@ -21,9 +21,9 @@
 - **主控狀態**：存在 `S` 物件，`S.phase` 決定目前的環節。
 - **環節順序**：story → rules → lobby → setup → intro（介紹與同步猜禮物）→ cards（登記道具卡）→ hide → search → end → draw → scoreinput → award → free → vote → special
 - **素材**：
-  - `story1.jpg`～`story6.jpg`：故事圖
+  - `story1.jpg`～`story6.jpg`：故事圖，已裁成畫框大小、圖裡沒有字（標題和說明由網頁文字顯示）。換圖時也不要在圖裡印字；有字的原圖在 git 紀錄 06f9e49。
   - `want.jpg`、`free.jpg`：原有多比圖；`angel-intro.png`、`dobby-socks-moment.png`、`dobby-thanks.png`：擁有者提供的介紹、畫板／自由及收尾圖。
-  - `hide-example.svg`：藏卡正反例圖。
+  - `hide-example.svg`：藏卡正反例圖，圖裡不放字，說明寫在圖下。
 
 ## 絕對不能破的規則
 
